@@ -36,9 +36,7 @@ export class ContentBuilder {
   busy(topic: string): boolean { return this.running.has(topic); }
 
   start(topic: string): Promise<void> {
-    return this.exclusive(topic, async () => {
-      try { await this.build(topic); } finally { this.building.delete(topic); }
-    });
+    return this.exclusive(topic, () => this.build(topic));
   }
 
   /** More questions for one category, steered by what the student asked for. Without a request, the ideas with too few variations come first. */
@@ -55,7 +53,8 @@ export class ContentBuilder {
 
   private exclusive<T>(topic: string, work: () => Promise<T>): Promise<T> {
     if (this.running.has(topic)) return Promise.reject(new SlateError("This topic is already being worked on. Try again when it's ready.", "conflict"));
-    const job = work().finally(() => this.running.delete(topic));
+    // Both at once, so a topic that says it's ready is free for more work.
+    const job = work().finally(() => { this.building.delete(topic); this.running.delete(topic); });
     this.running.set(topic, job);
     return job;
   }
@@ -66,7 +65,7 @@ export class ContentBuilder {
     // One at a time, so an older status can't land on top of a newer one.
     const report = (patch: Partial<BuildStatus>) => {
       const next = { ...Object.assign(status, patch) };
-      this.building.set(topic, next);
+      if (next.state === "running") this.building.set(topic, next);
       return (saving = saving.then(() => this.deps.store.saveBuild(topic, next)));
     };
     try {

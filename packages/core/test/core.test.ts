@@ -64,6 +64,12 @@ describe("building a topic", () => {
     await building;
     expect((await builder.status(T)).state).toBe("done");
   });
+  it("is free for more work as soon as it says that it's ready", async () => {
+    const building = builder.start(T);
+    while ((await builder.status(T)).state === "running") await Promise.resolve();
+    expect([(await builder.status(T)).state, builder.busy(T)]).toEqual(["done", false]);
+    await building;
+  });
   it("adds only what is new when more material arrives", async () => {
     await builder.start(T);
     const before = (await store.questions(T)).map((q) => q.id);
