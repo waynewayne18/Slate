@@ -1,4 +1,4 @@
-import { SlateError, type Attempt, type Mode, type Progress, type Question, type Session, type SessionMode } from "@slate/shared";
+import { SlateError, type Attempt, type Mode, type Progress, type Question, type Session, type SessionMode, type Step } from "@slate/shared";
 import { nextQuickfire, planSmartSession, planTest, reviewedConcepts, summarise, TEST_MARKS, type Random } from "@slate/engine";
 import { InOrder } from "../in-order.ts";
 import { runPool } from "../pool.ts";
@@ -39,14 +39,10 @@ export class StudyService {
     });
   }
 
-  /**
-   * Moves a smart session past the step at `position`. An old position is refused, so a double click can't skip a step.
-   * With `markNow` false the answer is kept, and `finish` marks it.
-   */
+  /** Moves a smart session past the step at `position`. With `markNow` false the answer is kept, and `finish` marks it. */
   async advance(topic: string, sessionId: string, position: number, answer?: string, markNow = true): Promise<{ session: Session; attempt?: Attempt }> {
     return this.change(topic, sessionId, async (session) => {
-      const step = session.steps[position];
-      if (session.mode !== "smart" || !step || session.position !== position) throw new SlateError("That step is already done.", "conflict");
+      const step = stepAt(session, position);
       let attempt: Attempt | undefined;
       if (step.kind === "question") {
         if (answer === undefined) throw new SlateError("An answer is needed for this step.", "conflict");
@@ -58,6 +54,14 @@ export class StudyService {
       }
       session.position += 1;
       return attempt ? { session, attempt } : { session };
+    });
+  }
+
+  /** Moves a smart session past all the cards that come before its next question. */
+  async skipCards(topic: string, sessionId: string, position: number): Promise<Session> {
+    return this.change(topic, sessionId, async (session) => {
+      for (let step: Step | undefined = stepAt(session, position); step?.kind === "card"; step = session.steps[session.position]) session.position += 1;
+      return session;
     });
   }
 
@@ -114,6 +118,13 @@ export class StudyService {
       try { return await work(session); } finally { await this.store.saveSession(topic, session); }
     });
   }
+}
+
+/** The step a smart session has reached. An old position is refused, so a double click can't skip a step. */
+function stepAt(session: Session, position: number): Step {
+  const step = session.steps[position];
+  if (session.mode !== "smart" || !step || session.position !== position) throw new SlateError("That step is already done.", "conflict");
+  return step;
 }
 
 const questionIds = (session: Session) => session.steps.flatMap((step) => (step.kind === "question" ? [step.questionId] : []));

@@ -21,6 +21,10 @@ export function studyRoutes(app: FastifyInstance, slate: Api): void {
     const { topic, session } = sessionOf(request), { position, answer } = check(Step, request.body);
     return slowly(reply, () => slate.advance(topic, session, position, answer));
   });
+  app.post("/api/topics/:topic/sessions/:session/skip-cards", (request) => {
+    const { topic, session } = sessionOf(request), { position } = check(Step, request.body);
+    return slate.skipCards(topic, session, position);
+  });
   app.put("/api/topics/:topic/sessions/:session/answers", async (request, reply) => {
     const { topic, session } = sessionOf(request), { questionId, answer } = check(Answer, request.body);
     await slate.saveAnswer(topic, session, questionId, answer);

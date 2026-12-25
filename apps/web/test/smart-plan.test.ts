@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Step } from "@slate/shared";
-import { roundName, stepName, toMap, wayOn, whyAsked } from "../src/features/smart/plan.ts";
+import { placeIn, roundName, stepName, toMap, wayOn, whyAsked } from "../src/features/smart/plan.ts";
 
 const card = (cycle: number): Step => ({ kind: "card", cycle, cardId: "c" });
 const question = (cycle: number, purpose: "new" | "recall" | "final" = "new"): Step => ({ kind: "question", cycle, questionId: "q", purpose });
@@ -24,6 +24,12 @@ describe("the session map", () => {
 
 it("says where the student is in words", () => {
   expect([0, 5, 6, 8].map((at) => `${roundName(plan, at)}, ${stepName(plan, at)}`)).toEqual(["Cycle 1 of 2, step 1 of 8", "Cycle 2 of 2, step 6 of 8", "Final round, step 7 of 8", "All done, 8 of 8 steps"]);
+});
+it("says how many cards come before the questions", () => {
+  expect(plan.steps.map((_, at) => placeIn(plan, at))).toEqual([
+    "Flashcard 1 of 2, then 1 question", "Flashcard 2 of 2, then 1 question", "Question 1 of 1",
+    "Flashcard 1 of 1, then 2 questions", "Question 1 of 2", "Question 2 of 2", "Question 1 of 2", "Question 2 of 2",
+  ]);
 });
 it("names what comes next", () => {
   expect(plan.steps.map((_, at) => wayOn(plan, at))).toEqual(["Next card", "On to the questions", "Start cycle 2", "On to the questions", "Next question", "Start the final round", "Next question", "See your marks"]);

@@ -22,6 +22,17 @@ describe("smart session", () => {
       expect(kinds.lastIndexOf("card")).toBeLessThan(kinds.indexOf("question"));
     }
   });
+  it("shows only a few cards in each cycle, with some on each of its concepts", () => {
+    const many = names.flatMap((c) => Array.from({ length: 5 }, (_, i): Card => ({ id: `${c}${i}`, conceptId: c, front: "", back: "" })));
+    const cycles = (each: number) => {
+      const { steps } = planSmartSession({ outline, cards: many, questions: names.flatMap((c) => [0, 1, 2].map((idea) => question(c, idea, 0, each))), attempts: [], random: seeded(1) });
+      return Map.groupBy(steps.flatMap((s) => (s.kind === "card" ? [s] : [])), (s) => s.cycle).values().map((cards) => cards.map((s) => s.cardId)).toArray();
+    };
+    // Questions with few marks put four concepts in the first cycle and two in the second.
+    expect(cycles(1).map((ids) => ids.map((id) => id[0]).join(""))).toEqual(["abcd", "eeff"]);
+    expect(cycles(9).map((ids) => ids.length)).toEqual([4, 4, 4, 4, 4, 4]);
+    expect(cycles(9)[0]).toEqual(cycles(9)[0]!.toSorted());
+  });
   it("recalls only concepts from earlier cycles", () => {
     const { steps } = plan();
     const seen = new Set<string>();

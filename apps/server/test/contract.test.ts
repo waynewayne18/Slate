@@ -111,7 +111,9 @@ describe("every part of Api, through the real server", () => {
     const id = await prepared();
     expect(await api.quickfire(id)).toBeNull();
     expect(await api.currentSession(id, "smart")).toBeNull();
-    let session = Session.parse(await api.startSession(id, "smart"));
+    const planned = await api.startSession(id, "smart");
+    let session = Session.parse(await api.skipCards(id, planned.id, 0));
+    expect(session.position).toBe(planned.steps.findIndex((s) => s.kind === "question"));
     const marked: (Attempt | undefined)[] = [];
     while (session.position < session.steps.length) {
       const step = session.steps[session.position]!;

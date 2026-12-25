@@ -31,6 +31,8 @@ export interface Api {
   startSession(topic: string, mode: SessionMode, minutes?: number): Promise<Session>;
   /** Moves a smart session past the step at `position`. There is an `attempt` when the answer was marked at once. */
   advance(topic: string, sessionId: string, position: number, answer?: string): Promise<{ session: Session; attempt?: Attempt }>;
+  /** Moves a smart session past all the cards that come before its next question. */
+  skipCards(topic: string, sessionId: string, position: number): Promise<Session>;
   /** Keeps an answer on a test paper. It can be changed until the paper is handed in. */
   saveAnswer(topic: string, sessionId: string, questionId: string, answer: string): Promise<void>;
   /** Marks everything unmarked and closes the session. If it fails, calling it again carries on. */

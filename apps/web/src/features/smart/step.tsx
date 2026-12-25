@@ -5,7 +5,7 @@ import { useKeys } from "../../app/use-keys.ts";
 import { Flashcard } from "../../ui/flashcard/index.tsx";
 import { Button, Loading } from "../../ui/index.tsx";
 import { Onward, ProblemNotice, QuestionForm, QuestionPage, Result } from "../../ui/question/index.tsx";
-import { roundName, stepName, wayOn, whyAsked } from "./plan.ts";
+import { placeIn, roundName, wayOn, whyAsked } from "./plan.ts";
 import { SessionMap } from "./session-map.tsx";
 import { draftOf, type Play, type usePlay } from "./use-play.ts";
 
@@ -16,7 +16,7 @@ export function StepOnScreen({ play, ...rest }: StepProps) {
   const { session, result } = play;
   const at = result ? session.position - 1 : session.position;
   useEffect(() => { scrollTo(0, 0); }, [at]);
-  return <QuestionPage title={roundName(session, at)} actions={<span className="soft smart-step">{stepName(session, at)}</span>}>
+  return <QuestionPage title={roundName(session, at)} actions={<span className="soft">{placeIn(session, at)}</span>}>
     <SessionMap session={session} done={session.position} now={at} />
     <Step key={at} play={play} at={at} {...rest} />
   </QuestionPage>;
@@ -28,7 +28,8 @@ function Step({ topic, questions, cards, play, smart, at }: StepProps & { at: nu
   if (step.kind === "card") {
     const card = cards.find((c) => c.id === step.cardId);
     const concept = topic.outline.categories.flatMap((c) => c.concepts).find((c) => c.id === card?.conceptId);
-    return card ? <CardStep card={card} concept={concept?.name} onward={onward} play={play} onNext={() => smart.complete(play)} /> : <Loading />;
+    const more = session.steps[at + 1]?.kind === "card";
+    return card ? <CardStep card={card} concept={concept?.name} onward={onward} play={play} onNext={() => smart.complete(play)} {...(more ? { onSkip: () => smart.skipCards(play) } : {})} /> : <Loading />;
   }
   const question = questions.find((q) => q.id === step.questionId);
   if (!question) return <Loading />;
@@ -37,7 +38,9 @@ function Step({ topic, questions, cards, play, smart, at }: StepProps & { at: nu
   return <QuestionForm question={question} draft={draftOf(session, question.id)} note={note} marked={settings.showMarks === "immediately"} busy={busy} problem={problem} onSend={(answer) => smart.complete(play, answer)} />;
 }
 
-function CardStep({ card, concept, onward, play, onNext }: { card: Card; concept?: string; onward: string; play: Play; onNext: () => void }) {
+interface CardStepProps { card: Card; concept?: string; onward: string; play: Play; onNext: () => void; /** Only when more cards follow this one. */ onSkip?: () => void }
+
+function CardStep({ card, concept, onward, play, onNext, onSkip }: CardStepProps) {
   const [flipped, setFlipped] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   const flip = () => setFlipped((f) => !f), next = play.busy ? undefined : onNext;
@@ -48,8 +51,9 @@ function CardStep({ card, concept, onward, play, onNext }: { card: Card; concept
     <Flashcard card={card} flipped={flipped} onFlip={flip} label={concept} />
     {play.problem && <ProblemNotice problem={play.problem} />}
     <div className="question-actions">
-      {flipped ? <><Button look="primary" onClick={next}>{onward}</Button><Button look="quiet" onClick={flip}>Show the question</Button></>
+      {flipped ? <><Button look="primary" onClick={next}>{onward}</Button><Button look="quiet" onClick={flip}>Turn it back</Button></>
         : <><Button look="primary" onClick={flip}>Show the answer</Button><Button look="quiet" onClick={next}>{onward}</Button></>}
+      {onSkip && <Button look="quiet" onClick={() => { if (!play.busy) onSkip(); }}>Skip to the questions</Button>}
       <span className="question-hint small soft">Space turns it, Enter moves on</span>
     </div>
   </div>;

@@ -59,5 +59,7 @@ export function usePlay(topic: string) {
       const { session, attempt } = await api.advance(topic, from.session.id, from.session.position, answer);
       return { session, result: attempt };
     }),
+    /** Passes over the cards that are left before the next question. */
+    skipCards: (from: Play) => run({ session: from.session }, async () => ({ session: await api.skipCards(topic, from.session.id, from.session.position) })),
   };
 }

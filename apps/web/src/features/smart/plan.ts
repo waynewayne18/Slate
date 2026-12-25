@@ -19,6 +19,13 @@ const isFinal = (step: Step, cycles: number) => step.cycle > cycles;
 export const roundName = ({ steps, cycles }: Plan, at: number) => { const step = steps[at]; return !step ? "All done" : isFinal(step, cycles) ? "Final round" : `Cycle ${step.cycle} of ${cycles}`; };
 export const stepName = ({ steps }: Plan, at: number) => (at < steps.length ? `step ${at + 1} of ${steps.length}` : `${steps.length} of ${steps.length} steps`);
 
+/** Where the step at `at` stands in its cycle, so that nobody takes the cards for the whole session. */
+export function placeIn({ steps }: Plan, at: number): string {
+  const step = steps[at]!, cycle = steps.filter((s) => s.cycle === step.cycle), alike = cycle.filter((s) => s.kind === step.kind);
+  const place = `${alike.indexOf(step) + 1} of ${alike.length}`, questions = cycle.length - alike.length;
+  return step.kind === "question" ? `Question ${place}` : `Flashcard ${place}, then ${questions} ${questions === 1 ? "question" : "questions"}`;
+}
+
 /** What the button after the step at `at` leads to. */
 export function wayOn({ steps, cycles }: Plan, at: number): string {
   const step = steps[at], next = steps[at + 1];

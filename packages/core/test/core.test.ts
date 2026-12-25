@@ -139,6 +139,13 @@ describe("a smart session", () => {
     expect(await study.current(T, "smart")).toBeUndefined();
     await expect(study.advance(T, session.id, 0)).rejects.toThrow("finished");
   });
+  it("passes over the cards before a question at once, but never over a question", async () => {
+    const { id, steps } = await study.start(T, "smart"), first = steps.findIndex((s) => s.kind === "question");
+    expect(first).toBeGreaterThan(1);
+    expect((await study.skipCards(T, id, 0)).position).toBe(first);
+    expect((await study.skipCards(T, id, first)).position).toBe(first);
+    await expect(study.skipCards(T, id, 0)).rejects.toThrow("already done");
+  });
   it("can hold every mark back until the end", async () => {
     const session = await play(await study.start(T, "smart"), false);
     expect(await store.attempts(T)).toEqual([]);

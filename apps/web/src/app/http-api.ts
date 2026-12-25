@@ -43,6 +43,7 @@ export function httpApi(base = ""): Api {
     currentSession: (topic, mode) => get(at(topic, `/sessions/current?mode=${mode}`)),
     startSession: (topic, mode, minutes) => post(at(topic, "/sessions"), { mode, minutes }),
     advance: (topic, id, position, answer) => post(session(topic, id, "advance"), { position, answer }),
+    skipCards: (topic, id, position) => post(session(topic, id, "skip-cards"), { position }),
     saveAnswer: (topic, id, questionId, answer) => call("PUT", session(topic, id, "answers"), { questionId, answer }),
     finishSession: (topic, id) => post(session(topic, id, "finish")),
 

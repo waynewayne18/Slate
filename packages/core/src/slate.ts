@@ -81,6 +81,7 @@ export function createSlate({ files, connections, readUpload, makePdf, findImage
     currentSession: on(async (topic, mode) => (await study.current(topic, mode)) ?? null),
     startSession: on((topic, mode, minutes) => study.start(topic, mode, minutes)),
     advance: on(async (topic, sessionId, position, answer) => study.advance(topic, sessionId, position, answer, (await settings.get()).showMarks === "immediately")),
+    skipCards: on((topic, sessionId, position) => study.skipCards(topic, sessionId, position)),
     saveAnswer: on((topic, sessionId, questionId, answer) => study.saveAnswer(topic, sessionId, questionId, answer)),
     finishSession: on((topic, sessionId) => study.finish(topic, sessionId)),
     quickfire: on(async (topic) => { const question = await study.quickfire(topic); return question ? withoutAnswer(question) : null; }),

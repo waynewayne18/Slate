@@ -4,7 +4,9 @@ import { shuffle, type Random } from "./random.ts";
 
 /** Marks of new material one cycle should hold before the next one starts. */
 const MARKS_PER_CYCLE = 14;
-const MAX_CONCEPTS_PER_CYCLE = 4;
+export const MAX_CONCEPTS_PER_CYCLE = 4;
+/** With more, the questions are too long in coming. Another session picks again, so the rest get their turn. */
+export const MAX_CARDS_PER_CYCLE = 4;
 const NEW_PER_CONCEPT = 3;
 const RECALL_PER_CYCLE = 2;
 
@@ -13,7 +15,7 @@ export interface SmartPlanInput {
 }
 
 /**
- * Cycle = cards, then questions on them, then recall questions from earlier cycles.
+ * Cycle = a few cards, then questions on them, then recall questions from earlier cycles.
  * The number of cycles follows from how much the material can be examined on.
  * A final round covers every concept seen in the session.
  */
@@ -52,7 +54,7 @@ export function planSmartSession(input: SmartPlanInput): { cycles: number; steps
   const seen: string[] = [];
   groups.forEach((group, i) => {
     const cycle = i + 1;
-    for (const card of cards.filter((c) => group.includes(c.conceptId))) steps.push({ kind: "card", cycle, cardId: card.id });
+    for (const card of pickCards(cards, group, random)) steps.push({ kind: "card", cycle, cardId: card.id });
     const fresh = group.flatMap((id) => take(id, NEW_PER_CONCEPT, true));
     steps.push(...fresh.sort((a, b) => a.marks - b.marks).map(question(cycle, "new")));
     const weakestFirst = shuffle(seen, random).sort((a, b) => masteryOf(mastery, a) - masteryOf(mastery, b));
@@ -63,6 +65,13 @@ export function planSmartSession(input: SmartPlanInput): { cycles: number; steps
   });
   steps.push(...shuffle(reserved, random).map(question(groups.length + 1, "final")));
   return { cycles: groups.length, steps };
+}
+
+/** Cards on these concepts, shared out between them and kept in the order they were written. */
+function pickCards(cards: readonly Card[], group: readonly string[], random: Random): Card[] {
+  const turns = group.flatMap((id) => shuffle(cards.filter((c) => c.conceptId === id), random).map((card, turn) => ({ card, turn })));
+  const picked = new Set(turns.sort((a, b) => a.turn - b.turn).slice(0, MAX_CARDS_PER_CYCLE).map(({ card }) => card));
+  return cards.filter((c) => picked.has(c));
 }
 
 function averageMarks(pool: readonly Question[]): number {

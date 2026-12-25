@@ -1,3 +1,4 @@
+import { MAX_CARDS_PER_CYCLE, MAX_CONCEPTS_PER_CYCLE } from "@slate/engine";
 import type { Attempt, Card, OpenQuestion, Session, TopicDetail } from "@slate/shared";
 import { useApi } from "../../app/api-context.tsx";
 import { Link } from "../../app/router.tsx";
@@ -32,23 +33,21 @@ function CarryOn({ session, questions, attempts, onOpen }: { session: Session; q
   </>;
 }
 
-/** A cycle never holds more concepts than this, so with more there is always an earlier one to come back to. */
-const PER_CYCLE = 4;
-
 /** What a session will hold, drawn with the same blocks as its map. */
 function Start({ topic, questions, cards, onStart }: { topic: TopicDetail; questions: readonly OpenQuestion[]; cards: readonly Card[]; onStart: () => Promise<void> }) {
   const { settings } = useSettings();
   const start = useAction(onStart);
   const perConcept = Map.groupBy(questions, (q) => q.conceptId), used = cards.filter((c) => perConcept.has(c.conceptId)).length;
+  const severalCycles = perConcept.size > MAX_CONCEPTS_PER_CYCLE;
   const worth = questions.map((q) => q.marks), least = Math.min(...worth), most = Math.max(...worth);
   const finalRound = [...perConcept.values()].filter((list) => list.length > 1).length;
   const written = questions.some((q) => !q.options), kinds = !questions.some((q) => q.options) ? "Written" : written ? "Multiple choice and written" : "Multiple choice";
   return <>
-    <p>A session goes through the whole topic in cycles. Stop whenever you like: it carries on from the same step next time.</p>
+    <p>A session goes through the whole topic in cycles. Each one shows you a few flashcards, then asks you questions that Slate marks. Stop whenever you like: it carries on from the same step next time.</p>
     <ol className="smart-plan">
-      {used > 0 && <Part kind="card" blocks={Math.min(3, used)} title={used === 1 ? "A flashcard" : "Flashcards"}>{perConcept.size > PER_CYCLE ? `${used} in this topic, a few at the start of each cycle` : "To look at before the questions"}</Part>}
+      {used > 0 && <Part kind="card" blocks={Math.min(MAX_CARDS_PER_CYCLE, used)} title={used === 1 ? "A flashcard" : "Flashcards"}>{severalCycles ? `Up to ${MAX_CARDS_PER_CYCLE} at the start of each cycle` : "To look at before the questions"}</Part>}
       <Part kind="question" blocks={Math.min(4, questions.length)} title={used === 0 ? "Questions" : `Questions on what ${used === 1 ? "it covers" : "they cover"}`}>{kinds}, worth {least === most ? marks(most) : `${least} to ${marks(most)}`} each</Part>
-      {perConcept.size > PER_CYCLE && <Part kind="question" blocks={2} title="Questions from earlier cycles">Mostly on what you've found hard</Part>}
+      {severalCycles && <Part kind="question" blocks={2} title="Questions from earlier cycles">Mostly on what you've found hard</Part>}
       {finalRound > 0 && <Part kind="question" blocks={Math.min(5, finalRound)} title="A final round">{finalRound === 1 ? "One last question" : `One question on each of ${finalRound} concepts`}</Part>}
     </ol>
     {topic.build.state === "running" && <Notice>More questions are still being written. A session you start now uses the {questions.length} that are ready.</Notice>}
