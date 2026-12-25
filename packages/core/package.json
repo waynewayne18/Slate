@@ -1,0 +1,1 @@
+{ "name": "@slate/core", "version": "0.1.0", "private": true, "type": "module", "exports": { ".": "./src/index.ts" }, "dependencies": { "@slate/engine": "*", "@slate/shared": "*", "zod": "^4.6.7" } }

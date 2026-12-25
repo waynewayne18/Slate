@@ -1,0 +1,40 @@
+import type { ButtonHTMLAttributes, ReactNode } from "react";
+import type { Loaded } from "../app/use-load.ts";
+import { Creature, Icon, type IconName } from "./art.tsx";
+import "./ui.css";
+
+export * from "./art.tsx";
+export * from "./prose.tsx";
+
+type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & { look?: "primary" | "quiet"; icon?: IconName };
+/** With an icon and no text, give it an `aria-label`. */
+export function Button({ look, icon, className = "", children, ...rest }: ButtonProps) {
+  return <button type="button" className={`btn ${look ?? ""} ${children ? "" : "icon-only"} ${className}`} title={children ? undefined : rest["aria-label"]} {...rest}>{icon && <Icon name={icon} />}{children}</button>;
+}
+
+/** One choice from a few, all visible. */
+export function Choice<T extends string | number>({ legend, options, value, onChange }: { legend: string; options: readonly { value: T; label: string }[]; value: T; onChange: (value: T) => void }) {
+  return <fieldset className="choice"><legend>{legend}</legend>{options.map((o) => <label key={o.value}><input type="radio" name={legend} checked={o.value === value} onChange={() => onChange(o.value)} />{o.label}</label>)}</fieldset>;
+}
+
+export function Page({ title, actions, wide, children }: { title: string; actions?: ReactNode; wide?: boolean; children: ReactNode }) {
+  return <div className={wide ? "page wide" : "page"}><header className="page-head"><h1>{title}</h1>{actions}</header>{children}</div>;
+}
+export const Panel = ({ title, className = "", children }: { title?: string; className?: string; children: ReactNode }) => <section className={`panel stack ${className}`}>{title && <h2>{title}</h2>}{children}</section>;
+export const Notice = ({ children, role = "status" }: { children: ReactNode; role?: "status" | "alert" }) => <div className="notice notched" role={role}>{children}</div>;
+/** Says why there is nothing here and what to do about it. */
+export const Empty = ({ creature, title, children }: { creature: string; title: string; children: ReactNode }) => <div className="empty"><Creature name={creature} size={96} motion="idle" /><h2>{title}</h2>{children}</div>;
+
+/** Progress as a row of blocks. The label is read aloud, so put the real numbers in it. */
+export function Blocks({ value, max, count = 12, label }: { value: number; max: number; count?: number; label: string }) {
+  const filled = max > 0 ? (value / max) * count : 0;
+  return <div className="blocks" role="img" aria-label={label}>{Array.from({ length: count }, (_, i) => <i key={i} className={i + 0.75 <= filled ? "on" : i + 0.2 <= filled ? "half" : ""} />)}</div>;
+}
+/** Marks as hearts. Always put the numbers beside them. */
+export const Hearts = ({ awarded, max, size = 24 }: { awarded: number; max: number; size?: number }) => <span className="hearts" aria-hidden="true">{Array.from({ length: max }, (_, i) => <span key={i} className={i < awarded ? "on" : ""}><Icon name="heart" size={size} /></span>)}</span>;
+
+export function Await<T>({ load, children }: { load: Loaded<T>; children: (data: T) => ReactNode }) {
+  if (load.data !== undefined) return children(load.data);
+  if (load.error) return <Notice role="alert"><div className="row">{load.error}<Button onClick={load.reload}>Try again</Button></div></Notice>;
+  return <div className="loading" role="status"><i /><i /><i /><span className="sr">Loading</span></div>;
+}

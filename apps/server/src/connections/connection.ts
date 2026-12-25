@@ -1,0 +1,20 @@
+import type { ConnectionInfo } from "@slate/shared";
+import type { AiProvider } from "@slate/core";
+
+/** One way of reaching an AI. To add one, write a file here that returns this and list it in `index.ts`. */
+export interface Connection {
+  readonly id: string;
+  /** Called whenever Settings is open, so it must be quick and must not throw. */
+  info(): Promise<ConnectionInfo>;
+  /** Saves a key, or starts a sign-in and returns the page to open. */
+  connect(key?: string): Promise<{ url?: string }>;
+  /** Forgets the key or sign-in on this computer. */
+  disconnect(): Promise<void>;
+  open(model?: string): Promise<AiProvider>;
+}
+
+/** Small private values such as keys and tokens. They stay in one file only this user can read, and are never logged or sent to the screens. */
+export interface Secrets {
+  get(name: string): Promise<string | undefined>;
+  set(name: string, value: string | undefined): Promise<void>;
+}

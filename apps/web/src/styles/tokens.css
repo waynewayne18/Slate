@@ -1,0 +1,28 @@
+/* Every colour, size and speed. Change the look here first.
+   Blue is what is still to learn. Pink is what has been learned. */
+:root {
+  color-scheme: dark;
+  --ground: #000; --panel: #0c0c11; --raise: #1b1b24; --line: #2a2a36;
+  --ink: #f7f7fa; --soft: #a5a5b5;
+  --pink: #ff4fa0; --pink-deep: #c81e6c; --pink-text: #ff6fb1; --pink-wash: #220916;
+  --blue: #3d8bff; --blue-deep: #1d5fd8; --blue-text: #6ea8ff; --blue-wash: #07152c;
+  --on-color: #000;
+  --creature-eye: #fff; --creature-hole: #000;
+
+  --read: "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --pixel: "Geist Pixel", "Geist", ui-monospace, monospace;
+  --code: ui-monospace, SFMono-Regular, Menlo, Consolas, "DejaVu Sans Mono", monospace;
+  --text-small: 0.875rem; --text: 1rem; --text-large: 1.1875rem; --title-small: 1.25rem; --title: 1.625rem; --title-large: clamp(1.875rem, 1.4rem + 1.8vw, 2.625rem);
+
+  --px: 3px; /* one retro pixel */
+  --sidebar: 264px;
+  --quick: 120ms steps(3); --move: 240ms steps(6);
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --ground: #fff; --panel: #f6f6f9; --raise: #e6e6ee; --line: #cfcfdb;
+  --ink: #0a0a0e; --soft: #5b5b6b;
+  --pink-text: #c8106a; --pink-wash: #ffe6f1;
+  --blue-text: #1558d6; --blue-wash: #e3eeff;
+}
+@media (prefers-reduced-motion: reduce) { :root { --quick: 0s; --move: 0s; } }

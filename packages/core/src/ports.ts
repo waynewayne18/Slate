@@ -1,0 +1,53 @@
+import type { ConnectionInfo, Figure, FileData, NoteSection } from "@slate/shared";
+import type { z } from "zod";
+
+/** What the core needs from outside. Each app supplies its own, so nothing in here knows about disks, networks or AI companies. */
+
+/** Text files under one root. Paths use "/" and can't leave the root. */
+export interface Files {
+  read(path: string): Promise<string | undefined>;
+  write(path: string, text: string): Promise<void>;
+  append(path: string, text: string): Promise<void>;
+  /** The names directly inside a folder, sorted. A missing folder is empty. */
+  list(folder: string): Promise<string[]>;
+  remove(folder: string): Promise<void>;
+}
+
+export interface ImageInput { mediaType: "image/png" | "image/jpeg" | "image/webp" | "image/gif"; data: Uint8Array }
+
+export interface AiRequest {
+  system: string;
+  /** Stable text (the study material) goes first, so providers that cache can reuse it. */
+  material?: string;
+  prompt: string;
+  effort?: "low" | "medium" | "high";
+}
+export interface TextRequest extends AiRequest {
+  /** The model may search the web, and is asked to give URLs. */
+  web?: boolean;
+  images?: ImageInput[];
+  onText?: (chunk: string) => void;
+}
+
+export interface AiProvider {
+  /** A reply that matches `schema`. */
+  generate<T extends z.ZodType>(request: AiRequest & { schema: T }): Promise<z.infer<T>>;
+  text(request: TextRequest): Promise<string>;
+}
+export type GetProvider = () => Promise<AiProvider>;
+
+/** The ways this copy of Slate can reach an AI. */
+export interface Connections {
+  list(): Promise<ConnectionInfo[]>;
+  connect(id: string, key?: string): Promise<{ url?: string }>;
+  disconnect(id: string): Promise<void>;
+  /** Without a `model`, the connection's first one. */
+  open(id: string, model?: string): Promise<AiProvider>;
+}
+
+export type FoundImage = Omit<Extract<Figure, { kind: "image" }>, "kind" | "alt">;
+export type FindImage = (phrase: string) => Promise<FoundImage | undefined>;
+
+/** Turns an uploaded file into text. Pictures need an AI. */
+export type ReadUpload = (file: FileData, getProvider: GetProvider) => Promise<string>;
+export type MakePdf = (title: string, notes: NoteSection[]) => Promise<Uint8Array>;

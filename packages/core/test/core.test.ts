@@ -1,0 +1,202 @@
+import { beforeEach, describe, expect, it } from "vitest";
+import { ContentBuilder, MemoryFiles, SettingsStore, StudyService, TopicStore, Tutor } from "@slate/core";
+import { seeded } from "@slate/engine";
+import type { Session } from "@slate/shared";
+import { CardsReply, OutlineReply, QuestionsReply } from "../src/content/schemas.ts";
+import { uniqueId } from "../src/names.ts";
+import { FakeAi } from "./fake-ai.ts";
+
+let ai: FakeAi, files: MemoryFiles, store: TopicStore, builder: ContentBuilder, study: StudyService, clock: number;
+const T = "computer-networks";
+beforeEach(async () => {
+  ai = new FakeAi(); files = new MemoryFiles(); store = new TopicStore(files); clock = Date.parse("2026-01-01T09:00:00Z");
+  const getProvider = async () => ai, random = seeded(1);
+  builder = new ContentBuilder({ store, getProvider, findImage: async () => undefined, random });
+  study = new StudyService(store, getProvider, random, () => clock);
+  await store.createTopic("Computer networks");
+  await store.addSource(T, "Notes", "TCP and UDP");
+});
+
+describe("building a topic", () => {
+  it("files questions under topic, category and concept, and drops broken ones", async () => {
+    await builder.start(T);
+    expect(await files.list(`questions/${T}/transport-layer`)).toEqual(["tcp.json", "udp.json"]);
+    const questions = await store.questions(T);
+    expect(questions).toHaveLength(4);
+    for (const q of questions) if (q.type === "mcq") expect(q.options[q.answerIndex]).toBe("right");
+    expect(await builder.status(T)).toMatchObject({ state: "done", gaps: [], done: 3, total: 3 });
+  });
+  it("keeps researched links and drops invented ones", async () => {
+    await builder.start(T);
+    const [section] = await store.notes(T);
+    expect(section!.blocks.flatMap((b) => (b.kind === "added" ? [b.sourceUrl] : []))).toEqual(["https://example.org/real", undefined]);
+  });
+  it("carries on from where it stopped", async () => {
+    ai.failOn = CardsReply;
+    await expect(builder.start(T)).rejects.toThrow("stopped");
+    expect(await builder.status(T)).toMatchObject({ state: "failed", error: "stopped" });
+    ai.failOn = undefined; ai.calls = [];
+    await builder.start(T);
+    expect([...ai.asked(OutlineReply), ...ai.asked(QuestionsReply)]).toEqual([]);
+    expect(await store.cards(T)).toHaveLength(2);
+    expect((await builder.status(T)).state).toBe("done");
+  });
+  it("adds only what is new when more material arrives", async () => {
+    await builder.start(T);
+    const before = (await store.questions(T)).map((q) => q.id);
+    ai.outlines = [{ categories: [{ name: "transport  Layer", concepts: [{ name: "tcp", summary: "s" }, { name: "QUIC", summary: "s" }] }] }];
+    await store.addSource(T, "More", "QUIC");
+    await builder.start(T);
+    const after = await store.questions(T);
+    expect(after).toHaveLength(6);
+    expect(after.map((q) => q.id)).toEqual(expect.arrayContaining(before));
+    expect((await store.cards(T)).map((c) => c.front)).toEqual(["TCP?", "UDP?", "QUIC?"]);
+  });
+  it("splits a large category into several requests", async () => {
+    const concepts = ["A", "B", "C", "D", "E", "F", "G"].map((name) => ({ name, summary: "s" }));
+    ai.outlines = [{ categories: [{ name: "Big", concepts }] }];
+    await builder.start(T);
+    expect(ai.asked(QuestionsReply)).toHaveLength(3);
+    expect(await store.questions(T)).toHaveLength(14);
+    expect(await builder.status(T)).toMatchObject({ done: 5, total: 5 });
+  });
+  it("keeps concepts apart whatever alphabet or symbols they use", async () => {
+    const names = ["C", "C++", "C#", "∀", "∃", "微积分", "Élan vital", "CON"];
+    ai.outlines = [{ categories: [{ name: "Everything", concepts: names.map((name) => ({ name, summary: "s" })) }] }];
+    await builder.start(T);
+    const { categories } = await store.outline(T);
+    expect(categories[0]!.concepts.map((c) => c.name)).toEqual(names);
+    expect(new Set(categories[0]!.concepts.map((c) => c.id)).size).toBe(names.length);
+    for (const c of categories[0]!.concepts) expect((await store.questions(T)).filter((q) => q.conceptId === c.id)).toHaveLength(2);
+    expect(uniqueId("CON", new Set())).toBe("con-2");
+  });
+});
+
+const play = async (session: Session, markNow: boolean): Promise<Session> => {
+  while (session.position < session.steps.length) session = (await study.advance(T, session.id, session.position, "0", markNow)).session;
+  return session;
+};
+
+describe("a smart session", () => {
+  beforeEach(() => builder.start(T));
+
+  it("resumes on the exact step, and refuses the same step twice", async () => {
+    const session = await study.start(T, "smart");
+    const step = await study.advance(T, session.id, 0, "0");
+    expect(await study.start(T, "smart")).toMatchObject({ id: session.id, position: 1 });
+    await expect(study.advance(T, session.id, 0, "0")).rejects.toThrow("already done");
+    await play(step.session, true);
+    await study.finish(T, session.id);
+    expect(await study.current(T, "smart")).toBeUndefined();
+    await expect(study.advance(T, session.id, 0)).rejects.toThrow("finished");
+  });
+  it("can hold every mark back until the end", async () => {
+    const session = await play(await study.start(T, "smart"), false);
+    expect(await store.attempts(T)).toEqual([]);
+    const result = await study.finish(T, session.id);
+    expect(result.attempts).toHaveLength(Object.keys(session.answers).length);
+    expect(result.session.finishedAt).toBeTruthy();
+  });
+  it("opens quickfire for what it covered", async () => {
+    expect(await study.quickfire(T)).toBeUndefined();
+    await play(await study.start(T, "smart"), false);
+    expect(await study.quickfire(T)).toBeDefined();
+    expect((await study.progress(T)).coverage).toEqual({ covered: 2, total: 2 });
+  });
+  it("keeps the marks it has when marking fails, and does the rest next time", async () => {
+    const session = await play(await study.start(T, "smart"), false);
+    let calls = 0;
+    const real = ai.generate.bind(ai);
+    ai.generate = async (request) => { if (++calls === 1) throw new Error("offline"); return real(request); };
+    await expect(study.finish(T, session.id)).rejects.toThrow("offline");
+    const kept = (await store.attempts(T)).length;
+    const { attempts } = await study.finish(T, session.id);
+    expect(attempts).toHaveLength(Object.keys(session.answers).length);
+    expect(await store.attempts(T)).toHaveLength(attempts.length);
+    expect(kept).toBeLessThan(attempts.length);
+  });
+});
+
+describe("a test", () => {
+  beforeEach(() => builder.start(T));
+  const idsOf = (session: Session) => session.steps.flatMap((s) => (s.kind === "question" ? [s.questionId] : []));
+
+  it("has no time limit unless one is chosen", async () => expect((await study.start(T, "test")).endsAt).toBeUndefined());
+  it("takes answers in any order and marks blanks as zero", async () => {
+    const session = await study.start(T, "test");
+    const [first, last] = [idsOf(session)[0]!, idsOf(session).at(-1)!];
+    await Promise.all([study.saveAnswer(T, session.id, last, "draft"), study.saveAnswer(T, session.id, last, "because")]);
+    expect((await study.current(T, "test"))!.answers).toEqual({ [last]: "because" });
+    const { attempts } = await study.finish(T, session.id);
+    expect(attempts.map((a) => a.questionId)).toEqual(idsOf(session));
+    expect(attempts.at(-1)).toMatchObject({ awarded: 2, max: 2 });
+    if (first !== last) expect(attempts[0]!.awarded).toBe(0);
+  });
+  it("stops taking answers when the time is up, but can still be handed in", async () => {
+    const session = await study.start(T, "test", 30);
+    expect(session.endsAt).toBe("2026-01-01T09:30:00.000Z");
+    const id = idsOf(session)[0]!;
+    clock += 30 * 60_000 + 5_000;
+    await study.saveAnswer(T, session.id, id, "just in time");
+    clock += 60_000;
+    await expect(study.saveAnswer(T, session.id, id, "too late")).rejects.toThrow("Time is up");
+    expect((await study.finish(T, session.id)).attempts[0]!.answer).toBe("just in time");
+  });
+  it("won't take an answer to a question that isn't on the paper", async () => {
+    const session = await study.start(T, "test");
+    await expect(study.saveAnswer(T, session.id, "nope", "x")).rejects.toThrow("isn't on this paper");
+  });
+});
+
+it("never awards more than the mark scheme allows, and doesn't ask an AI about a blank", async () => {
+  await builder.start(T);
+  const q = (await store.questions(T)).find((x) => x.type === "written")!;
+  expect(await study.answer(T, q.id, "because", "quickfire")).toMatchObject({ awarded: 2, max: 2 });
+  ai.calls = [];
+  expect(await study.answer(T, q.id, " ", "quickfire")).toMatchObject({ awarded: 0 });
+  expect(ai.calls).toEqual([]);
+});
+
+describe("the tutor", () => {
+  let tutor: Tutor, shown: string, status: string[];
+  const ask = (text: string) => tutor.reply(T, text, { onText: (chunk) => { shown += chunk; }, onStatus: (s) => status.push(s) });
+  beforeEach(async () => { await builder.start(T); tutor = new Tutor(store, async () => ai, builder); shown = ""; status = []; });
+
+  it("streams a reply and remembers the conversation", async () => {
+    expect(await ask("Why?")).toBe("Hello there");
+    expect(shown).toBe("Hello there");
+    await ask("And then?");
+    expect(ai.calls.at(-1)!.prompt).toContain("Student: Why?\n\nTutor: Hello there");
+    expect(await store.chat(T)).toHaveLength(4);
+  });
+  it("adds questions when asked, without showing its instruction to the app", async () => {
+    ai.chat = "MAKE_QUESTIONS | transport layer | harder ones on UDP";
+    ai.calls = [];
+    const before = (await store.questions(T)).length;
+    const generate = ai.generate.bind(ai);
+    ai.generate = async (request) => { const reply = await generate(request); for (const i of (reply as { ideas: { variants: { prompt: string }[] }[] }).ideas) for (const v of i.variants) v.prompt += " harder"; return reply; };
+    expect(await ask("Give me harder UDP questions")).toContain("I've added 4 questions on Transport layer");
+    expect(shown).toBe("");
+    expect(status[0]).toContain("Writing questions on Transport layer");
+    expect(ai.asked(QuestionsReply)[0]!.prompt).toContain("harder ones on UDP");
+    expect((await store.questions(T)).length).toBe(before + 4);
+  });
+});
+
+it("renames and removes a topic without touching the others", async () => {
+  await builder.start(T);
+  const other = await store.createTopic("Computer networks");
+  expect(other.id).toBe("computer-networks-2");
+  expect(await store.cards(other.id)).toEqual([]);
+  await store.renameTopic((await store.topic(T))!, "Networks");
+  expect((await store.topics()).map((t) => t.name)).toEqual(["Computer networks", "Networks"]);
+  await store.removeTopic(T);
+  expect((await store.topics()).map((t) => t.id)).toEqual([other.id]);
+  expect(await store.questions(T)).toEqual([]);
+});
+it("changes one setting without resetting the others", async () => {
+  const settings = new SettingsStore(files);
+  await settings.update({ theme: "light" });
+  await settings.update({ showMarks: "at-end" });
+  expect(await settings.get()).toMatchObject({ theme: "light", showMarks: "at-end", topicView: "grid" });
+});

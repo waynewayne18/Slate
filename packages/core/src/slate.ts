@@ -1,0 +1,101 @@
+import { SlateError, type Api, type OpenQuestion, type Question, type Topic } from "@slate/shared";
+import { reviewedConcepts, type Random } from "@slate/engine";
+import { ContentBuilder } from "./content/builder.ts";
+import { cardsToCsv } from "./content/cards-csv.ts";
+import type { Connections, Files, FindImage, GetProvider, MakePdf, ReadUpload } from "./ports.ts";
+import { SettingsStore } from "./storage/settings-store.ts";
+import { TopicStore } from "./storage/topic-store.ts";
+import { StudyService } from "./study/study-service.ts";
+import { Tutor } from "./study/tutor.ts";
+
+export interface SlateDeps {
+  files: Files; connections: Connections; readUpload: ReadUpload; makePdf: MakePdf; findImage: FindImage;
+  random?: Random; now?: () => number;
+}
+
+/** The whole app without its screens. Give it adapters for the outside world and it answers everything in `Api`. */
+export function createSlate({ files, connections, readUpload, makePdf, findImage, random = Math.random, now = Date.now }: SlateDeps): Api {
+  const settings = new SettingsStore(files);
+  const store = new TopicStore(files);
+  const getProvider: GetProvider = async () => {
+    const { connection, models } = await settings.get();
+    if (!connection) throw new SlateError("Connect an AI in Settings first.", "auth");
+    return connections.open(connection, models[connection]);
+  };
+  const builder = new ContentBuilder({ store, getProvider, findImage, random });
+  const study = new StudyService(store, getProvider, random, now);
+  const tutor = new Tutor(store, getProvider, builder);
+
+  const known = async (id: string): Promise<Topic> => {
+    const topic = await store.topic(id);
+    if (!topic) throw new SlateError("That topic doesn't exist.", "missing");
+    return topic;
+  };
+  /** Every call on a topic checks that the topic exists first. */
+  const on = <A extends unknown[], R>(work: (topic: string, ...rest: A) => Promise<R>) => async (id: string, ...rest: A): Promise<R> => work((await known(id)).id, ...rest);
+
+  return {
+    topics: async () => Promise.all((await store.topics()).map(async (topic) => {
+      const [sources, build, outline, sessions, questions] = await Promise.all([store.sources(topic.id), builder.status(topic.id), store.outline(topic.id), store.sessions(topic.id), store.questions(topic.id)]);
+      const concepts = outline.categories.flatMap((c) => c.concepts), reviewed = reviewedConcepts(sessions, questions);
+      return { ...topic, sources: sources.length, state: build.state, coverage: { covered: concepts.filter((c) => reviewed.has(c.id)).length, total: concepts.length } };
+    })),
+    topic: async (id) => ({ ...(await known(id)), sources: await store.sources(id), outline: await store.outline(id), build: await builder.status(id) }),
+    createTopic: (name) => store.createTopic(name),
+    renameTopic: async (id, name) => store.renameTopic(await known(id), name),
+    removeTopic: on(async (topic) => {
+      if ((await builder.status(topic)).state === "running") throw new SlateError("This topic is still being prepared. Delete it when that has finished.", "conflict");
+      await store.removeTopic(topic);
+    }),
+
+    addText: on((topic, text, name = "Pasted text") => store.addSource(topic, name, text)),
+    addFile: on(async (topic, file) => store.addSource(topic, file.name, await readUpload(file, getProvider))),
+    build: on(async (topic) => {
+      if (!(await store.sources(topic)).length) throw new SlateError("Add some material first.", "conflict");
+      if ((await builder.status(topic)).state === "running") throw new SlateError("This topic is already being prepared.", "conflict");
+      await getProvider();
+      builder.start(topic).catch(() => { /* saved in the build status, which the screens read */ });
+    }),
+
+    cards: on((topic) => store.cards(topic)),
+    notes: on((topic) => store.notes(topic)),
+    questions: on(async (topic) => (await store.questions(topic)).map(withoutAnswer)),
+    moreQuestions: on(async (topic, categoryId, request) => {
+      const category = (await store.outline(topic)).categories.find((c) => c.id === categoryId);
+      if (!category) throw new SlateError("That category doesn't exist.", "missing");
+      return builder.moreQuestions(topic, category, request);
+    }),
+    exportCards: async (id) => ({ name: `${(await known(id)).name} flashcards.csv`, type: "text/csv", data: new TextEncoder().encode(cardsToCsv(await store.cards(id))) }),
+    exportNotes: async (id) => { const { name } = await known(id); return { name: `${name} notes.pdf`, type: "application/pdf", data: await makePdf(name, await store.notes(id)) }; },
+
+    currentSession: on(async (topic, mode) => (await study.current(topic, mode)) ?? null),
+    startSession: on((topic, mode, minutes) => study.start(topic, mode, minutes)),
+    advance: on(async (topic, sessionId, position, answer) => study.advance(topic, sessionId, position, answer, (await settings.get()).showMarks === "immediately")),
+    saveAnswer: on((topic, sessionId, questionId, answer) => study.saveAnswer(topic, sessionId, questionId, answer)),
+    finishSession: on((topic, sessionId) => study.finish(topic, sessionId)),
+    quickfire: on(async (topic) => { const question = await study.quickfire(topic); return question ? withoutAnswer(question) : null; }),
+    answerQuickfire: on((topic, questionId, answer) => study.answer(topic, questionId, answer, "quickfire")),
+
+    attempts: on((topic) => store.attempts(topic)),
+    sessions: on((topic) => store.sessions(topic)),
+    progress: on((topic) => study.progress(topic)),
+    chat: on((topic) => store.chat(topic)),
+    ask: on((topic, text, events = {}) => tutor.reply(topic, text, events)),
+
+    settings: () => settings.get(),
+    saveSettings: (change) => settings.update(change),
+    connections: () => connections.list(),
+    connect: async (id, key) => {
+      const result = await connections.connect(id, key);
+      // The first connection a student sets up is the one they mean to use.
+      if (!(await settings.get()).connection) await settings.update({ connection: id });
+      return result;
+    },
+    disconnect: (id) => connections.disconnect(id),
+  };
+}
+
+function withoutAnswer(q: Question): OpenQuestion {
+  const { id, type, categoryId, conceptId, marks, prompt, figure } = q;
+  return { id, type, categoryId, conceptId, marks, prompt, ...(figure ? { figure } : {}), ...(q.type === "mcq" ? { options: q.options } : {}) };
+}

@@ -1,0 +1,24 @@
+import type { ComponentType } from "react";
+import type { TopicDetail } from "@slate/shared";
+import type { IconName } from "../ui/art.tsx";
+import { Flashcards } from "./flashcards/index.tsx";
+import { MaterialTab } from "./material/index.tsx";
+import { ProgressTab } from "./progress/index.tsx";
+import { Quickfire } from "./quickfire/index.tsx";
+import { Revise } from "./revise/index.tsx";
+import { SmartQuestions } from "./smart/index.tsx";
+import { TestTab } from "./test/index.tsx";
+
+/** What every tab is given. It loads anything else it needs with `useApi`. */
+export interface TabProps { topic: TopicDetail; /** Call after changing the topic's material or name. */ reload: () => void }
+
+/** The sidebar, in order. A new tab is a new folder and one line here. The first one opens by default. */
+export const tabs: { id: string; label: string; icon: IconName; Screen: ComponentType<TabProps> }[] = [
+  { id: "smart", label: "Smart questions", icon: "smart", Screen: SmartQuestions },
+  { id: "quickfire", label: "Quickfire", icon: "quickfire", Screen: Quickfire },
+  { id: "flashcards", label: "Flashcards", icon: "flashcards", Screen: Flashcards },
+  { id: "revise", label: "Revise", icon: "revise", Screen: Revise },
+  { id: "test", label: "Test", icon: "test", Screen: TestTab },
+  { id: "progress", label: "Progress", icon: "progress", Screen: ProgressTab },
+  { id: "material", label: "Material", icon: "material", Screen: MaterialTab },
+];

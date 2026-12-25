@@ -1,0 +1,8 @@
+node_modules/
+dist/
+dist-types/
+release/
+*.tsbuildinfo
+# Your study material, progress, keys and sign-ins live here
+data/
+.env*

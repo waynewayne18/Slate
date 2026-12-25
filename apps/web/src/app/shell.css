@@ -1,0 +1,23 @@
+/* The sidebar slides in when the mouse reaches the left edge, and stays when it is locked. */
+.workspace { min-height: 100dvh; }
+.workspace main { min-width: 0; }
+.edge { position: fixed; inset: 0 auto 0 0; width: 18px; z-index: 20; }
+.sidebar { position: absolute; inset: 0 auto 0 0; width: var(--sidebar); display: flex; flex-direction: column; gap: 4px; padding: 14px 12px; overflow-y: auto; background: var(--panel); border-right: var(--px) solid var(--line); transform: translateX(-100%); visibility: hidden; transition: transform var(--move), visibility 0s 240ms; }
+.edge:hover .sidebar, .edge:focus-within .sidebar, .edge.open .sidebar, .workspace.locked .sidebar { transform: none; visibility: visible; transition: transform var(--move); }
+.sidebar-top { display: flex; align-items: start; gap: 4px; margin-bottom: 12px; }
+.switcher { flex: 1; min-width: 0; position: relative; display: flex; align-items: center; gap: 10px; padding: 6px; }
+.switcher:hover { background: var(--raise); } .switcher:has(:focus-visible) { outline: 3px solid var(--blue); }
+.switcher strong { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font: 400 var(--text)/1.2 var(--pixel); }
+.switcher select { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; } .switcher option { color: var(--ink); background: var(--panel); }
+.tab { display: flex; align-items: center; gap: 12px; padding: 9px 10px; color: var(--soft); text-decoration: none; font-weight: 500; }
+.tab:hover { background: var(--raise); color: var(--ink); } .tab[aria-current] { background: var(--pink); color: var(--on-color); }
+.sidebar-end { margin-top: auto; padding-top: 12px; display: grid; gap: 4px; }
+.topbar { display: flex; align-items: center; gap: 12px; padding: 8px 12px; } .topbar strong { font: 400 var(--text)/1.2 var(--pixel); }
+.building { display: grid; gap: 10px; margin: 16px clamp(12px, 4vw, 40px) 0; }
+
+@media (min-width: 900px) {
+  .workspace.locked { display: grid; grid-template-columns: var(--sidebar) minmax(0, 1fr); }
+  .workspace.locked .edge { position: sticky; top: 0; height: 100dvh; width: auto; }
+  .workspace.locked .topbar { display: none; }
+}
+@media (max-width: 899px) { .workspace.locked .edge:not(.open):not(:hover):not(:focus-within) .sidebar { transform: translateX(-100%); visibility: hidden; } .edge.open { width: 100%; background: color-mix(in srgb, var(--ground) 70%, transparent); } }

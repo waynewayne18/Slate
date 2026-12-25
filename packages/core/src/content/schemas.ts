@@ -1,0 +1,36 @@
+import { z } from "zod";
+
+/** Shapes Claude replies with. They hold no ids of ours: the server assigns those and checks every value. */
+export const OutlineReply = z.object({
+  categories: z.array(z.object({ name: z.string(), concepts: z.array(z.object({ name: z.string(), summary: z.string() })) })),
+});
+
+export const VariantReply = z.object({
+  type: z.enum(["mcq", "written"]),
+  difficulty: z.enum(["easy", "medium", "hard"]),
+  prompt: z.string(),
+  options: z.array(z.string()).describe("Four options for mcq, empty for written"),
+  answerIndex: z.number().int().describe("Index of the right option for mcq, -1 for written"),
+  markScheme: z.array(z.object({ point: z.string(), marks: z.number().int() })).describe("Written only: one entry per creditable point"),
+  modelAnswer: z.string(),
+  figure: z.object({
+    kind: z.enum(["none", "svg", "photo"]),
+    value: z.string().describe("svg: full <svg> markup with a viewBox. photo: a short search phrase. none: empty"),
+    alt: z.string(),
+  }),
+});
+export const QuestionsReply = z.object({
+  ideas: z.array(z.object({ concept: z.string().describe("The concept's exact name"), idea: z.string().describe("One examinable thing, in a short phrase"), variants: z.array(VariantReply) })),
+});
+export type QuestionsReply = z.infer<typeof QuestionsReply>;
+
+export const CardsReply = z.object({ cards: z.array(z.object({ concept: z.string(), front: z.string(), back: z.string() })) });
+
+const Reference = { sourceTitle: z.string().describe("Empty if there is no source"), sourceUrl: z.string().describe("Only a URL from the research list, else empty") };
+export const NotesReply = z.object({
+  blocks: z.array(z.object({
+    kind: z.enum(["paragraph", "bullets", "example", "code", "added"]),
+    text: z.string().describe("Empty for bullets"), items: z.array(z.string()).describe("Bullets only"), ...Reference,
+  })),
+  related: z.array(z.object({ text: z.string(), ...Reference })),
+});

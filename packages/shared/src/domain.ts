@@ -1,0 +1,140 @@
+import { z } from "zod";
+
+/** Everything stored on disk or sent over HTTP is described here, once. */
+
+export const Topic = z.object({ id: z.string(), name: z.string().min(1), createdAt: z.string() });
+export type Topic = z.infer<typeof Topic>;
+
+export const Source = z.object({ id: z.string(), name: z.string(), addedAt: z.string(), characters: z.number() });
+export type Source = z.infer<typeof Source>;
+
+export const Concept = z.object({ id: z.string(), name: z.string(), summary: z.string() });
+export type Concept = z.infer<typeof Concept>;
+
+export const Category = z.object({ id: z.string(), name: z.string(), concepts: z.array(Concept) });
+export type Category = z.infer<typeof Category>;
+
+/** The map of a topic: ordered categories, each holding ordered concepts. */
+export const Outline = z.object({
+  categories: z.array(Category),
+  /** Sources already mapped, so a later build only reads what was added since. */
+  sourceIds: z.array(z.string()),
+});
+export type Outline = z.infer<typeof Outline>;
+
+export const Card = z.object({ id: z.string(), conceptId: z.string(), front: z.string(), back: z.string() });
+export type Card = z.infer<typeof Card>;
+
+export const Figure = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("svg"), svg: z.string(), alt: z.string() }),
+  z.object({ kind: z.literal("image"), url: z.string(), alt: z.string(), credit: z.string(), creditUrl: z.string() }),
+]);
+export type Figure = z.infer<typeof Figure>;
+
+export const MarkPoint = z.object({ point: z.string(), marks: z.number().int().positive() });
+export type MarkPoint = z.infer<typeof MarkPoint>;
+
+const questionBase = {
+  id: z.string(),
+  categoryId: z.string(),
+  conceptId: z.string(),
+  /** Questions testing the same idea share an ideaId; they are variations of each other. */
+  ideaId: z.string(),
+  idea: z.string(),
+  difficulty: z.enum(["easy", "medium", "hard"]),
+  marks: z.number().int().positive(),
+  prompt: z.string(),
+  figure: Figure.optional(),
+  modelAnswer: z.string(),
+};
+export const McqQuestion = z.object({ ...questionBase, type: z.literal("mcq"), options: z.array(z.string()).min(3), answerIndex: z.number().int().nonnegative() });
+export const WrittenQuestion = z.object({ ...questionBase, type: z.literal("written"), markScheme: z.array(MarkPoint).min(1) });
+export const Question = z.discriminatedUnion("type", [McqQuestion, WrittenQuestion]);
+export type Question = z.infer<typeof Question>;
+export type McqQuestion = z.infer<typeof McqQuestion>;
+export type WrittenQuestion = z.infer<typeof WrittenQuestion>;
+
+export const Mode = z.enum(["smart", "quickfire", "test"]);
+export type Mode = z.infer<typeof Mode>;
+
+export const PointResult = z.object({ point: z.string(), awarded: z.number(), max: z.number(), reason: z.string() });
+export type PointResult = z.infer<typeof PointResult>;
+
+export const Attempt = z.object({
+  id: z.string(), questionId: z.string(), conceptId: z.string(), mode: Mode, at: z.string(),
+  answer: z.string(), awarded: z.number(), max: z.number(), points: z.array(PointResult), feedback: z.string(),
+  modelAnswer: z.string(),
+  /** Multiple choice only: the right option. */
+  answerIndex: z.number().optional(),
+});
+export type Attempt = z.infer<typeof Attempt>;
+
+export const Step = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("card"), cycle: z.number(), cardId: z.string() }),
+  z.object({ kind: z.literal("question"), cycle: z.number(), questionId: z.string(), purpose: z.enum(["new", "recall", "final"]) }),
+]);
+export type Step = z.infer<typeof Step>;
+
+/** The full plan is saved with the position and answers, so a session resumes exactly where it stopped. */
+export const Session = z.object({
+  id: z.string(), mode: z.enum(["smart", "test"]), startedAt: z.string(), finishedAt: z.string().optional(),
+  /** Only a timed test has this. */
+  endsAt: z.string().optional(),
+  cycles: z.number(), steps: z.array(Step), position: z.number().int().nonnegative(),
+  /** What the student has written, by question id. An answer can wait here to be marked later. */
+  answers: z.record(z.string(), z.string()),
+  attemptIds: z.array(z.string()),
+});
+export type Session = z.infer<typeof Session>;
+
+export const NoteBlock = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("paragraph"), text: z.string() }),
+  z.object({ kind: z.literal("bullets"), items: z.array(z.string()) }),
+  z.object({ kind: z.literal("example"), text: z.string() }),
+  z.object({ kind: z.literal("code"), text: z.string() }),
+  /** Strengthens the explanation but is not in the student's material. */
+  z.object({ kind: z.literal("added"), text: z.string(), sourceTitle: z.string().optional(), sourceUrl: z.string().optional() }),
+]);
+export type NoteBlock = z.infer<typeof NoteBlock>;
+
+export const NoteSection = z.object({
+  categoryId: z.string(), title: z.string(), conceptIds: z.array(z.string()), blocks: z.array(NoteBlock),
+  /** Related to the topic but outside what the material covers. Shown below the direct content. */
+  related: z.array(z.object({ text: z.string(), sourceTitle: z.string().optional(), sourceUrl: z.string().optional() })),
+});
+export type NoteSection = z.infer<typeof NoteSection>;
+
+export const ChatMessage = z.object({ role: z.enum(["user", "assistant"]), text: z.string(), at: z.string() });
+export type ChatMessage = z.infer<typeof ChatMessage>;
+
+export const BuildStatus = z.object({
+  state: z.enum(["idle", "running", "done", "failed"]), step: z.string(), done: z.number(), total: z.number(),
+  /** Ideas that still have fewer than two variations after a retry. */
+  gaps: z.array(z.string()), error: z.string().optional(),
+});
+export type BuildStatus = z.infer<typeof BuildStatus>;
+
+export const Settings = z.object({
+  /** The id of a connection from `ConnectionInfo`. Empty until the student picks one. */
+  connection: z.string(),
+  /** The chosen model for each connection id. */
+  models: z.record(z.string(), z.string()),
+  theme: z.enum(["light", "dark"]),
+  showMarks: z.enum(["immediately", "at-end"]),
+  sidebarLocked: z.boolean(),
+  topicView: z.enum(["grid", "list"]),
+});
+export type Settings = z.infer<typeof Settings>;
+export const defaultSettings: Settings = { connection: "", models: {}, theme: "dark", showMarks: "immediately", sidebarLocked: false, topicView: "grid" };
+
+/** One way of reaching an AI, as the Settings page shows it. */
+export const ConnectionInfo = z.object({
+  id: z.string(), name: z.string(), about: z.string(),
+  /** sign-in: a browser sign-in. key: a pasted API key. installed: another program on this computer, already signed in. */
+  setup: z.enum(["sign-in", "key", "installed"]),
+  ready: z.boolean(),
+  /** What is missing, or which account is in use. */
+  detail: z.string(),
+  models: z.array(z.object({ id: z.string(), name: z.string() })),
+});
+export type ConnectionInfo = z.infer<typeof ConnectionInfo>;
