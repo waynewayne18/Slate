@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-/** Shapes Claude replies with. They hold no ids of ours: the server assigns those and checks every value. */
+/** The shapes an AI replies in. They hold no ids of ours: `normalise.ts` gives those out and checks every value. */
 export const OutlineReply = z.object({
   categories: z.array(z.object({ name: z.string(), concepts: z.array(z.object({ name: z.string(), summary: z.string() })) })),
 });

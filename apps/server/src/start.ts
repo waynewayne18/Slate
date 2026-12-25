@@ -15,7 +15,7 @@ export interface StartOptions {
   web: string;
   /** 0 picks a free one. */
   port: number;
-  /** Adds the Claude Code already signed in on this computer. It is off by default: see docs/adr/001. */
+  /** Adds the Claude Code already signed in on this computer. It is off by default: see docs/adr/002. */
   claudeCode?: boolean;
   /** Only requests that bring this get an answer. Without it, anyone who is logged in to this computer can reach Slate while it runs. */
   key?: string;

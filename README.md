@@ -1,53 +1,157 @@
-# Study app
+# Slate
 
-A retro study app that runs on your own computer. Give it your notes and it writes flashcards, questions, revision notes and tests, then marks your answers with Claude.
+Slate turns your lecture notes into flashcards, exam questions, revision notes and practice tests. It marks your answers against a real mark scheme, remembers what you find hard, and brings it back until you know it.
 
-## Start it
+It runs on your own computer, with an AI you already have: ChatGPT, GitHub Copilot or a Claude API key.
 
-You need [Node.js 22](https://nodejs.org) or later.
+![Slate's first page. A box takes pasted notes and dropped files. Below it are five topics, each with a pixel creature that turns from blue to pink as the topic is learned.](docs/images/home.png)
+
+| A written answer and its marks | Notes, with the tutor beside them |
+|---|---|
+| ![A question about a graph, a student's answer, four of five hearts, and the points of the mark scheme with a reason for each mark.](docs/images/smart-question.png) | ![Revision notes with an example, and a fact marked as added, not in your material, with a link to its source. A chat beside them answers a question.](docs/images/revise.png) |
+
+The pictures show sample topics.
+
+## What it does
+
+- **Topics.** Paste your notes or drop in PDFs, Word files, slides, pictures and code. Each topic keeps its own material, questions, marks and chat.
+- **Smart questions.** A few flashcards, questions on them, then questions from earlier cycles. How many cycles there are depends on your material, and a last round covers the whole session. Close Slate at any point and it carries on from the same step.
+- **Quickfire.** Endless questions on what you've covered, each marked at once. What you struggle with comes up more often.
+- **Flashcards.** Turn them, search them, or download them for Anki, Quizlet or Excel.
+- **Revise.** The whole topic explained in plain words, to read in Slate or download as a PDF. Anything that isn't from your own material is labelled, with a link to its source where there is one. The tutor beside the notes explains things, and writes more questions if you ask.
+- **Test.** A university-style paper on the whole topic. The timer is optional.
+- **Progress.** What you've covered, your marks, and what to work on first.
+
+## Get it
+
+1. Download the zip for your computer from [Releases](https://github.com/waynewayne18/Slate/releases). If there isn't one yet, [run Slate from its code](#run-it-from-the-code).
+
+   | Computer | Zip |
+   |---|---|
+   | Mac with an Apple chip (M1 or later) | `Slate-…-mac-arm64.zip` |
+   | Mac with an Intel chip | `Slate-…-mac-x64.zip` |
+   | Windows 10 or later | `Slate-…-windows-x64.zip` |
+   | Linux | `Slate-…-linux-x64.zip` |
+
+2. Unzip it and open Slate. There is nothing else to install. Your computer warns you the first time, because Slate has no paid certificate from Apple or Microsoft. `README.txt` in the zip says what to press.
+3. Choose your AI in Settings.
+
+## Choose an AI
+
+| | What you need | What it costs |
+|---|---|---|
+| ChatGPT | A Plus or Pro plan. You sign in on OpenAI's own page. | It counts towards your plan's limits. |
+| GitHub Copilot | A GitHub account with Copilot, which is [free for students](https://docs.github.com/en/copilot/how-tos/copilot-on-github/set-up-copilot/enable-copilot/set-up-for-students). You sign in on GitHub's own page. | It counts towards your monthly allowance, which is small on the free plans. |
+| Claude API key | A key from the [Claude Console](https://platform.claude.com/settings/keys). | You pay Anthropic for what you use. We estimate $2 to $5 to prepare a topic of about three lectures with Claude Opus 5.6, half of that with Claude Sonnet 5.6, and 1 to 2 cents for each written answer. |
+
+The downloads don't offer a Claude plan. Slate can use the Claude Code that is signed in on your computer, but Anthropic hasn't confirmed that an app shared with others may do that. It is there for a copy you run or build for yourself, [as shown below](#run-it-from-the-code).
+
+Slate isn't made or endorsed by OpenAI, GitHub or Anthropic.
+
+## Where your work goes
+
+Everything Slate makes stays in one folder on your computer. In the app, choose File, then Open Slate's data folder. Copy the folder to back it up.
+
+```
+topics/<topic>/                                 material, flashcards, notes, sessions, answers and chat
+questions/<topic>/<category>/<concept>.json     the question bank
+settings.json
+secrets.json, copilot/                          your keys and sign-ins: never share these
+trash/                                          topics you deleted, until you remove them yourself
+```
+
+Only two things leave your computer:
+
+- Your material, your answers and what you ask the tutor go to the AI you chose, under that company's terms.
+- When a question needs a photo, a short search phrase goes to Wikimedia Commons, and the photo comes from there.
+
+Slate has no accounts, no server of its own and no tracking.
+
+## Good to know
+
+- An AI can be wrong, in what it writes and in how it marks. You see the mark scheme and a reason for each mark, so you can judge for yourself.
+- A scanned PDF has no text in it. Add its pages as pictures instead.
+- A file can be up to 50 MB.
+- The PDF of your notes can't show Chinese, Japanese, Korean and some other scripts. It puts a box there and says so. Slate itself shows them.
+
+## Run it from the code
+
+You need [Node.js](https://nodejs.org) 22.18 or later.
 
 ```sh
+git clone https://github.com/waynewayne18/Slate.git
+cd Slate
 npm install
-npm start        # then open http://localhost:4310
+npm start          # then open http://127.0.0.1:4310
 ```
 
-Connect Claude in one of two ways, chosen in Settings:
+To use your own Claude plan, install [Claude Code](https://code.claude.com/docs/en/setup), sign in to it, and start Slate with `SLATE_CLAUDE_CODE=1`. Then choose Claude Code in Settings.
 
-- **Your Claude subscription.** Install [Claude Code](https://code.claude.com/docs), run `claude` in a terminal and sign in once. Usage counts towards your plan's limits. This is for your own use on your own computer: [Anthropic's terms](https://code.claude.com/docs/en/legal-and-compliance) don't let an app offer Claude sign-in to other people.
-- **An API key** from the [Claude Console](https://platform.claude.com). It is saved in `data/secrets.json` on your computer and never sent to the browser.
-
-## Where your work is kept
-
-Everything is in `data/`, which Git ignores. Copy that folder to back it up.
-
+```sh
+SLATE_CLAUDE_CODE=1 npm start                               # Mac and Linux
+$env:SLATE_CLAUDE_CODE = "1"; npm start                     # Windows PowerShell
+npm run package -w @slate/desktop -- --claude-code          # or make an app of it, for yourself only
 ```
-data/topics/<topic>/                             material, cards, notes, sessions, answers, chat
-data/questions/<topic>/<category>/<concept>.json the question bank
-```
+
+`PORT` changes the address. `SLATE_DATA` changes the folder for your work, which is otherwise `data/` in this one. Git ignores it.
+
+If other people are logged in to the same computer, use the app instead. With `npm start` they can open Slate's address too.
 
 ## How the code is organised
 
-| Folder | Job | May depend on |
-|---|---|---|
-| `packages/shared` | The shape of every stored and sent object | nothing |
-| `packages/engine` | Study rules: cycles, quickfire weighting, tests, progress. No files, network or Claude | `shared` |
-| `apps/server` | Files, reading uploads, talking to Claude, HTTP | `shared`, `engine` |
-| `apps/web` | The screens | `shared`, `engine` (types only) |
+An arrow means that one part uses another. All of them also use `packages/shared`. `npm run lint` refuses every other import between parts, so a change can't reach further than you expect.
 
-Common changes:
+```mermaid
+flowchart LR
+  desktop[apps/desktop] --> server[apps/server]
+  server --> core[packages/core]
+  core --> engine[packages/engine]
+  web[apps/web] --> engine
+  preview[apps/preview] --> web
+  preview --> core
+  preview --> engine
+```
 
-- **New tab:** add a file in `apps/web/src/features` and one line in `tabs.tsx`.
-- **New look:** add a file in `apps/web/src/skins` and change its import in `main.tsx`.
-- **New file type:** add a reader in `apps/server/src/ingest/index.ts`.
-- **Different AI connection:** implement `AiProvider` in `apps/server/src/ai`.
-- **Different prompts:** `apps/server/src/content/prompts.ts`.
+| Part | What it does |
+|---|---|
+| `packages/shared` | What a topic, a question or a session looks like, and `Api`, the one list of everything the screens can ask for. |
+| `packages/engine` | The study rules: cycles, quickfire, tests, mastery. It touches no files, no network and no AI. |
+| `packages/core` | The whole app without screens. It says what it needs from outside in `ports.ts`. |
+| `apps/server` | Fills those needs on a real computer: files, uploads, PDFs, AI connections and HTTP. |
+| `apps/web` | The screens, with a folder for each tab. They reach the core only through `Api`. |
+| `apps/desktop` | Puts the server and the screens in one app, and makes the zips. |
+| `apps/preview` | Every screen with sample topics and a pretend AI, in a browser. |
 
-The reasons behind the main choices are in [`docs/adr`](docs/adr).
+| To change this | Look here |
+|---|---|
+| Add a tab | A new folder in `apps/web/src/features`, and a line in `tabs.ts` |
+| Add an AI | A new folder in `apps/server/src/connections`, and a line in its `index.ts` |
+| Read another kind of file | `apps/server/src/uploads`, and the list in `packages/shared/src/uploads.ts` |
+| What the AI is told | `packages/core/src/content/prompts.ts`, and `marker.ts` and `tutor.ts` in `packages/core/src/study` |
+| How a session, quickfire or a test is put together | `packages/engine/src` |
+| Colours, type and spacing | `apps/web/src/styles/tokens.css` |
+| Creatures and icons | `apps/web/src/art` |
 
-## Develop
+The reasons behind the main choices are in [docs/adr](docs/adr).
+
+## Work on it
 
 ```sh
-npm run dev        # server and screens, reloading as you edit
-npm test
-npm run typecheck
+npm run dev                          # server and screens, at http://127.0.0.1:4311
+npm run dev -w @slate/preview        # every screen without an AI, at http://127.0.0.1:4400
+npm run start -w @slate/desktop      # the app, straight from the code
+npm run check                        # types, lint and tests: GitHub runs these on Linux, Mac and Windows
 ```
+
+To make a zip for the computer you're on, and to open it and check that it works:
+
+```sh
+npm run package -w @slate/desktop
+npm run check-start -w @slate/desktop
+```
+
+To make all of them, run the Downloads workflow on GitHub. To release a version, set its number in `apps/desktop/package.json` and push a tag with the same number, such as `v0.1.0`. GitHub puts the zips in a draft release, and nobody sees it until you publish it.
+
+## Licence
+
+[MIT](LICENSE)
