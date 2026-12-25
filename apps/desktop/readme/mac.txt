@@ -13,6 +13,14 @@ Opening it the first time
 After that, Slate opens like any other app. It needs macOS 13 or later.
 Apple's own guide: https://support.apple.com/en-us/102445
 
+The message in step 3 goes away after about an hour. If you can't see it, open
+Slate once more and look again. If it still isn't there, open Terminal, paste
+this line, press Return, then open Slate:
+
+   xattr -dr com.apple.quarantine /Applications/Slate.app
+
+That takes off the mark your Mac puts on every download, for Slate only.
+
 
 Your work
 
