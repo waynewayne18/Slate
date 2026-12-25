@@ -1,4 +1,5 @@
 import { memo, useDeferredValue, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { TUTOR } from "@slate/shared";
 import { Button, Icon } from "../../../ui/index.tsx";
 import type { Exchange, Pending } from "./conversation.ts";
 import { splitQuote } from "./quote.ts";
@@ -41,7 +42,7 @@ export function Log({ past, pending, starters, onAsk }: { past: Exchange[]; pend
       {first > 0 && <Button look="quiet" onClick={earlier}>Show earlier messages</Button>}
       {past.slice(first).map((exchange, i) => <Turn key={first + i} {...exchange} held={first + i === held}>{first + i === last && suggestions}</Turn>)}
       {pending && <Turn key={past.length} question={pending.question} reply={pending.reply} held>{!pending.reply && <Waiting status={pending.status} />}</Turn>}
-      {!past.length && !pending && <div className="tutor-hello"><p>Ask me about anything in your notes. I can put it another way, give examples, or write more questions for this topic.</p>{suggestions}</div>}
+      {!past.length && !pending && <div className="tutor-hello"><p>I'm {TUTOR}, your tutor. Ask me about anything in your notes. I can put it another way, give examples, or write more questions for this topic.</p>{suggestions}</div>}
       <div ref={end} />
     </div>
     {!atEnd && <Button className="tutor-down" onClick={toEnd}>Go to the end</Button>}
@@ -59,4 +60,4 @@ const Turn = memo(function Turn({ question, reply, held, children }: Exchange & 
   </div>;
 });
 
-const Waiting = ({ status }: { status: string | undefined }) => <div className="tutor-waiting"><div className="loading"><i /><i /><i /></div><span className={status ? "" : "sr"}>{status ?? "The tutor is thinking"}</span></div>;
+const Waiting = ({ status }: { status: string | undefined }) => <div className="tutor-waiting"><div className="loading"><i /><i /><i /></div><span className={status ? "" : "sr"}>{status ?? `${TUTOR} is thinking`}</span></div>;

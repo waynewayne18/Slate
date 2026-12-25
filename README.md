@@ -6,7 +6,7 @@ It runs on your own computer, with an AI you already have: ChatGPT, GitHub Copil
 
 ![Slate's first page. A box takes pasted notes and dropped files. Below it are five topics, each with a pixel creature that turns from blue to pink as the topic is learned.](docs/images/home.png)
 
-| A written answer and its marks | Notes, with the tutor beside them |
+| A written answer and its marks | Notes, with Perry the tutor beside them |
 |---|---|
 | ![A question about a graph, a student's answer, four of five hearts, and the points of the mark scheme with a reason for each mark.](docs/images/smart-question.png) | ![Revision notes with an example, and a fact marked as added, not in your material, with a link to its source. A chat beside them answers a question.](docs/images/revise.png) |
 
@@ -18,7 +18,7 @@ The pictures show sample topics.
 - **Smart questions.** A few flashcards, questions on them, then questions from earlier cycles. How many cycles there are depends on your material, and a last round covers the whole session. Close Slate at any point and it carries on from the same step.
 - **Quickfire.** Endless questions on what you've covered, each marked at once. What you struggle with comes up more often.
 - **Flashcards.** Turn them, search them, or download them for Anki, Quizlet or Excel.
-- **Revise.** The whole topic explained in plain words, to read in Slate or download as a PDF. Anything that isn't from your own material is labelled, with a link to its source where there is one. The tutor beside the notes explains things, and writes more questions if you ask.
+- **Revise.** The whole topic explained in plain words, to read in Slate or download as a PDF. Anything that isn't from your own material is labelled, with a link to its source where there is one. Perry, the tutor beside the notes, explains things and writes more questions if you ask.
 - **Test.** A university-style paper on the whole topic. The timer is optional.
 - **Progress.** What you've covered, your marks, and what to work on first.
 
@@ -62,7 +62,7 @@ trash/                                          topics you deleted, until you re
 
 Only two things leave your computer:
 
-- Your material, your answers and what you ask the tutor go to the AI you chose, under that company's terms.
+- Your material, your answers and what you ask Perry go to the AI you chose, under that company's terms.
 - When a question needs a photo, a short search phrase goes to Wikimedia Commons, and the photo comes from there.
 
 Slate has no accounts, no server of its own and no tracking.

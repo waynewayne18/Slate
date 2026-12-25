@@ -1,6 +1,6 @@
 import type { z } from "zod";
 import type { AiProvider, AiRequest, TextRequest } from "@slate/core";
-import { SlateError } from "@slate/shared";
+import { SlateError, TUTOR } from "@slate/shared";
 import { mark, type Scheme } from "./marking.ts";
 import type { Idea, Picture, Sample, SampleCategory, SampleConcept, SampleQuestion } from "./sample.ts";
 import { replyTo } from "./tutor-replies.ts";
@@ -37,7 +37,7 @@ export class PreviewAi implements AiProvider {
 
   async text({ system, prompt, web, onText }: TextRequest): Promise<string> {
     if (web) return this.about(prompt).flatMap(links).join("\n");
-    const [before = "", said = ""] = prompt.replace(/\n\nReply as the tutor\.$/, "").split(/(?:^|\n\n)Student: (?![\s\S]*\n\nStudent: )/);
+    const [before = "", said = ""] = prompt.replace(`\n\nReply as ${TUTOR}.`, "").split(/(?:^|\n\n)Student: (?![\s\S]*\n\nStudent: )/);
     const reply = replyTo(this.samples.find((s) => s.categories.some((c) => system.includes(c.name))), said, before);
     for (const word of reply.match(/\s*\S+\s*/g) ?? []) { await wait(this.pace.word); onText?.(word); }
     return reply;

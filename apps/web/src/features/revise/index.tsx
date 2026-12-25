@@ -1,4 +1,5 @@
 import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { TUTOR } from "@slate/shared";
 import { useApi } from "../../app/api-context.tsx";
 import { saveFile } from "../../app/save-file.ts";
 import { useAction, useLoad } from "../../app/use-load.ts";
@@ -33,7 +34,7 @@ export function Revise({ topic, reload }: TabProps) {
   const askAbout = (text: string) => { pickQuote(text); setOpen(columns === 1); requestAnimationFrame(() => box.current?.focus({ preventScroll: true })); };
 
   const contents = { sections, current, onGo: go };
-  const tutor = <Tutor topic={topic} section={sections[current]} box={box} {...(columns === 1 ? { onClose: () => setOpen(false) } : {})} />;
+  const tutor = <Tutor topic={topic.id} section={sections[current]} box={box} {...(columns === 1 ? { onClose: () => setOpen(false) } : {})} />;
   return <div ref={page} className="revise" data-columns={columns}>
     {columns === 3 && (written ? <SectionList {...contents} /> : <div />)}
     <div className="revise-notes">
@@ -41,14 +42,14 @@ export function Revise({ topic, reload }: TabProps) {
       {download.error && <Notice role="alert">{download.error}</Notice>}
       {columns < 3 && (written || (hasTutor && columns === 1)) && <div className="revise-bar">
         {written && <SectionPicker {...contents} />}
-        {hasTutor && columns === 1 && <Button onClick={() => setOpen(true)}><Face topic={topic} size={32} />Ask the tutor</Button>}
+        {hasTutor && columns === 1 && <Button onClick={() => setOpen(true)}><Face size={32} />Ask {TUTOR}</Button>}
       </div>}
       <Await load={load}>{(notes) => notes.length ? <div ref={area} className="revise-sheets">
         {sections.map((section) => <Sheet key={section.id} document={topic.name} section={section} of={sections.length} />)}
         <AskAbout area={area} onAsk={askAbout} />
       </div> : <NotReady topic={topic} reload={reload} what="revision notes" />}</Await>
     </div>
-    {columns > 1 ? <aside className="revise-side" aria-label="Tutor"><div>{tutor}</div></aside> : <Drawer open={open} onClose={() => setOpen(false)}>{tutor}</Drawer>}
+    {columns > 1 ? <aside className="revise-side" aria-label={TUTOR}><div>{tutor}</div></aside> : <Drawer open={open} onClose={() => setOpen(false)}>{tutor}</Drawer>}
   </div>;
 }
 
@@ -56,5 +57,5 @@ export function Revise({ topic, reload }: TabProps) {
 function Drawer({ open, onClose, children }: { open: boolean; onClose: () => void; children: ReactNode }) {
   const dialog = useRef<HTMLDialogElement>(null);
   useLayoutEffect(() => { if (open) dialog.current!.showModal(); else dialog.current!.close(); }, [open]);
-  return <dialog ref={dialog} className="revise-drawer" aria-label="Tutor" onClose={onClose} onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>{open && children}</dialog>;
+  return <dialog ref={dialog} className="revise-drawer" aria-label={TUTOR} onClose={onClose} onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>{open && children}</dialog>;
 }

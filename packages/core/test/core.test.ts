@@ -215,7 +215,7 @@ describe("the tutor", () => {
     expect(await ask("Why?")).toBe("Hello there");
     expect(shown).toBe("Hello there");
     await ask("And then?");
-    expect(ai.calls.at(-1)!.prompt).toContain("Student: Why?\n\nTutor: Hello there");
+    expect(ai.calls.at(-1)!.prompt).toContain("Student: Why?\n\nPerry: Hello there");
     expect(await store.chat(T)).toHaveLength(4);
   });
   it("adds questions when asked, without showing its instruction to the app", async () => {

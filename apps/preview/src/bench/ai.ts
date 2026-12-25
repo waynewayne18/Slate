@@ -1,5 +1,5 @@
 import type { AiProvider } from "@slate/core";
-import { SlateError } from "@slate/shared";
+import { SlateError, TUTOR } from "@slate/shared";
 import { CHATTY, STOPS_LATE, STOPS_SOON } from "./topics.ts";
 
 const UNREACHABLE = "Your AI can't be reached. Check your connection and try again.";
@@ -42,7 +42,7 @@ export function awkward(ai: AiProvider): AiProvider {
       return ai.generate(request);
     },
     text: async (request) => {
-      if (/Student: fail\n\nReply as the tutor\.$/i.test(request.prompt)) throw new SlateError(UNREACHABLE, "unavailable");
+      if (request.prompt.toLowerCase().endsWith(`student: fail\n\nreply as ${TUTOR.toLowerCase()}.`)) throw new SlateError(UNREACHABLE, "unavailable");
       if (request.web || !request.system.includes(CHATTY)) return ai.text(request);
       request.onText?.(MARKDOWN);
       return MARKDOWN;

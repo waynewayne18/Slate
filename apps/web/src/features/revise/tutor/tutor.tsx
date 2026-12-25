@@ -1,4 +1,5 @@
 import { useEffect, useEffectEvent, type KeyboardEvent, type RefObject } from "react";
+import { TUTOR } from "@slate/shared";
 import { Button } from "../../../ui/index.tsx";
 import { ProblemNotice } from "../../../ui/question/problem.tsx";
 import { startersFor, type ReviseSection } from "../sections.ts";
@@ -7,13 +8,13 @@ import { Log } from "./log.tsx";
 import { useConversation } from "./use-conversation.ts";
 import "./tutor.css";
 
-interface TutorProps { topic: { id: string; name: string }; /** The section being read, which the suggestions are about. */ section: ReviseSection | undefined; box: RefObject<HTMLTextAreaElement | null>; /** Only when it can be closed. */ onClose?: () => void }
+interface TutorProps { topic: string; /** The section being read, which the suggestions are about. */ section: ReviseSection | undefined; box: RefObject<HTMLTextAreaElement | null>; /** Only when it can be closed. */ onClose?: () => void }
 
-/** The chat about the notes, with the topic's creature for a face. */
+/** The chat about the notes. */
 export function Tutor({ topic, section, box, onClose }: TutorProps) {
-  const { past, pending, quote, draft, problem, askNow, write, send, load, pickQuote } = useConversation(topic.id);
+  const { past, pending, quote, draft, problem, askNow, write, send, load, pickQuote } = useConversation(topic);
   const arrive = useEffectEvent(load);
-  useEffect(() => { arrive(); }, [topic.id]);
+  useEffect(() => { arrive(); }, [topic]);
   const asked = new Set([...(past ?? []), ...(pending ? [pending] : [])].flatMap((e) => e.question ?? []));
   const keys = (e: KeyboardEvent) => {
     // While an accent or a character is still being composed, Enter only confirms it.
@@ -22,14 +23,14 @@ export function Tutor({ topic, section, box, onClose }: TutorProps) {
     send();
   };
   return <div className={pending ? "tutor busy" : "tutor"}>
-    <header className="tutor-head"><Face topic={topic} size={48} /><h2>Tutor</h2>{onClose && <Button look="quiet" icon="close" aria-label="Close the tutor" onClick={onClose} />}</header>
+    <header className="tutor-head"><Face size={48} /><h2>{TUTOR}</h2>{onClose && <Button look="quiet" icon="close" aria-label="Close the chat" onClick={onClose} />}</header>
     {past || pending ? <Log key={past ? "loaded" : "loading"} past={past ?? []} pending={pending} starters={section ? startersFor(section, asked) : []} onAsk={askNow} />
       : problem ? <div className="tutor-log"><Button onClick={load}>Load the conversation again</Button></div>
       : <div className="loading" role="status"><i /><i /><i /><span className="sr">Loading the conversation</span></div>}
     <form className="tutor-form" onSubmit={(e) => { e.preventDefault(); send(); }}>
       {problem && <ProblemNotice problem={problem} />}
       {quote && <div className="tutor-quote"><blockquote>{quote}</blockquote><Button look="quiet" icon="close" aria-label="Remove the quote" onClick={() => pickQuote("")} /></div>}
-      <textarea ref={box} className="field" aria-label="Ask the tutor" placeholder="Ask about your notes" rows={2} enterKeyHint="send" value={draft} onChange={(e) => write(e.target.value)} onKeyDown={keys} />
+      <textarea ref={box} className="field" aria-label={`Ask ${TUTOR}`} placeholder="Ask about your notes" rows={2} enterKeyHint="send" value={draft} onChange={(e) => write(e.target.value)} onKeyDown={keys} />
       <Button type="submit" look="primary" disabled={!!pending || !(quote || draft.trim())} onMouseDown={(e) => e.preventDefault()}>Send</Button>
     </form>
   </div>;

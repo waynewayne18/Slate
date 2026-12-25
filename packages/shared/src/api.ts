@@ -45,7 +45,7 @@ export interface Api {
   progress(topic: string): Promise<Progress>;
 
   chat(topic: string): Promise<ChatMessage[]>;
-  /** Asks the tutor. The full reply is returned at the end, and `onText` gets it piece by piece. */
+  /** Asks Perry, the tutor. The full reply is returned at the end, and `onText` gets it piece by piece. */
   ask(topic: string, text: string, events?: AskEvents): Promise<string>;
 
   settings(): Promise<Settings>;

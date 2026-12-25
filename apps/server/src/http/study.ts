@@ -12,7 +12,7 @@ const Step = z.object({ position: z.number().int().nonnegative(), answer: Writte
 const Answer = z.object({ questionId: Id, answer: Written });
 const Message = z.object({ text: z.string().trim().min(1, "Write something to ask first.").max(50_000, "That message is too long. Shorten it, then send it again.") });
 
-/** Sessions, quickfire, results and the tutor. */
+/** Sessions, quickfire, results and the chat with Perry. */
 export function studyRoutes(app: FastifyInstance, slate: Api): void {
   app.get("/api/topics/:topic/sessions", (request) => slate.sessions(topicOf(request)));
   app.post("/api/topics/:topic/sessions", (request) => { const { mode, minutes } = check(Start, request.body); return slate.startSession(topicOf(request), mode, minutes); });

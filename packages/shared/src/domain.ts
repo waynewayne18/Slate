@@ -105,6 +105,9 @@ export const NoteSection = z.object({
 });
 export type NoteSection = z.infer<typeof NoteSection>;
 
+/** What the tutor in the Revise tab is called. */
+export const TUTOR = "Perry";
+
 export const ChatMessage = z.object({ role: z.enum(["user", "assistant"]), text: z.string(), at: z.string() });
 export type ChatMessage = z.infer<typeof ChatMessage>;
 

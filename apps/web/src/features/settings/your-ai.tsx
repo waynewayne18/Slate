@@ -1,4 +1,4 @@
-import type { ConnectionInfo } from "@slate/shared";
+import { TUTOR, type ConnectionInfo } from "@slate/shared";
 import { useAi } from "../../app/use-ai.ts";
 import { Await, Icon } from "../../ui/index.tsx";
 import { OutsideLink } from "../../ui/outside-link.tsx";
@@ -11,7 +11,7 @@ export function YourAi() {
   const { ai, missing, ...load } = useAi();
   return <section className="ais">
     <h2>Your AI</h2>
-    <p className="soft">Slate uses it to write your questions and notes, mark your answers and run the tutor.</p>
+    <p className="soft">Slate uses it to write your questions and notes, mark your answers and run {TUTOR}, your tutor.</p>
     <Await load={load}>{(connections) => <ul>{connections.map((info) => <li key={info.id} className="ai"><Connection info={info} used={info === ai && !missing} missing={missing} reload={load.reload} /></li>)}</ul>}</Await>
   </section>;
 }
