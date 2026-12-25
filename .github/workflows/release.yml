@@ -1,11 +1,14 @@
 name: Downloads
 
-# A tag such as v0.2.0 makes the zips and a draft release that holds them. Nobody sees the draft until someone publishes it.
-# Run by hand, it only makes the zips.
+# Run it by hand to make the zips and a draft release that holds them, named after the version in apps/desktop/package.json.
+# Only the maintainers see the draft. Publishing it is what makes the tag.
 on:
-  push:
-    tags: ["v*"]
   workflow_dispatch:
+    inputs:
+      draft:
+        description: Put the zips in a draft release
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -33,10 +36,6 @@ jobs:
           node-version: 24
           package-manager-cache: false
       - run: npm ci --ignore-scripts
-      - name: Check that the tag is the version in package.json
-        if: github.ref_type == 'tag'
-        shell: bash
-        run: test "$GITHUB_REF_NAME" = "v$(node -p 'require("./apps/desktop/package.json").version')"
       - run: npm run package -w @slate/desktop
       - name: Open it
         if: runner.os != 'Linux'
@@ -57,7 +56,7 @@ jobs:
 
   draft:
     needs: zip
-    if: github.ref_type == 'tag'
+    if: inputs.draft
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -67,5 +66,14 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - run: gh run download "$GITHUB_RUN_ID" --dir zips
-      - run: gh release create "$GITHUB_REF_NAME" zips/*/*.zip --draft --verify-tag --generate-notes --title "Slate ${GITHUB_REF_NAME#v}"
+      # A version that is already out never changes. An older draft of the same version makes way.
+      - run: |
+          version=$(jq -r .version apps/desktop/package.json)
+          state=$(gh release view "v$version" --json isDraft --jq .isDraft 2>/dev/null || echo none)
+          if [ "$state" = false ]; then echo "::error::Version $version is already published. Raise it in apps/desktop/package.json."; exit 1; fi
+          if [ "$state" = true ]; then gh release delete "v$version" --yes; fi
+          gh release create "v$version" zips/*/*.zip --draft --target "$GITHUB_SHA" --generate-notes --title "Slate $version"

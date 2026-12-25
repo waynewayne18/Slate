@@ -151,7 +151,7 @@ npm run package -w @slate/desktop
 npm run check-start -w @slate/desktop
 ```
 
-To make all of them, run the Downloads workflow on GitHub. To release a version, set its number in `apps/desktop/package.json` and push a tag with the same number, such as `v0.1.0`. GitHub puts the zips in a draft release, and nobody sees it until you publish it.
+To release a version, set its number in `apps/desktop/package.json`, then run the Downloads workflow on GitHub. It makes all the zips, opens each on its own kind of computer, and puts them in a draft release that only maintainers see. Publish the draft when you're happy with it.
 
 ## Licence
 
