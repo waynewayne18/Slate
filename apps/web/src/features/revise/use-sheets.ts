@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState, type RefObject } from "react";
+import { useEffect, useState, type RefObject } from "react";
 import { lastAbove } from "./sections.ts";
 
 const topOf = (element: Element) => element.getBoundingClientRect().top;
+const sheetsIn = (area: HTMLElement | null) => [...(area?.querySelectorAll<HTMLElement>(".revise-sheet") ?? [])];
 
 /**
  * Which sheet inside `area` is being read, and a way to go to another.
@@ -9,7 +10,6 @@ const topOf = (element: Element) => element.getBoundingClientRect().top;
  */
 export function useSheets(area: RefObject<HTMLElement | null>, ready: boolean): { current: number; go: (index: number) => void } {
   const [current, setCurrent] = useState(0);
-  const sheets = () => [...(area.current?.querySelectorAll<HTMLElement>(".revise-sheet") ?? [])];
   useEffect(() => {
     const element = area.current;
     if (!element) return;
@@ -20,7 +20,7 @@ export function useSheets(area: RefObject<HTMLElement | null>, ready: boolean): 
       if (now !== layout && reading?.part.isConnected) scrollBy(0, topOf(reading.part) - reading.top);
       layout = now;
       // A third of the way down the window is about where people read.
-      const line = innerHeight / 3, all = sheets(), index = lastAbove(all.map(topOf), line), sheet = all[index];
+      const line = innerHeight / 3, all = sheetsIn(element), index = lastAbove(all.map(topOf), line), sheet = all[index];
       if (!sheet) return;
       const parts = [sheet, ...sheet.querySelectorAll(".revise-body > *")], part = parts[lastAbove(parts.map(topOf), line)]!;
       reading = { part, top: topOf(part) };
@@ -31,6 +31,6 @@ export function useSheets(area: RefObject<HTMLElement | null>, ready: boolean): 
     observer.observe(document.body);
     addEventListener("scroll", look, { passive: true });
     return () => { observer.disconnect(); removeEventListener("scroll", look); };
-  }, [ready]);
-  return { current, go: (index) => { const sheet = sheets()[index]; sheet?.scrollIntoView(); sheet?.focus({ preventScroll: true }); } };
+  }, [area, ready]);
+  return { current, go: (index) => { const sheet = sheetsIn(area.current)[index]; sheet?.scrollIntoView(); sheet?.focus({ preventScroll: true }); } };
 }

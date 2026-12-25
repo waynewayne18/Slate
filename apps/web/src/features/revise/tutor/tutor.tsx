@@ -1,4 +1,4 @@
-import { useEffect, type KeyboardEvent, type RefObject } from "react";
+import { useEffect, useEffectEvent, type KeyboardEvent, type RefObject } from "react";
 import { Button } from "../../../ui/index.tsx";
 import { ProblemNotice } from "../../../ui/question/problem.tsx";
 import { startersFor, type ReviseSection } from "../sections.ts";
@@ -12,7 +12,8 @@ interface TutorProps { topic: { id: string; name: string }; /** The section bein
 /** The chat about the notes, with the topic's creature for a face. */
 export function Tutor({ topic, section, box, onClose }: TutorProps) {
   const { past, pending, quote, draft, problem, askNow, write, send, load, pickQuote } = useConversation(topic.id);
-  useEffect(load, [topic.id]);
+  const arrive = useEffectEvent(load);
+  useEffect(() => { arrive(); }, [topic.id]);
   const asked = new Set([...(past ?? []), ...(pending ? [pending] : [])].flatMap((e) => e.question ?? []));
   const keys = (e: KeyboardEvent) => {
     // While an accent or a character is still being composed, Enter only confirms it.

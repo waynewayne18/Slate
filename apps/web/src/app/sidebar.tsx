@@ -1,4 +1,4 @@
-import { useEffect, useRef, type FocusEvent, type ReactNode, type RefObject } from "react";
+import { useEffect, useEffectEvent, useRef, type FocusEvent, type ReactNode, type RefObject } from "react";
 import type { TopicSummary } from "@slate/shared";
 import { tabs } from "../features/tabs.ts";
 import { Button, Creature, Icon, type IconName } from "../ui/index.tsx";
@@ -21,14 +21,14 @@ interface SidebarProps {
 export function Sidebar({ topic, tab, topics, edge: { open, change, edge }, opener, onChoose, children }: SidebarProps) {
   const { settings: { sidebarLocked: locked }, change: changeSettings } = useSettings();
   const nav = useRef<HTMLElement>(null);
+  const press = useEffectEvent((e: KeyboardEvent) => {
+    if (e.key !== "Escape" || e.defaultPrevented || listIsOpen(nav.current!)) return;
+    if (nav.current!.contains(document.activeElement)) opener.current?.focus();
+    change(false);
+  });
+  const touch = useEffectEvent((e: PointerEvent) => { if (!nav.current!.contains(e.target as Node)) change(false); });
   useEffect(() => {
     if (!open) return;
-    const press = (e: KeyboardEvent) => {
-      if (e.key !== "Escape" || e.defaultPrevented || listIsOpen(nav.current!)) return;
-      if (nav.current!.contains(document.activeElement)) opener.current?.focus();
-      change(false);
-    };
-    const touch = (e: PointerEvent) => { if (!nav.current!.contains(e.target as Node)) change(false); };
     addEventListener("keydown", press); addEventListener("pointerdown", touch);
     return () => { removeEventListener("keydown", press); removeEventListener("pointerdown", touch); };
   }, [open]);

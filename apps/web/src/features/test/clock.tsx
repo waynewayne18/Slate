@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 import { Icon } from "../../ui/index.tsx";
 import { timeLeft, WARN_MS, warning } from "./words.ts";
 
@@ -11,8 +11,9 @@ export function Clock({ endsAt, onEnd }: { endsAt: string; onEnd: () => void }) 
   const left = end - now, over = left <= 0;
   // Once, when the last minutes begin or when the paper is opened during them.
   const warnedAt = Math.max(end - WARN_MS, opened), warn = !over && now >= warnedAt && now < warnedAt + WARNING_STAYS_MS;
+  const timeUp = useEffectEvent(onEnd);
   useEffect(() => {
-    if (over) { onEnd(); return; }
+    if (over) { timeUp(); return; }
     const timer = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(timer);
   }, [over]);

@@ -1,0 +1,5 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": { "composite": false, "declaration": false, "emitDeclarationOnly": false, "noEmit": true, "jsx": "react-jsx", "lib": ["ES2024", "ESNext.Iterator", "DOM", "DOM.Iterable"], "types": ["node", "vite/client"] },
+  "include": ["packages/*/test", "apps/*/test", "oxlint.config.ts"]
+}

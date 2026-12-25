@@ -1,7 +1,7 @@
 {
   "compilerOptions": {
     "target": "ES2024", "lib": ["ES2024"], "module": "NodeNext", "moduleResolution": "NodeNext",
-    "strict": true, "noUncheckedIndexedAccess": true, "noImplicitOverride": true,
+    "strict": true, "noUncheckedIndexedAccess": true, "noImplicitOverride": true, "noUnusedLocals": true, "noUnusedParameters": true,
     "composite": true, "emitDeclarationOnly": true, "declaration": true,
     "allowImportingTsExtensions": true, "skipLibCheck": true, "types": ["node"]
   }

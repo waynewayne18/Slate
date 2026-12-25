@@ -1,0 +1,6 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "workspaces": {
+    "apps/desktop": { "entry": ["src/main.ts", "src/server-process.ts"] }
+  }
+}

@@ -35,7 +35,7 @@ export function useRouter(): Router {
 }
 export function usePlace(): Place { const router = useRouter(); return useSyncExternalStore(router.subscribe, router.place); }
 
-export function Link({ to, ...rest }: { to: Place } & AnchorHTMLAttributes<HTMLAnchorElement>) {
+export function Link({ to, children, ...rest }: { to: Place } & AnchorHTMLAttributes<HTMLAnchorElement>) {
   const router = useRouter(), href = router.href(to);
-  return <a {...rest} href={href ?? "#"} onClick={(e) => { rest.onClick?.(e); if (href === undefined) { e.preventDefault(); router.go(to); } }} />;
+  return <a {...rest} href={href ?? "#"} onClick={(e) => { rest.onClick?.(e); if (href === undefined) { e.preventDefault(); router.go(to); } }}>{children}</a>;
 }

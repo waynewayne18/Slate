@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useEffectEvent, useState } from "react";
 import { problemOf, type Problem } from "./problem.ts";
 
 export interface Loaded<T> { data?: T; error?: string; reload: () => void; set: (data: T) => void }
@@ -7,9 +7,10 @@ export interface Loaded<T> { data?: T; error?: string; reload: () => void; set: 
 export function useLoad<T>(load: () => Promise<T>, key: string, version: unknown = 0): Loaded<T> {
   const [state, setState] = useState<{ key: string; data?: T; error?: string }>({ key });
   const [turn, setTurn] = useState(0);
+  const start = useEffectEvent(load);
   useEffect(() => {
     let live = true;
-    load().then((data) => live && setState({ key, data }), (e: Error) => live && setState((s) => s.key === key && s.data !== undefined ? s : { key, error: e.message }));
+    start().then((data) => live && setState({ key, data }), (e: Error) => live && setState((s) => s.key === key && s.data !== undefined ? s : { key, error: e.message }));
     return () => { live = false; };
   }, [key, version, turn]);
   const { data, error } = state.key === key ? state : { data: undefined, error: undefined };

@@ -1,1 +1,1 @@
-{ "extends": "../../tsconfig.base.json", "compilerOptions": { "rootDir": "../..", "outDir": "dist-types", "lib": ["ES2024", "ESNext.Iterator"] }, "include": ["src", "scripts", "test"], "references": [{ "path": "../../packages/shared" }, { "path": "../server" }, { "path": "../web" }] }
+{ "extends": "../../tsconfig.base.json", "compilerOptions": { "rootDir": "../..", "outDir": "dist-types", "lib": ["ES2024", "ESNext.Iterator"] }, "include": ["src", "scripts"], "references": [{ "path": "../../packages/shared" }, { "path": "../server" }, { "path": "../web" }] }

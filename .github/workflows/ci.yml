@@ -32,6 +32,7 @@ jobs:
       # No package needs its install script, so none of them gets to run one.
       - run: npm ci --ignore-scripts
       - run: npm run typecheck
+      - run: npm run lint
       - run: npm test
       - run: npm run build
       - run: npm run build -w @slate/preview

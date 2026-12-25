@@ -6,12 +6,12 @@ import { formatCount } from "../../app/format.ts";
 import { useAction, useLoad } from "../../app/use-load.ts";
 import { Await, Button, Choice, Notice, Page, Panel } from "../../ui/index.tsx";
 import { attemptsOf, MissingAi, PastSessions, ProblemNotice } from "../../ui/question/index.tsx";
-import type { useSitting } from "./use-sitting.ts";
+import type { SittingActions } from "./use-sitting.ts";
 
 const TIMES = [{ value: 0, label: "No timer" }, ...[30, 60, 90, 120].map((value) => ({ value, label: `${value} minutes` }))];
 
 /** The front of the paper, and the papers handed in before. */
-export function Start({ topic, questions, test }: { topic: TopicDetail; questions: readonly OpenQuestion[]; test: ReturnType<typeof useSitting> }) {
+export function Start({ topic, questions, test }: { topic: TopicDetail; questions: readonly OpenQuestion[]; test: SittingActions }) {
   const [minutes, setMinutes] = useState(0);
   const start = useAction(() => test.begin(minutes || undefined));
   const asked = new Set(questions.map((q) => q.conceptId));
@@ -33,7 +33,7 @@ export function Start({ topic, questions, test }: { topic: TopicDetail; question
   </Page>;
 }
 
-function Past({ topic, onOpen }: { topic: string; onOpen: ReturnType<typeof useSitting>["showMarks"] }) {
+function Past({ topic, onOpen }: { topic: string; onOpen: SittingActions["showMarks"] }) {
   const api = useApi();
   const load = useLoad(() => Promise.all([api.sessions(topic), api.attempts(topic)]), topic);
   return <Await load={load}>{([sessions, attempts]) => {

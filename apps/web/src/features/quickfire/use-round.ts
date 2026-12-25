@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useEffectEvent } from "react";
 import type { Attempt, OpenQuestion } from "@slate/shared";
 import { useApi } from "../../app/api-context.tsx";
 import { problemOf, type Problem } from "../../app/problem.ts";
@@ -56,6 +56,7 @@ export function useRound(topic: string) {
     } catch (error) { change({ busy: false, problem: problemOf(error) }); }
   };
   const start = () => show(resume());
-  useEffect(() => { if (!round.question && !round.busy) void start(); }, []);
+  const arrive = useEffectEvent(() => { if (!round.question && !round.busy) void start(); });
+  useEffect(() => { arrive(); }, []);
   return { ...round, start, send, next: () => show(round.upcoming ?? fetchNext()) };
 }

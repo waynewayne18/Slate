@@ -1,6 +1,6 @@
 import { useCallback, useSyncExternalStore } from "react";
 
-type Change<T> = (next: T | ((before: T) => T)) => void;
+export type Change<T> = (next: T | ((before: T) => T)) => void;
 const PREFIX = "slate/";
 const values = new Map<string, unknown>(), listeners = new Set<() => void>();
 const subscribe = (changed: () => void) => { listeners.add(changed); return () => { listeners.delete(changed); }; };
@@ -10,17 +10,17 @@ const after = <T>(before: T, next: T | ((before: T) => T)) => (typeof next === "
 
 /**
  * State that outlives its screen, until the page closes. A student who changes tab and comes back finds it as it was,
- * and work that ends while they are away can still put its result here.
+ * and work that ends while they are away can still put its result here. `initial` is a value from outside the component, the same one each time.
  */
 export function useKept<T>(key: string, initial: T): [T, Change<T>] {
   const value = useSyncExternalStore(subscribe, () => read(key, initial));
-  return [value, useCallback((next) => write(key, after(read(key, initial), next)), [key])];
+  return [value, useCallback((next) => write(key, after(read(key, initial), next)), [key, initial])];
 }
 
 /** The same for plain data, and it is still there the next time Slate opens: what a student has typed or flagged but not sent. */
 export function useStored<T>(key: string, initial: T): [T, Change<T>] {
   const value = useSyncExternalStore(subscribe, () => stored.get(key, initial));
-  return [value, useCallback((next) => stored.set(key, after(stored.get(key, initial), next), initial), [key])];
+  return [value, useCallback((next) => stored.set(key, after(stored.get(key, initial), next), initial), [key, initial])];
 }
 
 export const stored = {
@@ -39,6 +39,6 @@ export const stored = {
 };
 
 /** Some places block storage, such as a preview inside another page. Then it lasts as long as the page does. */
-function inBrowser<T>(use: (storage: Storage) => T): T | undefined {
-  try { return use(localStorage); } catch { return undefined; }
+function inBrowser<T>(work: (storage: Storage) => T): T | undefined {
+  try { return work(localStorage); } catch { return undefined; }
 }

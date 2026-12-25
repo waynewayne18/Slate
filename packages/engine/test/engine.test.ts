@@ -10,7 +10,7 @@ const question = (conceptId: string, idea: number, variant: number, marks = 4): 
 });
 const questions = names.flatMap((c) => [0, 1, 2].flatMap((i) => [0, 1].map((v) => question(c, i, v))));
 const cards: Card[] = names.map((c) => ({ id: `card-${c}`, conceptId: c, front: "", back: "" }));
-const attempt = (questionId: string, score: number, n = 0): Attempt => ({ id: `${questionId}-${n}`, questionId, conceptId: questionId[0]!, mode: "smart", at: new Date(n * 1000).toISOString(), answer: "", awarded: score, max: 1, points: [], feedback: "" });
+const attempt = (questionId: string, score: number, n = 0): Attempt => ({ id: `${questionId}-${n}`, questionId, conceptId: questionId[0]!, mode: "smart", at: new Date(n * 1000).toISOString(), answer: "", awarded: score, max: 1, points: [], feedback: "", modelAnswer: "" });
 const plan = (attempts: Attempt[] = [], qs = questions) => planSmartSession({ outline, cards, questions: qs, attempts, random: seeded(1) });
 const conceptOf = (id: string) => questions.find((q) => q.id === id)!.conceptId;
 

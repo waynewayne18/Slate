@@ -7,12 +7,12 @@ import { Answer, Ask, marks, total } from "../../ui/question/index.tsx";
 import { Clock } from "./clock.tsx";
 import { HandInCheck } from "./hand-in-check.tsx";
 import { Navigator } from "./navigator.tsx";
-import { flagsKey, NO_FLAGS, placeKey, questionsOn, type Sitting, type useSitting } from "./use-sitting.ts";
+import { flagsKey, NO_FLAGS, placeKey, questionsOn, type Sitting, type SittingActions } from "./use-sitting.ts";
 
 const SAVING = { saved: "Saved", saving: "Saving", retrying: "Not saved yet. Slate keeps trying, and your answers stay here." };
 
 /** Every question on one page, answered in any order. */
-export function Paper({ questions, sitting, test }: { questions: readonly OpenQuestion[]; sitting: Sitting; test: ReturnType<typeof useSitting> }) {
+export function Paper({ questions, sitting, test }: { questions: readonly OpenQuestion[]; sitting: Sitting; test: SittingActions }) {
   const { session, answers, saving } = sitting;
   const [flagged, setFlagged] = useStored(flagsKey(session), NO_FLAGS);
   const [checking, setChecking] = useState(false);
@@ -24,16 +24,16 @@ export function Paper({ questions, sitting, test }: { questions: readonly OpenQu
     const save = () => test.saveNow(session);
     document.addEventListener("visibilitychange", save);
     return () => { document.removeEventListener("visibilitychange", save); save(); };
-  }, [session.id]);
-  const write = useCallback((id: string, answer: string) => test.answer(session, id, answer), [session.id]);
-  const reach = useCallback((number: number) => stored.set(placeKey(session), number, 0), [session.id]);
+  }, [test, session]);
+  const write = useCallback((id: string, answer: string) => test.answer(session, id, answer), [test, session]);
+  const reach = useCallback((number: number) => stored.set(placeKey(session), number, 0), [session]);
   const flag = useCallback((id: string) => setFlagged((now) => (now.includes(id) ? now.filter((x) => x !== id) : [...now, id])), [setFlagged]);
   const goTo = (number: number) => {
     const question = list.current?.children[number - 1];
     question?.scrollIntoView({ block: "start" });
     question?.querySelector<HTMLElement>("[tabindex]")?.focus({ preventScroll: true });
   };
-  useEffect(() => { const last = stored.get(placeKey(session), 0); if (last) goTo(last); }, []);
+  useEffect(() => { const last = stored.get(placeKey(session), 0); if (last) goTo(last); }, [session]);
   if (!asked.every((q) => q !== undefined)) return <Page title="Test"><Loading /></Page>;
 
   const items = asked.map((q, i) => ({ number: i + 1, answered: !!answers[q.id]?.trim(), flagged: flagged.includes(q.id) }));

@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ButtonHTMLAttributes, type ReactNode } from "react";
+import { useEffect, useEffectEvent, useRef, type ButtonHTMLAttributes, type ReactNode } from "react";
 import type { Loaded } from "../app/use-load.ts";
 import { Creature, Icon, type IconName } from "./art.tsx";
 import "./ui.css";
@@ -20,7 +20,8 @@ export function Choice<T extends string | number>({ legend, options, value, onCh
 interface PageProps { title: string; actions?: ReactNode; wide?: boolean; /** For a page that replaces what the student was just using: it opens at the top, with the focus on its heading. */ focus?: boolean; children: ReactNode }
 export function Page({ title, actions, wide, focus, children }: PageProps) {
   const heading = useRef<HTMLHeadingElement>(null);
-  useEffect(() => { if (focus) { scrollTo(0, 0); heading.current?.focus({ preventScroll: true }); } }, [title]);
+  const arrive = useEffectEvent(() => { if (focus) { scrollTo(0, 0); heading.current?.focus({ preventScroll: true }); } });
+  useEffect(() => { arrive(); }, [title]);
   return <div className={wide ? "page wide" : "page"}><header className="page-head"><h1 ref={heading} tabIndex={-1}>{title}</h1>{actions}</header>{children}</div>;
 }
 export const Panel = ({ title, className = "", children }: { title?: string; className?: string; children: ReactNode }) => <section className={`panel stack ${className}`}>{title && <h2>{title}</h2>}{children}</section>;

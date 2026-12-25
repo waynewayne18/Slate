@@ -25,7 +25,7 @@ export async function checkContents(folder: string, claudeCode: boolean): Promis
   const inside = listPackage(join(folder, archive), { isPack: false }).map((name) => name.slice(1));
   const ours: Text[] = [
     ...inside.filter((name) => /\.(js|css|html|json|txt)$/.test(name)).map((name) => ({ name, text: extractFile(join(folder, archive), name).toString("utf8") })),
-    ...(await Promise.all(names.filter((name) => /\.txt$/.test(name)).map(async (name) => ({ name, text: await readFile(join(folder, name), "utf8") })))),
+    ...(await Promise.all(names.filter((name) => name.endsWith(".txt")).map(async (name) => ({ name, text: await readFile(join(folder, name), "utf8") })))),
   ];
   const problems = [
     ...[...names, ...inside].filter((name) => PRIVATE_NAME.test(name)).map((name) => `${name} is a private or unfinished file`),

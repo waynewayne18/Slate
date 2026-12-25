@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 /** NUL and its neighbours are in every kind of binary file, and in no text. */
+// oxlint-disable-next-line no-control-regex -- they are what it looks for
 const BINARY = /[\0-\x08\x0e-\x1a]/;
 
 /** Notes and code in whatever way they were saved. `undefined` if the file isn't text. */

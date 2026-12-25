@@ -17,7 +17,7 @@ export const plainFont = fonts.text[0];
 /** Greek, small raised and lowered signs, arrows and maths. Geist has only some of them, and λ ∈ Σ in two styles looks like a mistake. */
 const SIGN = /[\p{Script=Greek}\u2070-\u209f\u2190-\u22ff]/u;
 /** Nothing to see: controls, joiners, soft hyphens and the marks that turn a sign into an emoji. */
-const UNSEEN = /[\p{Cc}\u00ad\u200b-\u200f\u2028-\u202e\u2060-\u2069\ufe00-\ufe0f\ufeff]/gu;
+const UNSEEN = /[\p{Cc}\p{Variation_Selector}\u00ad\u200b-\u200f\u2028-\u202e\u2060-\u2069\ufeff]/gu;
 /** Stands for a character that neither font has. */
 export const MISSING = "□";
 

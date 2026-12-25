@@ -1,6 +1,7 @@
-import { SlateError, type Attempt, type Session } from "@slate/shared";
+import { useMemo } from "react";
+import { SlateError, type Api, type Attempt, type Session } from "@slate/shared";
 import { useApi } from "../../app/api-context.tsx";
-import { stored, useKept } from "../../app/use-kept.ts";
+import { stored, useKept, type Change } from "../../app/use-kept.ts";
 import { attemptsOf, dropDraft, keepDraft, problemOf, readDraft, type Problem } from "../../ui/question/index.tsx";
 import { Saver, type SaveState } from "./saver.ts";
 
@@ -33,9 +34,7 @@ export const questionsOn = (session: Session) => session.steps.flatMap((step) =>
 const savers = new Map<string, Saver>();
 
 /** Everything a student can do with a paper. Saving and marking go on when they change tab. */
-export function useSitting(topic: string) {
-  const api = useApi();
-  const [sitting, setSitting] = useKept<Sitting | undefined>(`test/${topic}`, undefined);
+function actionsFor(api: Api, topic: string, setSitting: Change<Sitting | undefined>) {
   const change = (session: Session, patch: Partial<Sitting>) => setSitting((now) => (now?.session.id === session.id ? { ...now, ...patch } : now));
 
   const saverFor = (session: Session): Saver => {
@@ -77,7 +76,7 @@ export function useSitting(topic: string) {
   };
 
   return {
-    sitting, open, showMarks, handIn,
+    open, showMarks, handIn,
     begin: async (minutes?: number) => open(await api.startSession(topic, "test", minutes)),
     answer: (session: Session, questionId: string, answer: string) => {
       setSitting((now) => now && { ...now, answers: { ...now.answers, [questionId]: answer } });
@@ -88,4 +87,12 @@ export function useSitting(topic: string) {
     saveNow: (session: Session) => { saverFor(session).flush().catch(() => { /* It keeps trying. */ }); },
     close: () => setSitting(undefined),
   };
+}
+export type SittingActions = ReturnType<typeof actionsFor>;
+
+/** The paper on screen, if there is one, and what can be done with it. */
+export function useSitting(topic: string): { sitting: Sitting | undefined; test: SittingActions } {
+  const api = useApi();
+  const [sitting, setSitting] = useKept<Sitting | undefined>(`test/${topic}`, undefined);
+  return { sitting, test: useMemo(() => actionsFor(api, topic, setSitting), [api, topic, setSitting]) };
 }

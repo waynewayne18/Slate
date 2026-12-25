@@ -113,7 +113,11 @@ async function connect(address: string): Promise<Page> {
   let last = 0;
   const call = <T>(method: string, params: object) => new Promise<T>((done, fail) => {
     const id = ++last;
-    socket.addEventListener("message", ({ data }) => { const reply = JSON.parse(String(data)); if (reply.id === id) reply.error ? fail(new Error(reply.error.message)) : done(reply.result); });
+    socket.addEventListener("message", ({ data }) => {
+      const reply = JSON.parse(String(data));
+      if (reply.id !== id) return;
+      if (reply.error) fail(new Error(reply.error.message)); else done(reply.result);
+    });
     socket.addEventListener("close", () => fail(new Error("The window closed.")));
     socket.send(JSON.stringify({ id, method, params }));
   });
