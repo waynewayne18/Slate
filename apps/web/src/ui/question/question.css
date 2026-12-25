@@ -1,4 +1,3 @@
-.problem { flex: 1 1 240px; }
 .question { container-type: inline-size; }
 .question-parts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px 36px; }
 .question-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 16px; margin-bottom: 8px; color: var(--soft); } .question-top .pixel { color: var(--ink); }

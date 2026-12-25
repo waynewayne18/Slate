@@ -38,7 +38,7 @@ export const Hearts = ({ awarded, max, size = 24 }: { awarded: number; max: numb
 
 export function Await<T>({ load, children }: { load: Loaded<T>; children: (data: T) => ReactNode }) {
   if (load.data !== undefined) return children(load.data);
-  if (load.error) return <Notice role="alert"><div className="row">{load.error}<Button onClick={load.reload}>Try again</Button></div></Notice>;
+  if (load.error) return <Notice role="alert"><div className="row"><span className="grow">{load.error}</span><Button onClick={load.reload}>Try again</Button></div></Notice>;
   return <Loading />;
 }
 export const Loading = () => <div className="loading" role="status"><i /><i /><i /><span className="sr">Loading</span></div>;

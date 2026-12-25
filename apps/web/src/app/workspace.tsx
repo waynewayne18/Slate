@@ -61,5 +61,5 @@ function Unprepared({ on, ...props }: TabProps & { on: string }) {
 function Strip({ on, ...props }: TabProps & { on: string }) {
   const { why, actions, missing } = usePrepare(props);
   // Settings is where an AI gets connected, so there it only shows once that is done.
-  return !(missing && on === "settings") && <div className="strip"><Notice><div className="row"><span className="strip-why">{why}</span>{actions}</div></Notice></div>;
+  return !(missing && on === "settings") && <div className="strip"><Notice><div className="row"><span className="grow">{why}</span>{actions}</div></Notice></div>;
 }

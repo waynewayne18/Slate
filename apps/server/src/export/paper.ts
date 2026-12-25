@@ -53,12 +53,13 @@ export class Paper {
     this.y += 6;
   }
 
-  /** Keeps every space. Lines that don't fit are first set smaller, and then carried over with an arrow. */
+  /** Keeps every space. Lines that don't fit are first set smaller, and then carried over with an arrow. Only code longer than half a page is split between two. */
   code(text: string): void {
     const rows = text.replace(/^\n+|\s+$/g, "").split("\n").map(untab), room = this.right - MARGIN - CODE_PADDING * 2;
     const size = Math.max(CODE_SMALLEST, Math.min(CODE, room / (CODE_WIDTH * Math.max(1, ...rows.map((row) => row.length)))));
     const letters = Math.floor(room / (CODE_WIDTH * size)), height = size * 1.45;
-    const lines = rows.flatMap((row) => cut(row, letters));
+    const lines = rows.flatMap((row) => cut(row, letters)), whole = height * lines.length + CODE_PADDING * 2;
+    if (whole <= (this.bottom - TOP) / 2) this.need(whole);
     while (lines.length) {
       this.need(height * Math.min(3, lines.length) + CODE_PADDING * 2);
       const here = lines.splice(0, Math.floor((this.bottom - this.y - CODE_PADDING * 2) / height)), top = this.y;

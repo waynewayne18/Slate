@@ -9,7 +9,7 @@ main:focus { outline: 0; }
 .topbar-menu:hover { background: var(--raise); }
 .topbar-menu strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 var(--text)/1.4 var(--pixel); }
 .underway { flex: none; display: grid; gap: 6px; width: 176px; } .underway .small { line-height: 1.2; }
-.strip { width: min(100% - 24px, 800px); margin: 8px auto 0; } .strip-why { flex: 1 1 240px; }
+.strip { width: min(100% - 24px, 800px); margin: 8px auto 0; }
 
 /* The sidebar lies over the page, so nothing moves when it comes and goes. The grip shows where the mouse finds it. */
 .edge { position: fixed; inset: 0 auto 0 0; z-index: 20; width: 14px; }

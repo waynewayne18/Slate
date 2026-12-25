@@ -12,12 +12,12 @@ export function ProblemNotice({ problem, children }: { problem: Problem; childre
   // Only a connection that spends a plan the student already has knows where to see it.
   const usage = problem.kind === "limit" ? ai?.plan?.usageUrl : undefined;
   useEffect(() => { box.current?.scrollIntoView({ block: "nearest" }); }, [problem, usage]);
-  return <div ref={box}><Notice role="alert"><div className="row"><span className="problem">{problem.message}</span>{problem.kind === "auth" && <ToSettings>Open Settings</ToSettings>}{usage && <a className="btn" href={usage} target="_blank" rel="noreferrer">Manage usage</a>}{children}</div></Notice></div>;
+  return <div ref={box}><Notice role="alert"><div className="row"><span className="grow">{problem.message}</span>{problem.kind === "auth" && <ToSettings>Open Settings</ToSettings>}{usage && <a className="btn" href={usage} target="_blank" rel="noreferrer">Manage usage</a>}{children}</div></Notice></div>;
 }
 
 /** Said before a student starts something they couldn't finish. */
 export function MissingAi() {
-  return useAi().missing && <Notice><div className="row"><span className="problem">Written answers are marked by your AI, and none is connected yet.</span><ToSettings>Connect an AI</ToSettings></div></Notice>;
+  return useAi().missing && <Notice><div className="row"><span className="grow">Written answers are marked by your AI, and none is connected yet.</span><ToSettings>Connect an AI</ToSettings></div></Notice>;
 }
 
 /** The topic's own settings when there is a topic, so that its sidebar stays. */

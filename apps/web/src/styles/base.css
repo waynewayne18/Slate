@@ -15,3 +15,5 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .stack { display: grid; gap: 16px; align-content: start; }
 .push { margin-left: auto; }
+/* Text in a row with buttons. They stay beside it while it wraps, and go below it only when there is no room. */
+.grow { flex: 1 1 240px; }

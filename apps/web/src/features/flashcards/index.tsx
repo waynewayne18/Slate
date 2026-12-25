@@ -29,7 +29,7 @@ export function Flashcards({ topic, reload }: TabProps) {
 
   return <div {...useMouse()}><Page title="Flashcards" actions={load.data?.length ? <Button icon="download" disabled={download.busy} onClick={download.run}>Download for Anki, Quizlet or Excel</Button> : null}>
     {download.error && <Notice role="alert">{download.error}</Notice>}
-    {saved && <Notice><div className="row">Saved. In Anki, open it with File, then Import. For Quizlet, open it in Excel and copy both columns into Import.<Button look="quiet" icon="close" aria-label="Close this message" onClick={() => setSaved(false)} /></div></Notice>}
+    {saved && <Notice><div className="row"><span className="grow">Saved. In Anki, open it with File, then Import. For Quizlet, open it in Excel and copy both columns into Import.</span><Button look="quiet" icon="close" aria-label="Close this message" onClick={() => setSaved(false)} /></div></Notice>}
     <Await load={load}>{(cards) => {
       const groups = groupCards(cards, topic.outline), one = groups.find((g) => g.id === category);
       const chosen = one ? [one] : groups, deck = chosen.flatMap((g) => g.cards);

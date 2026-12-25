@@ -1,7 +1,8 @@
+import { readFile } from "node:fs/promises";
+import { join, sep } from "node:path";
 import fastifyStatic from "@fastify/static";
 import type { Api } from "@slate/shared";
 import Fastify, { type FastifyInstance } from "fastify";
-import { sep } from "node:path";
 import { guard } from "./guard.ts";
 import { Refusal, toProblem } from "./problems.ts";
 import { settingsRoutes } from "./settings.ts";
@@ -22,6 +23,11 @@ export function createApp(slate: Api, web: string, key?: string): FastifyInstanc
   studyRoutes(app, slate);
   settingsRoutes(app, slate);
 
+  // The page asks for the settings itself, but only once it is open. In light mode it would be black until they came.
+  app.get("/", async (_request, reply) => {
+    const page = await readFile(join(web, "index.html"), "utf8"), theme = await slate.settings().then((settings) => settings.theme, () => "dark");
+    return reply.type("text/html; charset=utf-8").header("cache-control", "no-cache").send(page.replace('data-theme="dark"', `data-theme="${theme}"`));
+  });
   app.register(fastifyStatic, {
     root: web, cacheControl: false,
     // The build puts a fingerprint in the name of everything in assets/, so only the page itself can go out of date.

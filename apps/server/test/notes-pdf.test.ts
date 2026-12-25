@@ -42,6 +42,13 @@ describe("notes on paper", () => {
     });
     expect(pages.join("\n")).toMatch(/line 0\n[\s\S]*line 199/);
   });
+  it("keeps short code on one page", async () => {
+    const code: NoteBlock = { kind: "code", text: Array.from({ length: 9 }, (_, i) => `part ${i}`).join("\n") };
+    for (let words = 0; words < 40; words++) {
+      const { pages } = await read([section([paragraph("Line\n".repeat(20 + words)), code])]);
+      expect(pages.filter((page) => /part \d/.test(page))).toHaveLength(1);
+    }
+  });
   it("shows a box for a character that it can't draw, and says so", async () => {
     const { pages } = await read([section([paragraph("传 then text")])]);
     expect(pages[0]).toContain("□ then text");

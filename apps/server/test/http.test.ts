@@ -3,7 +3,7 @@ import { mkdir, mkdtemp, readdir, rm, writeFile } from "node:fs/promises";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { SlateError, type Api, type AskEvents } from "@slate/shared";
+import { defaultSettings, SlateError, type Api, type AskEvents } from "@slate/shared";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createApp } from "../src/http/app.ts";
 import { startServer } from "../src/start.ts";
@@ -12,8 +12,8 @@ let web: string, app: ReturnType<typeof createApp>, slate: { [K in keyof Api]?: 
 beforeEach(async () => {
   web = await mkdtemp(join(tmpdir(), "slate-web-"));
   await mkdir(join(web, "assets"));
-  await Promise.all([["index.html", "<!doctype html>"], ["assets/index-abc.js", "1"], [".env", "secret"]].map(([name, text]) => writeFile(join(web, name!), text!)));
-  slate = { topics: async () => [], createTopic: async (name) => ({ id: "x", name, createdAt: "" }) };
+  await Promise.all([["index.html", '<html data-theme="dark">'], ["assets/index-abc.js", "1"], [".env", "secret"]].map(([name, text]) => writeFile(join(web, name!), text!)));
+  slate = { settings: async () => defaultSettings, topics: async () => [], createTopic: async (name) => ({ id: "x", name, createdAt: "" }) };
   app = createApp(slate as Api, web);
 });
 afterEach(async () => { await app.close(); await rm(web, { recursive: true, force: true }); });
@@ -51,6 +51,12 @@ describe("what it answers", () => {
     expect([page.statusCode, page.headers["content-type"], page.headers["cache-control"]]).toEqual([200, "text/html; charset=utf-8", "no-cache"]);
     expect([script.statusCode, script.headers["cache-control"]]).toEqual([200, "public, max-age=31536000, immutable"]);
     for (const path of ["/.env", "/../package.json", "/%2e%2e/%2e%2e/etc/passwd", "/nothing.js"]) expect((await app.inject(path)).statusCode).toBe(404);
+  });
+  it("opens the page in the student's own theme, and still opens it when the settings can't be read", async () => {
+    slate.settings = async () => ({ ...defaultSettings, theme: "light" });
+    expect((await app.inject("/")).body).toBe('<html data-theme="light">');
+    slate.settings = async () => { throw new SlateError("The settings can't be read.", "unavailable"); };
+    expect((await app.inject("/")).body).toBe('<html data-theme="dark">');
   });
   it("lets a page load nothing from outside except pictures from Wikimedia", async () => {
     const { headers } = await app.inject("/"), rules = String(headers["content-security-policy"]);

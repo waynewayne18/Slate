@@ -7,8 +7,8 @@ import type { ConnectionInfo, TopicSummary } from "@slate/shared";
 import { zipFor } from "./paths.ts";
 
 /**
- * Tries the zip for this computer the way a person would: unpacks it, opens Slate, looks at the AIs it can use, makes a topic from a PDF,
- * closes Slate, and opens it again to see that the topic is still there. It also checks that Slate answers nobody but its own window.
+ * Tries the zip for this computer the way a person would: unpacks it, opens Slate, looks at the AIs it can use, makes a topic from a PDF
+ * and a PDF from the topic, closes Slate, and opens it again to see that the topic is still there. It also checks that Slate answers nobody but its own window.
  * It leaves a picture of the window beside the zip.
  * Any options are passed to Slate.
  */
@@ -45,6 +45,8 @@ try {
   await first.run(ask("POST", "/connections/copilot/disconnect"));
   const { id } = await first.run<TopicSummary>(ask("POST", "/topics", JSON.stringify({ name: "Check" })));
   await first.run(ask("POST", `/topics/${id}/files?name=check.pdf&type=application/pdf`, PDF, "application/octet-stream"));
+  const made = await first.run(`fetch("/api/topics/${id}/notes.pdf").then((reply) => reply.text()).then((text) => text.slice(0, 5))`);
+  if (made !== "%PDF-") throw new Error(`The notes weren't made into a PDF: ${made}`);
   await first.close();
 
   const second = await openSlate();
@@ -52,7 +54,7 @@ try {
   if (topics[0]?.sources !== 1) throw new Error(`The topic wasn't there after opening Slate again: ${JSON.stringify(topics)}`);
   await writeFile(picture, Buffer.from(await second.photograph(), "base64"));
   await second.close();
-  console.log("GitHub's program started, a PDF was read, Slate closed cleanly, and the topic was still there when it was opened again");
+  console.log("GitHub's program started, a PDF was read and one was made, Slate closed cleanly, and the topic was still there when it was opened again");
 } finally {
   running?.kill("SIGKILL");
   await rm(folder, { recursive: true, force: true, maxRetries: 10, retryDelay: 500 });
