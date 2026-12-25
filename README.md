@@ -141,6 +141,7 @@ npm run dev                          # server and screens, at http://127.0.0.1:4
 npm run dev -w @slate/preview        # every screen without an AI, at http://127.0.0.1:4400
 npm run start -w @slate/desktop      # the app, straight from the code
 npm run check                        # types, lint and tests: GitHub runs these on Linux, Mac and Windows
+npm run try-ai -w @slate/server      # a short topic made and marked with your own Claude Code
 ```
 
 To make a zip for the computer you're on, and to open it and check that it works:
