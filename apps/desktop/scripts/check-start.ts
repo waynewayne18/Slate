@@ -94,14 +94,14 @@ async function openSlate(): Promise<Page & { close(): Promise<void> }> {
 /** A limit that doesn't keep this check running once everything is done. */
 function later(ms: number): Promise<void> { return wait(ms, undefined, { ref: false }); }
 
-/** The window, once React has drawn something in it. */
+/** The window, once React has drawn something in it. Until its page has loaded, the window can't answer at all. */
 async function firstScreen(address: string): Promise<Page> {
   for (const end = Date.now() + OPEN_WITHIN_MS; Date.now() < end; await wait(250)) {
     const pages = (await (await fetch(`${address}/json/list`)).json()) as { type: string; url: string; webSocketDebuggerUrl: string }[];
     const slates = pages.find(({ type, url }) => type === "page" && url.startsWith("http://127.0.0.1"));
     if (!slates) continue;
     const page = await connect(slates.webSocketDebuggerUrl);
-    if (await page.run<boolean>("document.querySelector('#root')?.childElementCount > 0")) { await wait(1000); return page; }
+    if (await page.run<boolean>("document.querySelector('#root')?.childElementCount > 0").catch(() => false)) { await wait(1000); return page; }
   }
   throw new Error("Slate opened but never showed its first screen.");
 }
