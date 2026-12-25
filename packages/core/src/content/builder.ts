@@ -44,9 +44,9 @@ export class ContentBuilder {
     return this.exclusive(topic, async () => {
       const ai = await getProvider(), material = prompts.asMaterial(await store.material(topic)), bank = await store.questions(topic);
       const thin = category.concepts.filter((concept) => findGaps({ ...category, concepts: [concept] }, bank).length);
-      if (request || !thin.length) return (await this.questions(ai, topic, material, category, request)).added;
+      if (request || !thin.length) return this.questions(ai, topic, material, category, request);
       const wanted = { ...category, concepts: thin };
-      return (await this.questions(ai, topic, material, wanted, prompts.variationsOf(findGaps(wanted, bank)))).added;
+      return this.questions(ai, topic, material, wanted, prompts.variationsOf(findGaps(wanted, bank)));
     });
   }
 
@@ -58,7 +58,7 @@ export class ContentBuilder {
   }
 
   private async build(topic: string): Promise<void> {
-    const status: BuildStatus = { state: "running", step: "Reading your material", done: 0, total: 1, gaps: [] };
+    const status: BuildStatus = { state: "running", step: "Reading your material", done: 0, total: 1 };
     let saving = Promise.resolve();
     // One at a time, so an older status can't land on top of a newer one.
     const report = (patch: Partial<BuildStatus>) => {
@@ -69,18 +69,18 @@ export class ContentBuilder {
     try {
       await report({});
       const ai = await this.deps.getProvider();
-      const jobs = await this.jobs(ai, topic, (gaps) => status.gaps.push(...gaps));
+      const jobs = await this.jobs(ai, topic);
       await report({ step: "Writing questions, flashcards and notes", total: jobs.length });
       await runPool(jobs.map((job) => () => job().then(() => report({ done: status.done + 1 }))), JOBS_AT_ONCE);
       await report({ state: "done", step: "Ready" });
     } catch (error) {
-      await report({ state: "failed", error: error instanceof Error ? error.message : String(error), ...(error instanceof SlateError ? { kind: error.kind } : {}) });
+      await report({ state: "failed", ...(error instanceof SlateError ? { error: error.message, kind: error.kind } : { error: "Something went wrong while this topic was being prepared. The finished parts are saved." }) });
       throw error;
     }
   }
 
   /** Only what is still missing: a finished topic has no jobs, and a stopped one has the rest. */
-  private async jobs(ai: AiProvider, topic: string, onGaps: (gaps: string[]) => void): Promise<(() => Promise<void>)[]> {
+  private async jobs(ai: AiProvider, topic: string): Promise<(() => Promise<unknown>)[]> {
     const { store } = this.deps;
     const { categories } = await this.outline(ai, topic);
     const material = prompts.asMaterial(await store.material(topic));
@@ -93,7 +93,7 @@ export class ContentBuilder {
     return categories.flatMap((category) => {
       const uncarded = { ...category, concepts: missing(category, have.cards) };
       return [
-        ...chunk(missing(category, have.questions), CONCEPTS_PER_REPLY).map((concepts) => async () => onGaps((await this.questions(ai, topic, material, { ...category, concepts })).gaps)),
+        ...chunk(missing(category, have.questions), CONCEPTS_PER_REPLY).map((concepts) => () => this.questions(ai, topic, material, { ...category, concepts })),
         ...(uncarded.concepts.length ? [async () => store.addCards(topic, category.id, toCards(uncarded, await ai.generate({ ...prompts.cards(uncarded), material, schema: CardsReply })))] : []),
         // Notes read as one piece, so a category that gained concepts is written again in full.
         ...(missing(category, have.notes).length ? [() => this.notes(ai, topic, material, category)] : []),
@@ -121,20 +121,19 @@ export class ContentBuilder {
     await this.deps.store.saveNotes(topic, toNotes(category, reply, findings));
   }
 
-  private async questions(ai: AiProvider, topic: string, material: string, category: Category, request?: string): Promise<{ added: number; gaps: string[] }> {
+  /** Ideas that come back with too few variations are asked for once more. Returns how many questions were added. */
+  private async questions(ai: AiProvider, topic: string, material: string, category: Category, request?: string): Promise<number> {
     const { store, findImage, random } = this.deps;
     const concepts = new Set(category.concepts.map((c) => c.id));
     const ask = async (instruction?: string) => {
       const existing = (await store.questions(topic)).filter((q) => concepts.has(q.conceptId));
       const reply = await ai.generate({ ...prompts.questions(category, [...new Set(existing.map((q) => q.idea))], instruction), material, schema: QuestionsReply, effort: "high" });
-      const result = await toQuestions(category, reply, existing, findImage, random);
-      await store.addQuestions(topic, result.questions);
-      return { added: result.questions.length, gaps: result.gaps };
+      const { questions, gaps } = await toQuestions(category, reply, existing, findImage, random);
+      await store.addQuestions(topic, questions);
+      return { added: questions.length, gaps };
     };
     const first = await ask(request);
-    if (!first.gaps.length) return first;
-    const second = await ask(prompts.variationsOf(first.gaps));
-    return { added: first.added + second.added, gaps: second.gaps };
+    return first.gaps.length ? first.added + (await ask(prompts.variationsOf(first.gaps))).added : first.added;
   }
 }
 

@@ -1,8 +1,14 @@
 import { join } from "node:path";
 import { utilityProcess } from "electron";
+import { KEY } from "@slate/server/src/http/guard.ts";
 
-export interface Server { url: string; close(): Promise<void> }
-export type Started = { url: string } | { error: string };
+export interface Server {
+  url: string;
+  /** What every request has to bring, so that nobody else on this computer can use the server. */
+  headers: Record<string, string>;
+  close(): Promise<void>;
+}
+export type Started = { url: string; key: string } | { error: string };
 
 /** Long enough for any save to finish. After it, whatever is stuck is stopped. */
 const CLOSE_WITHIN_MS = 5000;
@@ -27,7 +33,7 @@ export function startServer(data: string, onCrash: () => void): Promise<Server> 
     child.once("message", (reply: Started) => {
       if ("error" in reply) { child.kill(); reject(new Error(reply.error)); return; }
       void ended.then(() => { if (!closing) onCrash(); });
-      resolve({ url: reply.url, close });
+      resolve({ url: reply.url, headers: { [KEY]: reply.key }, close });
     });
   });
 }

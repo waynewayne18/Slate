@@ -36,7 +36,7 @@ export async function checkContents(folder: string, claudeCode: boolean): Promis
 }
 
 /** What one text file gives away. The text itself is never printed, because a build's output can be public. */
-export function secretsIn({ name, text }: Text): string[] {
+function secretsIn({ name, text }: Text): string[] {
   const found = Object.entries(KEYS).filter(([, pattern]) => pattern.test(text)).map(([what]) => `${name} holds ${what}`);
   const places = [repository, ...(homedir().split(/[\\/]/).length > 2 ? [homedir()] : [])].flatMap((path) => [path, path.replaceAll("\\", "\\\\")]);
   if (places.some((path) => text.includes(path))) found.push(`${name} names a folder on this computer`);

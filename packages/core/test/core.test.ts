@@ -25,7 +25,7 @@ describe("building a topic", () => {
     const questions = await store.questions(T);
     expect(questions).toHaveLength(4);
     for (const q of questions) if (q.type === "mcq") expect(q.options[q.answerIndex]).toBe("right");
-    expect(await builder.status(T)).toMatchObject({ state: "done", gaps: [], done: 3, total: 3 });
+    expect(await builder.status(T)).toMatchObject({ state: "done", done: 3, total: 3 });
   });
   it("keeps researched links and drops invented ones", async () => {
     await builder.start(T);
@@ -35,7 +35,7 @@ describe("building a topic", () => {
   it("carries on from where it stopped", async () => {
     ai.failOn = CardsReply;
     await expect(builder.start(T)).rejects.toThrow("stopped");
-    expect(await builder.status(T)).toMatchObject({ state: "failed", error: "stopped" });
+    expect(await builder.status(T)).toMatchObject({ state: "failed", error: expect.stringContaining("Something went wrong") });
     ai.failOn = undefined; ai.calls = [];
     await builder.start(T);
     expect([...ai.asked(OutlineReply), ...ai.asked(QuestionsReply)]).toEqual([]);

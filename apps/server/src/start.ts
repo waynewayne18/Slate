@@ -2,6 +2,7 @@ import { createSlate, type SlateDeps } from "@slate/core";
 import { createConnections } from "./connections/index.ts";
 import { makePdf } from "./export/notes-pdf.ts";
 import { createApp } from "./http/app.ts";
+import { noteBug } from "./http/problems.ts";
 import { findOnCommons } from "./images/commons.ts";
 import { DiskFiles } from "./storage/disk-files.ts";
 import { SecretsFile } from "./storage/secrets.ts";
@@ -16,13 +17,15 @@ export interface StartOptions {
   port: number;
   /** Adds the Claude Code already signed in on this computer. It is off by default: see docs/adr/001. */
   claudeCode?: boolean;
+  /** Only requests that bring this get an answer. Without it, anyone who is logged in to this computer can reach Slate while it runs. */
+  key?: string;
 }
 
 /** Starts Slate on this computer only. The desktop app and `npm start` both use this. A test can swap any of the `parts`. */
-export async function startServer({ data, web, port, claudeCode = false }: StartOptions, parts: Partial<SlateDeps> = {}): Promise<{ url: string; close(): Promise<void> }> {
+export async function startServer({ data, web, port, claudeCode = false, key }: StartOptions, parts: Partial<SlateDeps> = {}): Promise<{ url: string; close(): Promise<void> }> {
   const files = await DiskFiles.open(data);
   const connections = createConnections({ secrets: new SecretsFile(data), data, claudeCode });
-  const app = createApp(createSlate({ files, connections, readUpload, makePdf, findImage: findOnCommons(), ...parts }), web);
+  const app = createApp(createSlate({ files, connections, readUpload, makePdf, findImage: findOnCommons(), onBug: noteBug, ...parts }), web, key);
   const close = async () => {
     await app.close();
     await connections.close();

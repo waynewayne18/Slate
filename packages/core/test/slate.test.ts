@@ -4,16 +4,16 @@ import { SlateError, type Api, type ConnectionInfo } from "@slate/shared";
 import { QuestionsReply } from "../src/content/schemas.ts";
 import { FakeAi } from "./fake-ai.ts";
 
-let ai: FakeAi, slate: Api, topic: string, ways: ConnectionInfo[], opened: string[];
+let ai: FakeAi, slate: Api, topic: string, ways: ConnectionInfo[], opened: string[], bugs: unknown[];
 const way = (id: string, ready: boolean): ConnectionInfo => ({ id, name: id, about: "", setup: "installed", ready, detail: "", models: [] });
 const built = async (state: string) => vi.waitFor(async () => expect((await slate.topic(topic)).build.state).toBe(state));
 
 beforeEach(async () => {
-  ai = new FakeAi(); ways = [way("phone", false), way("laptop", true)]; opened = [];
+  ai = new FakeAi(); ways = [way("phone", false), way("laptop", true)]; opened = []; bugs = [];
   slate = createSlate({
     files: new MemoryFiles(),
     connections: { list: async () => ways, connect: async () => ({}), disconnect: async () => {}, open: async (id) => { opened.push(id); return ai; } },
-    readUpload: async () => "", makePdf: async () => new Uint8Array(), findImage: async () => undefined,
+    readUpload: async () => "", makePdf: async () => new Uint8Array(), findImage: async () => undefined, onBug: (error) => bugs.push(error),
   });
   topic = (await slate.createTopic("Computer networks")).id;
   await slate.addText(topic, "TCP and UDP");
@@ -34,6 +34,16 @@ it("keeps what sort of failure stopped the preparing", async () => {
   await slate.build(topic);
   await built("failed");
   expect((await slate.topic(topic)).build).toMatchObject({ error: "Usage limit reached.", kind: "limit" });
+  expect(bugs).toEqual([]);
+});
+it("reports a bug that stopped the preparing, and doesn't show it to the student", async () => {
+  const bug = new TypeError("x is undefined");
+  ai.generate = async () => { throw bug; };
+  await slate.build(topic);
+  await built("failed");
+  const { error, kind } = (await slate.topic(topic)).build;
+  expect([error, kind]).toEqual(["Something went wrong while this topic was being prepared. The finished parts are saved.", undefined]);
+  expect(bugs).toEqual([bug]);
 });
 it("lists the ideas with too few variations, and writes more of just those", async () => {
   const generate = ai.generate.bind(ai);

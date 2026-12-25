@@ -110,8 +110,7 @@ export type ChatMessage = z.infer<typeof ChatMessage>;
 
 export const BuildStatus = z.object({
   state: z.enum(["idle", "running", "done", "failed"]), step: z.string(), done: z.number(), total: z.number(),
-  /** Ideas that still have fewer than two variations after a retry. */
-  gaps: z.array(z.string()), error: z.string().optional(),
+  error: z.string().optional(),
   /** What sort of failure it was. Without one it was a bug. */
   kind: ErrorKind.optional(),
 });

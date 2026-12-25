@@ -3,12 +3,13 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { setTimeout as wait } from "node:timers/promises";
-import type { Source, TopicSummary } from "@slate/shared";
+import type { ConnectionInfo, TopicSummary } from "@slate/shared";
 import { zipFor } from "./paths.ts";
 
 /**
- * Tries the zip for this computer the way a person would: unpacks it, opens Slate, makes a topic from a PDF, closes Slate,
- * and opens it again to see that the topic is still there. It leaves a picture of the window beside the zip.
+ * Tries the zip for this computer the way a person would: unpacks it, opens Slate, looks at the AIs it can use, makes a topic from a PDF,
+ * closes Slate, and opens it again to see that the topic is still there. It also checks that Slate answers nobody but its own window.
+ * It leaves a picture of the window beside the zip.
  * Any options are passed to Slate.
  */
 const options = process.argv.slice(2);
@@ -16,12 +17,17 @@ const zip = zipFor(process.platform, process.arch), picture = zip.replace(/zip$/
 const mac = process.platform === "darwin", windows = process.platform === "win32";
 const OPEN_WITHIN_MS = 60_000, CLOSE_WITHIN_MS = 20_000;
 
-/** Adds a topic and a small PDF, as the screens do. The PDF has a page that says "Hello". */
+/** The ways to reach an AI that every shared copy must have. */
+const AIS = ["ChatGPT", "GitHub Copilot", "Claude API key"];
+/** A page that says "Hello". */
 const PDF = "%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj 2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj 3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 200 99]/Contents 4 0 R/Resources<</Font<</F<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>>>>>>>endobj 4 0 obj<</Length 33>>stream\nBT /F 9 Tf 9 50 Td (Hello) Tj ET \nendstream endobj trailer<</Root 1 0 R>>";
-const ADD_TOPIC = `(async () => {
-  const post = async (path, type, body) => (await fetch("/api/topics" + path, { method: "POST", headers: { "content-type": type }, body })).json();
-  const { id } = await post("", "application/json", JSON.stringify({ name: "Check" }));
-  return post("/" + id + "/files?name=check.pdf&type=application/pdf", "application/octet-stream", ${JSON.stringify(PDF)});
+
+/** Code for Slate's page that asks its server for something, as the screens do. A reply can be empty, and one that takes a while comes line by line. */
+const ask = (method: string, path: string, body = "{}", type = "application/json") => `(async () => {
+  const reply = await fetch(${JSON.stringify(`/api${path}`)}, ${JSON.stringify({ method, ...(method === "GET" ? {} : { headers: { "content-type": type }, body }) })});
+  const last = JSON.parse((await reply.text()).trim().split("\\n").at(-1) || "{}");
+  if (!reply.ok || last.error) throw new Error(last.message ?? last.error.message);
+  return last.done ?? last;
 })()`;
 
 const folder = await mkdtemp(join(tmpdir(), "slate-check-"));
@@ -30,17 +36,23 @@ try {
   unpack();
   const first = await openSlate();
   console.log(`Slate opened: "${await first.run("document.title")}"`);
-  console.log(`AIs to connect: ${await first.run("fetch('/api/connections').then((reply) => reply.json()).then((all) => all.map((one) => one.name).join(', '))")}`);
-  const source = await first.run<Partial<Source>>(ADD_TOPIC);
-  if (!source.characters) throw new Error(`Slate couldn't read a PDF: ${JSON.stringify(source)}`);
+  const stranger = await fetch(`${await first.run("location.origin")}/api/topics`);
+  if (stranger.status !== 403) throw new Error(`Another program on this computer got an answer from Slate (${stranger.status}).`);
+  const names = (await first.run<ConnectionInfo[]>(ask("GET", "/connections"))).map(({ name }) => name);
+  if (AIS.join() !== names.join()) throw new Error(`This copy offers ${names.join(", ")}, not ${AIS.join(", ")}.`);
+  const { url } = await first.run<{ url: string }>(ask("POST", "/connections/copilot/connect"));
+  if (!url.startsWith("https://github.com/")) throw new Error(`Signing in to Copilot would open ${url}.`);
+  await first.run(ask("POST", "/connections/copilot/disconnect"));
+  const { id } = await first.run<TopicSummary>(ask("POST", "/topics", JSON.stringify({ name: "Check" })));
+  await first.run(ask("POST", `/topics/${id}/files?name=check.pdf&type=application/pdf`, PDF, "application/octet-stream"));
   await first.close();
 
   const second = await openSlate();
-  const topics = await second.run<TopicSummary[]>("fetch('/api/topics').then((reply) => reply.json())");
+  const topics = await second.run<TopicSummary[]>(ask("GET", "/topics"));
   if (topics[0]?.sources !== 1) throw new Error(`The topic wasn't there after opening Slate again: ${JSON.stringify(topics)}`);
   await writeFile(picture, Buffer.from(await second.photograph(), "base64"));
   await second.close();
-  console.log("It read a PDF, closed cleanly, and still had the topic when it was opened again");
+  console.log("GitHub's program started, a PDF was read, Slate closed cleanly, and the topic was still there when it was opened again");
 } finally {
   running?.kill("SIGKILL");
   await rm(folder, { recursive: true, force: true, maxRetries: 10, retryDelay: 500 });

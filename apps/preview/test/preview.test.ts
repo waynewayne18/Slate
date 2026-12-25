@@ -13,7 +13,7 @@ describe("the sample topics", () => {
 
   it.each(samples.map((s) => [s.name, s] as const))("%s gets through the real builder whole", async (_, sample) => {
     const { id } = (await api.topics()).find((t) => t.name === sample.name)!, { build, gaps } = await api.topic(id);
-    expect(build).toMatchObject({ state: "done", gaps: [] });
+    expect(build).toMatchObject({ state: "done" });
     expect(gaps).toEqual([]);
     const concepts = sample.categories.flatMap((c) => c.concepts), wanted = concepts.flatMap((x) => x.ideas).flatMap((i) => i.questions);
     expect(await api.questions(id)).toHaveLength(wanted.length);
@@ -79,6 +79,6 @@ it("is still preparing one topic when it opens, and finishes it", async () => {
   const api = await createPreview({ samples: [], preparing: [databases], pace: { ...pace, part: 50, partsAtOnce: 2 } });
   const status = async () => (await api.topic("databases")).build;
   expect((await status()).state).toBe("running");
-  await expect.poll(status, { timeout: 5_000 }).toMatchObject({ state: "done", gaps: [] });
+  await expect.poll(status, { timeout: 5_000 }).toMatchObject({ state: "done" });
   expect(await api.questions("databases")).not.toHaveLength(0);
 });

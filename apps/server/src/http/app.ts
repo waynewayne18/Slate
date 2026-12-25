@@ -8,14 +8,14 @@ import { settingsRoutes } from "./settings.ts";
 import { studyRoutes } from "./study.ts";
 import { topicRoutes } from "./topics.ts";
 
-/** `Api` over HTTP, and the built screens that use it. */
-export function createApp(slate: Api, web: string): FastifyInstance {
+/** `Api` over HTTP, and the built screens that use it. With a `key`, only for a window that knows it. */
+export function createApp(slate: Api, web: string, key?: string): FastifyInstance {
   // An id in another alphabet is up to nine times longer in an address. Closing cuts off replies that are still being written.
   const app = Fastify({ forceCloseConnections: true, routerOptions: { maxParamLength: 2000 } });
   app.addContentTypeParser("application/octet-stream", { parseAs: "buffer" }, (_request, body, done) => { done(null, body); });
   app.setErrorHandler((error, _request, reply) => { const { status, body } = toProblem(error); return reply.status(status).send(body); });
   app.setNotFoundHandler(() => { throw new Refusal(404, "There's nothing here."); });
-  guard(app);
+  guard(app, key);
 
   app.addHook("onSend", async (request, reply) => { if (request.url.startsWith("/api/")) reply.header("cache-control", "no-store"); });
   topicRoutes(app, slate);

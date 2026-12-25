@@ -5,7 +5,7 @@ import type { Sample, SampleQuestion } from "./sample.ts";
 /** What a student did with a topic on one day. `smart` is how many steps they got through, and a number after `test` puts a clock on it. */
 export type Entry = { daysAgo: number; time: string } & ({ add: string[] } | { smart: "all" | number } | { quickfire: number } | { test: "untimed" | number } | { ask: string[] });
 
-export interface Clock { set(time: number): void; pass(ms: number): void }
+interface Clock { set(time: number): void; pass(ms: number): void }
 interface Player { api: Api; clock: Clock; random: Random; /** Adds the material for these categories and waits until it is prepared. */ add(categories: string[]): Promise<void> }
 
 /** Plays a diary through the real app, so sessions, marks and progress are all its own work. Only the clock and the answers are ours. */

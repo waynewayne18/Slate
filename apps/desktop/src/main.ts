@@ -27,7 +27,7 @@ function showWindow(): void {
     if (window.isMinimized()) window.restore();
     window.focus();
   } else if (server) {
-    openWindow(server.url, stoppedWorking).on("close", (event) => {
+    openWindow(server, stoppedWorking).on("close", (event) => {
       // Asked first, while there is still a window to stay in. On a Mac, closing the window isn't leaving.
       if (!mac && leaving !== "yes") { event.preventDefault(); app.quit(); }
     });
@@ -43,20 +43,20 @@ app.on("before-quit", (event) => {
   if (leaving === "no") void leave(server);
 });
 
-async function leave({ url, close }: Server): Promise<void> {
+async function leave(running: Server): Promise<void> {
   leaving = "asking";
-  const topics = await beingPrepared(url);
+  const topics = await beingPrepared(running);
   if (topics.length && !(await wantsToLeave(topics))) { leaving = "no"; return; }
   for (const window of BrowserWindow.getAllWindows()) window.hide();
-  await close();
+  await running.close();
   leaving = "yes";
   app.quit();
 }
 
 /** The names of topics whose cards, notes and questions are still being written. */
-async function beingPrepared(url: string): Promise<string[]> {
+async function beingPrepared({ url, headers }: Server): Promise<string[]> {
   try {
-    const reply = await fetch(new URL("/api/topics", url), { signal: AbortSignal.timeout(2000) });
+    const reply = await fetch(new URL("/api/topics", url), { headers, signal: AbortSignal.timeout(2000) });
     return ((await reply.json()) as TopicSummary[]).filter((topic) => topic.state === "running").map((topic) => topic.name);
   } catch { return []; }
 }

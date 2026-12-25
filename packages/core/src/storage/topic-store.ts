@@ -82,7 +82,7 @@ export class TopicStore {
   session(topic: string, id: string) { return this.json.get(Session, `topics/${topic}/sessions/${id}.json`); }
   saveSession(topic: string, session: Session) { return this.json.put(`topics/${topic}/sessions/${session.id}.json`, session); }
 
-  async build(topic: string): Promise<BuildStatus> { return (await this.json.get(BuildStatus, `topics/${topic}/build.json`)) ?? { state: "idle", step: "", done: 0, total: 0, gaps: [] }; }
+  async build(topic: string): Promise<BuildStatus> { return (await this.json.get(BuildStatus, `topics/${topic}/build.json`)) ?? { state: "idle", step: "", done: 0, total: 0 }; }
   saveBuild(topic: string, status: BuildStatus) { return this.json.put(`topics/${topic}/build.json`, status); }
 }
 

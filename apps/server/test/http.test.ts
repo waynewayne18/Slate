@@ -31,6 +31,12 @@ describe("who may call Slate", () => {
   it.each(["https://evil.example", "http://localhost.evil.example", "null", ""])("refuses a request from a page at %j", async (origin) => {
     expect((await create({ origin, ...json })).statusCode).toBe(403);
   });
+  it("answers only those who know the key, when it has one", async () => {
+    const locked = createApp(slate as Api, web, "secret");
+    const status = async (url: string, headers = {}) => (await locked.inject({ url, headers })).statusCode;
+    for (const url of ["/", "/assets/index-abc.js", "/api/topics"]) expect([await status(url), await status(url, { "x-slate-key": "guess" }), await status(url, { "x-slate-key": "secret" })]).toEqual([403, 403, 200]);
+    await locked.close();
+  });
   it("refuses what a browser would send to another site without asking first", async () => {
     for (const type of ["text/plain", "application/x-www-form-urlencoded", "multipart/form-data; boundary=x", "text/plain; application/json"]) expect((await create({ "content-type": type })).statusCode).toBe(415);
     expect((await app.inject({ method: "POST", url: "/api/topics" })).statusCode).toBe(415);

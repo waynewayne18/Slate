@@ -12,10 +12,12 @@ import { Tutor } from "./study/tutor.ts";
 export interface SlateDeps {
   files: Files; connections: Connections; readUpload: ReadUpload; makePdf: MakePdf; findImage: FindImage;
   random?: Random; now?: () => number;
+  /** Is told of a mistake in Slate itself that happened in work nobody is waiting for. */
+  onBug?: (error: unknown) => void;
 }
 
 /** The whole app without its screens. Give it adapters for the outside world and it answers everything in `Api`. */
-export function createSlate({ files, connections, readUpload, makePdf, findImage, random = Math.random, now = Date.now }: SlateDeps): Api {
+export function createSlate({ files, connections, readUpload, makePdf, findImage, random = Math.random, now = Date.now, onBug = console.error }: SlateDeps): Api {
   const settings = new SettingsStore(files);
   const store = new TopicStore(files, now);
   const getProvider: GetProvider = async () => {
@@ -61,7 +63,8 @@ export function createSlate({ files, connections, readUpload, makePdf, findImage
       if (!(await store.sources(topic)).length) throw new SlateError("Add some material first.", "conflict");
       if ((await builder.status(topic)).state === "running") throw new SlateError("This topic is already being prepared.", "conflict");
       await getProvider();
-      builder.start(topic).catch(() => { /* saved in the build status, which the screens read */ });
+      // The screens read what went wrong from the build status.
+      builder.start(topic).catch((error: unknown) => { if (!(error instanceof SlateError)) onBug(error); });
     }),
 
     cards: on((topic) => store.cards(topic)),

@@ -2,19 +2,21 @@ import { join } from "node:path";
 import { app, BrowserWindow, nativeTheme, screen, session, shell, type WebContents } from "electron";
 import { isHome, webPage } from "./addresses.ts";
 import { addRightClickMenu } from "./menu.ts";
+import type { Server } from "./server.ts";
 import { placeWindow, readState, saveState } from "./window-state.ts";
 
 /** Copying, such as a sign-in code. Everything else a page can ask for, from the camera to notifications, is refused. */
 const ALLOWED = new Set(["clipboard-sanitized-write"]);
 
-/** Opens Slate's window on `home`, the address of its own server, where and how it was last time. */
-export function openWindow(home: string, onCrash: () => void): BrowserWindow {
+/** Opens Slate's window on its own server, where and how it was last time. */
+export function openWindow({ url: home, headers }: Pick<Server, "url" | "headers">, onCrash: () => void): BrowserWindow {
   const file = join(app.getPath("userData"), "window.json");
   const state = readState(file);
   const main = screen.getPrimaryDisplay();
   const others = screen.getAllDisplays().filter((display) => display.id !== main.id);
   nativeTheme.themeSource = themeOf(state.ground);
   refusePermissions();
+  session.defaultSession.webRequest.onBeforeSendHeaders({ urls: [`${home}/*`] }, ({ requestHeaders }, send) => send({ requestHeaders: { ...requestHeaders, ...headers } }));
   // On a Mac the system checks spelling. Elsewhere Electron would fetch a dictionary from Google, and Slate contacts nobody unasked.
   session.defaultSession.setSpellCheckerLanguages([]);
   const window = new BrowserWindow({

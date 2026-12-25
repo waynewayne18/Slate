@@ -4,6 +4,7 @@ import { chatGptConnection } from "./chatgpt/index.ts";
 import { claudeApiConnection } from "./claude-api/index.ts";
 import { claudeCodeConnection } from "./claude-code/index.ts";
 import type { Connection, Secrets } from "./connection.ts";
+import { copilotConnection, copilotIncluded } from "./copilot/index.ts";
 
 export interface ConnectionOptions {
   secrets: Secrets;
@@ -13,13 +14,14 @@ export interface ConnectionOptions {
 }
 
 /** Every way this copy of Slate can reach an AI, in the order Settings shows them. */
-export const createConnections = ({ secrets, claudeCode }: ConnectionOptions) => joinConnections([
+export const createConnections = ({ secrets, data, claudeCode }: ConnectionOptions) => joinConnections([
   chatGptConnection({ secrets }),
+  ...(copilotIncluded() ? [copilotConnection({ secrets, data })] : []),
   claudeApiConnection({ secrets }),
   ...(claudeCode ? [claudeCodeConnection()] : []),
 ]);
 
-export function joinConnections(all: readonly Connection[]): Connections & { close(): Promise<void> } {
+function joinConnections(all: readonly Connection[]): Connections & { close(): Promise<void> } {
   const find = (id: string) => {
     const connection = all.find((c) => c.id === id);
     if (!connection) throw new SlateError("That AI isn't available in this copy of Slate. Choose another in Settings.", "missing");

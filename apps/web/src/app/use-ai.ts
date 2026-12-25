@@ -7,7 +7,7 @@ import { useLoad, useRepeat, type Loaded } from "./use-load.ts";
 const LOOK_AGAIN_MS = 2000;
 
 /** The AI that Slate uses: the one that was picked, or the first that is ready if none ever was. The core follows the same rule. */
-export const inUse = (connections: readonly ConnectionInfo[], picked: string) => connections.find((c) => (picked ? c.id === picked : c.ready));
+const inUse = (connections: readonly ConnectionInfo[], picked: string) => connections.find((c) => (picked ? c.id === picked : c.ready));
 
 /** Every way to reach an AI, and the one in use. A sign-in happens on another page, so it keeps looking while one is open, and looks again when the student comes back to this page. */
 export function useAi(): Loaded<ConnectionInfo[]> & { ai?: ConnectionInfo; missing: boolean } {

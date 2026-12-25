@@ -6,7 +6,7 @@ import type { FindImage } from "../ports.ts";
 import { byName } from "../storage/topic-store.ts";
 import type { CardsReply, NotesReply, OutlineReply, QuestionsReply, VariantReply } from "./schemas.ts";
 
-export const MIN_VARIANTS = 2;
+const MIN_VARIANTS = 2;
 type Variant = z.infer<typeof VariantReply>;
 
 /** Adds newly found concepts to the map. What is already there keeps its ids, because questions and attempts point at them. */

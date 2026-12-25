@@ -13,7 +13,7 @@ const written = (ask: string, marks: number, figure?: Picture): Written => {
 };
 
 /** A topic with three small concepts. `steps` is how far its one smart session got. */
-export const tiny = (name: string, steps?: number): Sample => ({
+const tiny = (name: string, steps?: number): Sample => ({
   name,
   ...(steps ? { diary: [{ daysAgo: 3, time: "10:00", add: [name] }, { daysAgo: 2, time: "11:00", smart: steps }] } : {}),
   categories: [{

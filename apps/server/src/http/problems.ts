@@ -14,13 +14,12 @@ export function toProblem(error: unknown): { status: number; body: { message: st
   if (status === 413) return { status, body: { message: `That's too big. Slate takes up to ${maxUploadBytes / 1024 ** 2} MB at a time.`, kind: "invalid" } };
   if (error instanceof Refusal || status < 500) return { status, body: { message: error instanceof Refusal ? error.message : "Slate didn't understand that. Reload the page, then try again.", kind: "invalid" } };
   // A page that is closed before its reply comes is nobody's mistake.
-  if ((error as NodeJS.ErrnoException).code !== "ERR_STREAM_PREMATURE_CLOSE") console.error(forLog(error));
+  if ((error as NodeJS.ErrnoException).code !== "ERR_STREAM_PREMATURE_CLOSE") noteBug(error);
   return { status: 500, body: { message: "Something went wrong." } };
 }
 
-/** An error about broken JSON quotes the text it was reading, which can be study material. */
-function forLog(error: unknown): string {
-  if (!(error instanceof Error)) return "Something that isn't an error was thrown.";
-  const stack = error.stack ?? "";
-  return error instanceof SyntaxError ? `${error.name}\n${stack.slice(stack.indexOf("\n    at ") + 1)}` : stack;
+/** Says in the terminal where a bug is. An error about broken JSON quotes the text it was reading, which can be study material, so that part is left out. */
+export function noteBug(error: unknown): void {
+  const stack = error instanceof Error ? error.stack ?? "" : "Something that isn't an error was thrown.";
+  console.error(error instanceof SyntaxError ? `${error.name}\n${stack.slice(stack.indexOf("\n    at ") + 1)}` : stack);
 }

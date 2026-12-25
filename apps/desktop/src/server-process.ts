@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import { join } from "node:path";
 import { getCACertificates, setDefaultCACertificates } from "node:tls";
 import { startServer } from "@slate/server/src/start.ts";
@@ -9,13 +10,13 @@ declare const CLAUDE_CODE: boolean;
 /** The same at every start, because what the page keeps in its own storage, such as a half-written answer, belongs to one port. */
 const PORT = 4313;
 
-const main = process.parentPort;
+const main = process.parentPort, key = randomBytes(32).toString("base64url");
 const tell = (message: Started) => main.postMessage(message);
-const open = (port: number) => startServer({ data: process.argv[2]!, web: join(import.meta.dirname, "web"), port, claudeCode: CLAUDE_CODE });
+const open = (port: number) => startServer({ data: process.argv[2]!, web: join(import.meta.dirname, "web"), port, key, claudeCode: CLAUDE_CODE });
 try {
   const server = await open(PORT).catch(() => open(0));
   main.once("message", () => { void server.close().finally(() => process.exit()); });
-  tell({ url: server.url });
+  tell({ url: server.url, key });
   trustSystem();
 } catch (error) {
   tell({ error: error instanceof Error ? error.message : String(error) });
