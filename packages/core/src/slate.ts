@@ -27,7 +27,7 @@ export function createSlate({ files, connections, readUpload, makePdf, findImage
     if (!id) throw new SlateError("Connect an AI in Settings first.", "auth");
     return connections.open(id, models[id]);
   };
-  const builder = new ContentBuilder({ store, getProvider, findImage, random });
+  const builder = new ContentBuilder({ store, getProvider, findImage, random, now });
   const study = new StudyService(store, getProvider, random, now);
   const tutor = new Tutor(store, getProvider, builder, now);
 

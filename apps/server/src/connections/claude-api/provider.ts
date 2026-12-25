@@ -15,6 +15,8 @@ const webSearch: BetaToolUnion = { type: "web_search_20260318", name: "web_searc
 interface Extras { format?: BetaJSONOutputFormat; web?: boolean; onText?: (chunk: string) => void }
 
 export class ClaudeApi implements AiProvider {
+  /** Far below the limits of the smallest account, which are for all requests in a minute: https://platform.claude.com/docs/en/api/rate-limits */
+  readonly atOnce = 8;
   constructor(private readonly client: Anthropic, private readonly model: string) {}
 
   async generate<T extends z.ZodType>({ schema, ...request }: AiRequest & { schema: T }): Promise<z.infer<T>> {

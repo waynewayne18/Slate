@@ -3,8 +3,9 @@ import { ContentBuilder, MemoryFiles, SettingsStore, StudyService, TopicStore, T
 import { seeded } from "@slate/engine";
 import type { Session } from "@slate/shared";
 import { cardsToCsv } from "../src/content/cards-csv.ts";
+import { Forecast } from "../src/content/forecast.ts";
 import { toNotes } from "../src/content/normalise.ts";
-import { CardsReply, OutlineReply, QuestionsReply } from "../src/content/schemas.ts";
+import { CardsReply, NotesReply, OutlineReply, QuestionsReply } from "../src/content/schemas.ts";
 import { uniqueId } from "../src/names.ts";
 import { FakeAi } from "./fake-ai.ts";
 
@@ -13,7 +14,7 @@ const T = "computer-networks";
 beforeEach(async () => {
   ai = new FakeAi(); files = new MemoryFiles(); store = new TopicStore(files); clock = Date.parse("2026-01-01T09:00:00Z");
   const getProvider = async () => ai, random = seeded(1);
-  builder = new ContentBuilder({ store, getProvider, findImage: async () => undefined, random });
+  builder = new ContentBuilder({ store, getProvider, findImage: async () => undefined, random, now: () => clock });
   study = new StudyService(store, getProvider, random, () => clock);
   await store.createTopic("Computer networks");
   await store.addSource(T, "Notes", "TCP and UDP");
@@ -81,13 +82,41 @@ describe("building a topic", () => {
     expect(after.map((q) => q.id)).toEqual(expect.arrayContaining(before));
     expect((await store.cards(T)).map((c) => c.front)).toEqual(["TCP?", "UDP?", "QUIC?"]);
   });
-  it("splits a large category into several requests", async () => {
-    const concepts = ["A", "B", "C", "D", "E", "F", "G"].map((name) => ({ name, summary: "s" }));
-    ai.outlines = [{ categories: [{ name: "Big", concepts }] }];
-    await builder.start(T);
-    expect(ai.asked(QuestionsReply)).toHaveLength(3);
-    expect(await store.questions(T)).toHaveLength(14);
-    expect(await builder.status(T)).toMatchObject({ done: 5, total: 5 });
+  describe("a large one", () => {
+    beforeEach(() => { ai.outlines = [{ categories: ["Big", "Small"].map((name, i) => ({ name, concepts: [..."ABCDEFG"].slice(i * 5, 5 + i * 5).map((c) => ({ name: c, summary: "s" })) })) }]; });
+
+    it("asks for a few concepts at a time, and says which ones to leave to the others", async () => {
+      await builder.start(T);
+      const asked = ai.asked(QuestionsReply).map(({ prompt }) => prompt);
+      expect(asked.map((prompt) => [...prompt.matchAll(/^- (.): s$/gm)].map((m) => m[1]).join(""))).toEqual(["AB", "CD", "E", "FG"]);
+      expect(asked[1]).toContain("leave what belongs to them out: A; B; E; F; G.");
+      expect(await store.questions(T)).toHaveLength(14);
+      expect(await builder.status(T)).toMatchObject({ done: 8, total: 8 });
+    });
+    it("begins with a few questions, and has everything to read before the rest of them", async () => {
+      ai.atOnce = 1;
+      await builder.start(T);
+      const names = new Map<unknown, string>([[OutlineReply, "outline"], [QuestionsReply, "questions"], [CardsReply, "cards"], [NotesReply, "notes"]]);
+      expect(ai.calls.flatMap(({ schema }) => names.get(schema) ?? [])).toEqual(["outline", "questions", "cards", "notes", "cards", "notes", "questions", "questions", "questions"]);
+    });
+    it("works on as much at once as the AI can take, and says when it should be ready", async () => {
+      let working = 0, most = 0;
+      const real = ai.generate.bind(ai), seen: number[] = [];
+      ai.atOnce = 5;
+      ai.generate = async (request) => {
+        most = Math.max(most, ++working);
+        await new Promise((done) => setTimeout(done));
+        const { secondsLeft } = await builder.status(T);
+        if (secondsLeft !== undefined) seen.push(secondsLeft);
+        working--;
+        return real(request);
+      };
+      await builder.start(T);
+      expect(most).toBe(5);
+      expect(seen.length).toBeGreaterThan(0);
+      expect(seen.every((left) => left > 0)).toBe(true);
+      expect(await builder.status(T)).not.toHaveProperty("secondsLeft");
+    });
   });
   it("keeps concepts apart whatever alphabet or symbols they use", async () => {
     const names = ["C", "C++", "C#", "∀", "∃", "微积分", "Élan vital", "CON"];
@@ -98,6 +127,36 @@ describe("building a topic", () => {
     expect(new Set(categories[0]!.concepts.map((c) => c.id)).size).toBe(names.length);
     for (const c of categories[0]!.concepts) expect((await store.questions(T)).filter((q) => q.conceptId === c.id)).toHaveLength(2);
     expect(uniqueId("CON", new Set())).toBe("con-2");
+  });
+});
+
+describe("the forecast", () => {
+  const minute = 60_000;
+  it("shares the work out as the pool does", () => {
+    expect(new Forecast([60, 60, 60, 60, 60], 2, () => 0).readyAt()).toBe(3 * minute);
+    expect(new Forecast([30, 120, 60], 3, () => 0).readyAt()).toBe(2 * minute);
+    expect(new Forecast([], 3, () => 0).readyAt()).toBe(0);
+  });
+  it("counts what is already under way", () => {
+    let now = 0;
+    const forecast = new Forecast([60, 60, 60], 2, () => now);
+    forecast.start(); forecast.start();
+    now = 40_000;
+    expect(forecast.readyAt()).toBe(2 * minute);
+  });
+  it("learns from how long the parts take", () => {
+    let now = 0;
+    const forecast = new Forecast(Array<number>(10).fill(60), 1, () => now);
+    for (let i = 0; i < 5; i++) { const job = forecast.start(); now += 2 * minute; forecast.finish(job); }
+    // Five more at their usual length would take 5 minutes, and at the length seen so far 10.
+    expect((forecast.readyAt() - now) / minute).toBeCloseTo(5 * 11 / 6);
+  });
+  it("never names a time that has passed", () => {
+    let now = 0;
+    const forecast = new Forecast([60], 1, () => now);
+    forecast.start();
+    now = 5 * minute;
+    expect(forecast.readyAt()).toBe(now);
   });
 });
 

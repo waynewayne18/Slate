@@ -3,7 +3,10 @@ import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
 import { setTimeout as wait } from "node:timers/promises";
 import type { Attempt, Card, ConnectionInfo, NoteSection, Question, Session, Topic, TopicDetail, WrittenQuestion } from "@slate/shared";
+import type { AiProvider, Connections } from "@slate/core";
+import { createConnections } from "../src/connections/index.ts";
 import { startServer } from "../src/start.ts";
+import { SecretsFile } from "../src/storage/secrets.ts";
 
 /**
  * Tries Slate with a real AI, which the tests can't do. It makes a topic, gives good and bad answers, asks the tutor, and prints everything that
@@ -30,7 +33,8 @@ const WAYS: { name: string; answer(question: WrittenQuestion): string }[] = [
 
 const began = Date.now(), folder = await mkdtemp(join(tmpdir(), "slate-try-")), data = join(folder, "data"), web = join(folder, "web");
 await mkdir(web);
-const server = await startServer({ data, web, port: 0, claudeCode: true });
+const connections = createConnections({ secrets: new SecretsFile(data), data, claudeCode: true });
+const server = await startServer({ data, web, port: 0 }, { connections: timed(connections) });
 try {
   await chooseClaudeCode();
   const { id } = await call<Topic>("POST", "/topics", { name: "A try" });
@@ -47,7 +51,23 @@ try {
   process.exitCode = 1;
 } finally {
   await server.close();
+  await connections.close();
   await rm(folder, { recursive: true, force: true, maxRetries: 3 });
+}
+
+/** Says how long each request took, to find what a student waits for. */
+function timed(all: Connections): Connections {
+  const watch = async <T>(system: string, work: Promise<T>): Promise<T> => {
+    const from = Date.now();
+    try { return await work; } finally { say(`  ${((Date.now() - from) / 1000).toFixed(1)} s for "${system.split(".")[0]}"`); }
+  };
+  return {
+    ...all,
+    open: async (id, model): Promise<AiProvider> => {
+      const ai = await all.open(id, model);
+      return { ...(ai.atOnce ? { atOnce: ai.atOnce } : {}), generate: (request) => watch(request.system, ai.generate(request)), text: (request) => watch(request.system, ai.text(request)) };
+    },
+  };
 }
 
 /** Waits for the person to sign in, if they still have to. */

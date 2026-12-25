@@ -11,14 +11,16 @@ export const outline = (existing: Category[]) => ({
 
 const conceptList = (c: Category) => c.concepts.map((x) => `- ${x.name}: ${x.summary}`).join("\n");
 
-export const questions = (category: Category, existing: string[], request?: string) => ({
+/** `others` are the topic's other concepts. Each request only sees its own, so without them it would write what another one writes too. */
+export const questions = (category: Category, others: string[], existing: string[], request?: string) => ({
   system: `You write university exam questions with precise mark schemes. ${DATA_RULE}`,
   prompt: `Write the question bank for these concepts from "${category.name}":
 ${conceptList(category)}
 
 First work out every separate idea the material lets an examiner test for each concept: definitions, reasons, processes, comparisons, calculations, applications, common mistakes. Then write at least two genuinely different variations for each idea, changing the angle or scenario and not just the wording. Mix multiple choice and written questions.
 
-- Every question must be answerable from the material and make sense on its own.
+- Every question must be answerable from the material and make sense on its own.${others.length ? `
+- These concepts have questions of their own, so leave what belongs to them out: ${others.join("; ")}.` : ""}
 - Multiple choice: four options, one clearly right, wrong ones that reflect real misunderstandings.
 - Written: 2 to 10 marks. Each mark scheme entry is one specific, checkable point. State what is needed for full marks in the wording of the question.
 - Add a figure only when the question needs one. Prefer an svg you draw yourself, with black lines and text on a white background, using #ff4fa0 and #3d8bff to pick things out. Use photo only for real things a drawing can't show. A figure must not give away the answer.

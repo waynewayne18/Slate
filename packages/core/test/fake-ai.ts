@@ -9,6 +9,7 @@ const note = { text: "", items: [], sourceTitle: "", sourceUrl: "" };
 
 /** Stands in for a real AI. A test can change what it replies, or make it fail on one kind of request. */
 export class FakeAi implements AiProvider {
+  atOnce?: number;
   calls: (AiRequest & { schema?: unknown })[] = [];
   outlines = [{ categories: [{ name: "Transport layer", concepts: [{ name: "TCP", summary: "s" }, { name: "UDP", summary: "s" }] }] }];
   /** The mark scheme allows 2, so this also checks that a mark is capped. */

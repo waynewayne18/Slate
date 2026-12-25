@@ -113,6 +113,8 @@ export type ChatMessage = z.infer<typeof ChatMessage>;
 
 export const BuildStatus = z.object({
   state: z.enum(["idle", "running", "done", "failed"]), step: z.string(), done: z.number(), total: z.number(),
+  /** A guess that changes as parts get done. Only a running build has one. */
+  secondsLeft: z.number().optional(),
   error: z.string().optional(),
   /** What sort of failure it was. Without one it was a bug. */
   kind: ErrorKind.optional(),

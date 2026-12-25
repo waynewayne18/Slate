@@ -19,12 +19,12 @@ export interface Contents {
 /** The real core on files kept in memory. Each sample is prepared by the real builder, and its diary is played through the real app. */
 export async function createPreview({ samples, preparing = [], pace, connections = previewConnections, findImage = async () => undefined }: Contents): Promise<Api> {
   let past: number | undefined;
-  const now = () => past ?? Date.now(), random = seeded(20);
+  const now = () => past ?? Date.now(), random = seeded(25);
   const pretend = new PreviewAi([...samples, ...preparing]), wired = connections(pretend), files = new MemoryFiles();
   const api = createSlate({ files, findImage, random, now, readUpload, connections: wired, makePdf: async () => inApp("PDF") });
   await api.saveSettings({ connection: PREVIEW });
 
-  const builder = new ContentBuilder({ store: new TopicStore(files, now), getProvider: () => wired.open(PREVIEW), findImage, random });
+  const builder = new ContentBuilder({ store: new TopicStore(files, now), getProvider: () => wired.open(PREVIEW), findImage, random, now });
   const clock = { set: (time: number) => { past = time; }, pass: (ms: number) => { past = now() + ms; } };
   const addSources = async (topic: string, { categories }: Sample, names = categories.map((c) => c.name)) => {
     for (const category of categories.filter((c) => names.includes(c.name))) await api.addText(topic, sourceText(category), category.source);

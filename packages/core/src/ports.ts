@@ -30,6 +30,8 @@ export interface TextRequest extends AiRequest {
 }
 
 export interface AiProvider {
+  /** How many requests it can work on at the same time. Without this it gets a few. */
+  readonly atOnce?: number;
   /** A reply that matches `schema`. */
   generate<T extends z.ZodType>(request: AiRequest & { schema: T }): Promise<z.infer<T>>;
   text(request: TextRequest): Promise<string>;

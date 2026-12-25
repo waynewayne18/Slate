@@ -1,3 +1,4 @@
+import { totalmem } from "node:os";
 import { SlateError } from "@slate/shared";
 import type { AiProvider, AiRequest, TextRequest } from "@slate/core";
 import { z } from "zod";
@@ -11,8 +12,12 @@ export interface ClaudeCodeOptions {
   running: Set<Promise<unknown>>;
 }
 
+const GB = 1024 ** 3;
+
 /** Every request starts the program afresh with no tools, or with web search alone. */
 export class ClaudeCode implements AiProvider {
+  /** Each one takes 100 to 200 MB, so a computer with 8 GB of memory runs four and one with 16 GB runs eight. */
+  readonly atOnce = Math.max(2, Math.min(8, Math.floor(totalmem() / (2 * GB))));
   constructor(private readonly options: ClaudeCodeOptions) {}
 
   async generate<T extends z.ZodType>({ schema, ...request }: AiRequest & { schema: T }): Promise<z.infer<T>> {

@@ -11,6 +11,7 @@ import { Sidebar, TopicCreature } from "./sidebar.tsx";
 import { useSettings } from "./settings.tsx";
 import { useEdge } from "./use-edge.ts";
 import { useLoad, useRepeat } from "./use-load.ts";
+import { timeLeft } from "./time-left.ts";
 import { useTitle } from "./use-title.ts";
 import "./shell.css";
 
@@ -50,7 +51,7 @@ export function Workspace({ topic, tab: tabId }: { topic: string; tab: string })
 }
 
 /** Kept out of the page's flow, so nothing moves while someone is reading or answering. */
-const Underway = ({ build: { step, done, total } }: { build: BuildStatus }) => <div className="underway"><Blocks value={done} max={total} label={`${done} of ${total} parts ready`} /><span className="soft small">{done ? `${done} of ${total} parts ready` : step}</span></div>;
+const Underway = ({ build: { step, done, total, secondsLeft } }: { build: BuildStatus }) => <div className="underway"><Blocks value={done} max={total} label={`${done} of ${total} parts ready`} /><span className="soft small">{secondsLeft === undefined ? step : timeLeft(secondsLeft)}</span></div>;
 
 /** Offers to prepare what isn't yet. When nothing is, the tab says so in its middle (see `NotReady`), except on the pages that work without any. */
 function Unprepared({ on, ...props }: TabProps & { on: string }) {

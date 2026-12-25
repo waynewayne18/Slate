@@ -3,15 +3,20 @@ import type { Random } from "@slate/engine";
 import { runPool } from "../pool.ts";
 import type { AiProvider, FindImage, GetProvider } from "../ports.ts";
 import type { TopicStore } from "../storage/topic-store.ts";
+import { Forecast } from "./forecast.ts";
 import * as prompts from "./prompts.ts";
 import { findGaps, mergeOutline, toCards, toNotes, toQuestions } from "./normalise.ts";
 import { CardsReply, NotesReply, OutlineReply, QuestionsReply } from "./schemas.ts";
 
-export interface BuilderDeps { store: TopicStore; getProvider: GetProvider; findImage: FindImage; random: Random }
+export interface BuilderDeps { store: TopicStore; getProvider: GetProvider; findImage: FindImage; random: Random; now: () => number }
 
 const JOBS_AT_ONCE = 3;
-/** Few enough that a full set of questions fits in one reply. */
-const CONCEPTS_PER_REPLY = 3;
+/** Questions take the longest to write, so a request asks for few enough concepts that several can be written side by side. */
+const CONCEPTS_PER_REPLY = 2;
+/** How long each kind of request took in a trial with Claude Opus 5.6. */
+const SECONDS = { cards: 10, notes: 60, questions: (concepts: number) => 15 + 50 * concepts };
+interface Job { seconds: number; run: () => Promise<unknown> }
+interface Building { status: BuildStatus; forecast?: Forecast }
 
 /**
  * Turns a topic's material into an outline, questions, cards and notes.
@@ -20,16 +25,20 @@ const CONCEPTS_PER_REPLY = 3;
 export class ContentBuilder {
   private readonly running = new Map<string, Promise<unknown>>();
   /** The latest news of the builds that are going on now. */
-  private readonly building = new Map<string, BuildStatus>();
+  private readonly building = new Map<string, Building>();
   constructor(private readonly deps: BuilderDeps) {}
 
   /** A build that is going on answers from memory, because it can have ended by the time its file has been read. */
   async status(topic: string): Promise<BuildStatus> {
-    const current = this.building.get(topic);
+    const current = this.current(topic);
     if (current) return current;
     const saved = await this.deps.store.build(topic);
     // Nobody is working on it, so the app closed in the middle, unless a build started just now.
-    return this.building.get(topic) ?? (saved.state === "running" ? { ...saved, state: "failed", error: "Slate closed before this finished. Start it again to carry on." } : saved);
+    return this.current(topic) ?? (saved.state === "running" ? { ...saved, state: "failed", error: "Slate closed before this finished. Start it again to carry on." } : saved);
+  }
+  private current(topic: string): BuildStatus | undefined {
+    const { status, forecast } = this.building.get(topic) ?? {};
+    return status && forecast ? { ...status, secondsLeft: Math.round((forecast.readyAt() - this.deps.now()) / 1000) } : status;
   }
 
   /** Whether anything is being written for the topic, by a build or because the student asked for more questions. */
@@ -61,19 +70,25 @@ export class ContentBuilder {
 
   private async build(topic: string): Promise<void> {
     const status: BuildStatus = { state: "running", step: "Reading your material", done: 0, total: 1 };
-    let saving = Promise.resolve();
+    let saving = Promise.resolve(), forecast: Forecast | undefined;
     // One at a time, so an older status can't land on top of a newer one.
     const report = (patch: Partial<BuildStatus>) => {
       const next = { ...Object.assign(status, patch) };
-      if (next.state === "running") this.building.set(topic, next);
+      if (next.state === "running") this.building.set(topic, { status: next, ...(forecast ? { forecast } : {}) });
       return (saving = saving.then(() => this.deps.store.saveBuild(topic, next)));
     };
     try {
       await report({});
       const ai = await this.deps.getProvider();
-      const jobs = await this.jobs(ai, topic);
-      await report({ step: "Writing questions, flashcards and notes", total: jobs.length });
-      await runPool(jobs.map((job) => () => job().then(() => report({ done: status.done + 1 }))), JOBS_AT_ONCE);
+      const jobs = await this.jobs(ai, topic), atOnce = ai.atOnce ?? JOBS_AT_ONCE, clock = new Forecast(jobs.map((job) => job.seconds), atOnce, this.deps.now);
+      forecast = clock;
+      await report({ step: "Writing notes, flashcards and questions", total: jobs.length });
+      await runPool(jobs.map(({ run }) => async () => {
+        const job = clock.start();
+        await run();
+        clock.finish(job);
+        await report({ done: status.done + 1 });
+      }), atOnce);
       await report({ state: "done", step: "Ready" });
     } catch (error) {
       await report({ state: "failed", ...(error instanceof SlateError ? { error: error.message, kind: error.kind } : { error: "Something went wrong while this topic was being prepared. The finished parts are saved." }) });
@@ -82,7 +97,7 @@ export class ContentBuilder {
   }
 
   /** Only what is still missing: a finished topic has no jobs, and a stopped one has the rest. */
-  private async jobs(ai: AiProvider, topic: string): Promise<(() => Promise<unknown>)[]> {
+  private async jobs(ai: AiProvider, topic: string): Promise<Job[]> {
     const { store } = this.deps;
     const { categories } = await this.outline(ai, topic);
     const material = prompts.asMaterial(await store.material(topic));
@@ -92,15 +107,18 @@ export class ContentBuilder {
       notes: new Set((await store.notes(topic)).flatMap((n) => n.conceptIds)),
     };
     const missing = (category: Category, from: ReadonlySet<string>) => category.concepts.filter((c) => !from.has(c.id));
-    return categories.flatMap((category) => {
+    const toRead = categories.flatMap((category): Job[] => {
       const uncarded = { ...category, concepts: missing(category, have.cards) };
       return [
-        ...chunk(missing(category, have.questions), CONCEPTS_PER_REPLY).map((concepts) => () => this.questions(ai, topic, material, { ...category, concepts })),
-        ...(uncarded.concepts.length ? [async () => store.addCards(topic, category.id, toCards(uncarded, await ai.generate({ ...prompts.cards(uncarded), material, schema: CardsReply })))] : []),
+        ...(uncarded.concepts.length ? [{ seconds: SECONDS.cards, run: async () => store.addCards(topic, category.id, toCards(uncarded, await ai.generate({ ...prompts.cards(uncarded), material, schema: CardsReply }))) }] : []),
         // Notes read as one piece, so a category that gained concepts is written again in full.
-        ...(missing(category, have.notes).length ? [() => this.notes(ai, topic, material, category)] : []),
+        ...(missing(category, have.notes).length ? [{ seconds: SECONDS.notes, run: () => this.notes(ai, topic, material, category) }] : []),
       ];
     });
+    const toAnswer = categories.flatMap((category) => chunk(missing(category, have.questions), CONCEPTS_PER_REPLY)
+      .map((concepts): Job => ({ seconds: SECONDS.questions(concepts.length), run: () => this.questions(ai, topic, material, { ...category, concepts }) })));
+    // Enough questions to start a session, then all there is to read, because the other questions take most of the time.
+    return [...toAnswer.slice(0, 1), ...toRead, ...toAnswer.slice(1)];
   }
 
   private async outline(ai: AiProvider, topic: string): Promise<Outline> {
@@ -127,9 +145,10 @@ export class ContentBuilder {
   private async questions(ai: AiProvider, topic: string, material: string, category: Category, request?: string): Promise<number> {
     const { store, findImage, random } = this.deps;
     const concepts = new Set(category.concepts.map((c) => c.id));
+    const others = (await store.outline(topic)).categories.flatMap((c) => c.concepts).filter((c) => !concepts.has(c.id)).map((c) => c.name);
     const ask = async (instruction?: string) => {
       const existing = (await store.questions(topic)).filter((q) => concepts.has(q.conceptId));
-      const reply = await ai.generate({ ...prompts.questions(category, [...new Set(existing.map((q) => q.idea))], instruction), material, schema: QuestionsReply, effort: "high" });
+      const reply = await ai.generate({ ...prompts.questions(category, others, [...new Set(existing.map((q) => q.idea))], instruction), material, schema: QuestionsReply, effort: "high" });
       const { questions, gaps } = await toQuestions(category, reply, existing, findImage, random);
       await store.addQuestions(topic, questions);
       return { added: questions.length, gaps };
