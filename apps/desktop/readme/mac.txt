@@ -1,0 +1,24 @@
+Slate
+
+
+Opening it the first time
+
+1. Drag Slate into your Applications folder and open it.
+2. Your Mac says it can't check Slate, because Slate has no paid Apple
+   certificate. Choose Done.
+3. Open System Settings, then Privacy & Security. Scroll down to the message
+   about Slate and choose Open Anyway.
+4. Choose Open Anyway again and enter your password.
+
+After that, Slate opens like any other app. It needs macOS 13 or later.
+Apple's own guide: https://support.apple.com/en-us/102445
+
+
+Your work
+
+Slate keeps your topics and progress on this Mac. To see that folder or make a
+copy of it, choose File, then Open Slate's data folder.
+To update, replace Slate with the new one. Your work stays where it is.
+
+
+Slate is free and open source: https://github.com/waynewayne18/Slate

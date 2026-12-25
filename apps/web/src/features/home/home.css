@@ -1,0 +1,29 @@
+.home { --gutter: clamp(12px, 4vw, 40px); }
+
+/* Leaves room for the first row of topics below it, names and all, on all but the smallest windows. */
+.picture { position: relative; display: grid; place-items: center; min-height: clamp(504px, 100dvh - 340px, 624px); padding: 64px 12px; overflow: clip; }
+.picture .discs { position: absolute; top: 0; left: 50%; transform: translateX(-50%); }
+.picture-front { position: relative; width: min(100%, 608px); }
+
+.home-topics { width: min(100%, 1280px); margin: 0 auto; padding: 32px var(--gutter) 96px; display: grid; gap: 16px; }
+.home-topic { color: var(--ink); text-decoration: none; }
+.home-topic:hover { background: var(--raise); color: var(--ink); }
+.home-topic:is(:hover, :focus-visible) .creature { animation: hop 0.5s steps(5) 2; }
+/* A very long name is cut, so that it doesn't leave a hole under its neighbours. Inside the topic it shows in full. */
+.home-topic strong { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; font: 400 var(--title-small)/1.2 var(--pixel); overflow-wrap: anywhere; }
+.home-status { color: var(--soft); font-size: var(--text-small); }
+
+/* Each creature stands on its own progress. The room around a tile hangs outside the column, so creatures line up with the heading. */
+.home-grid { --room: 12px; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(200px, 44vw), 1fr)); gap: 12px 0; margin: 0 calc(var(--room) * -1); }
+.home-grid .home-topic { display: grid; align-content: start; gap: 4px; height: 100%; padding: var(--room); }
+.home-grid .home-blocks { margin-bottom: 8px; }
+
+.home-list .home-topic { display: grid; grid-template-columns: 48px minmax(0, 1.4fr) minmax(0, 1fr) 200px; align-items: center; gap: 4px 20px; margin: 0 -12px; padding: 10px 12px; }
+.home-list li + li { border-top: var(--px) solid var(--raise); }
+.home-list .home-blocks { order: 1; } .home-list .home-status { order: 2; }
+@media (max-width: 760px) {
+  .home-list .home-topic { grid-template-columns: 48px minmax(0, 1fr); } .home-list .creature { grid-row: span 3; align-self: start; }
+}
+
+.home-none { display: grid; gap: 24px; } .home-none p { max-width: 52ch; color: var(--soft); }
+.home-none-stages { display: flex; flex-wrap: wrap; gap: 24px 40px; } .home-none-stages > div { display: grid; gap: 4px; width: 150px; }

@@ -1,0 +1,34 @@
+import type { AiProvider, Connections } from "@slate/core";
+import { SlateError, type ConnectionInfo } from "@slate/shared";
+
+/** The pretend AI, listed last so that Settings can say what is marking the answers. */
+export const PREVIEW = "preview";
+/** What the app says about each AI before anyone signs in. A test compares this with the app's own words. */
+export const signedOut: ConnectionInfo[] = [
+  {
+    id: "chatgpt", name: "ChatGPT", setup: "sign-in", ready: false, waiting: false, detail: "Not signed in", models: [],
+    about: "Uses your ChatGPT Plus or Pro plan. What Slate asks counts towards your plan's limits, and Slate can't see your ChatGPT conversations. Slate isn't made or endorsed by OpenAI.",
+    plan: { name: "ChatGPT plan", usageUrl: "https://chatgpt.com/settings/usage" },
+  },
+  {
+    id: "copilot", name: "GitHub Copilot", setup: "sign-in", ready: false, waiting: false, detail: "Not signed in", models: [],
+    about: "Uses your GitHub Copilot plan, including the free ones. What Slate asks counts towards your monthly allowance, which is small on the free plans, and GitHub may train AI on it unless you turn that off in your Copilot settings. GitHub's page asks you to let in GitHub Copilot CLI, the program Slate uses, with wide access to your account. Slate uses it only for Copilot and keeps the sign-in on this computer. Slate isn't made or endorsed by GitHub.",
+    plan: { name: "GitHub Copilot plan", usageUrl: "https://github.com/settings/copilot" },
+    help: { label: "Get Copilot free as a student", url: "https://docs.github.com/en/copilot/how-tos/copilot-on-github/set-up-copilot/enable-copilot/set-up-for-students" },
+  },
+  {
+    id: "claude-api", name: "Claude API key", setup: "key", ready: false, detail: "Paste a key here.",
+    about: "Pay Anthropic for what you use, with a key of your own.",
+    help: { label: "Create a key", url: "https://platform.claude.com/settings/keys" },
+    models: [{ id: "claude-opus-5-6", name: "Claude Opus 5.6" }, { id: "claude-sonnet-5-6", name: "Claude Sonnet 5.6" }],
+  },
+];
+const pretend: ConnectionInfo = { id: PREVIEW, name: "Preview", setup: "installed", ready: true, detail: "Marks by matching words. No AI is used.", models: [], about: "Stands in for your AI while you look around." };
+
+/** Settings as the app shows it to someone who hasn't connected anything yet. */
+export const previewConnections = (ai: AiProvider): Connections => ({
+  list: async () => [...signedOut, pretend],
+  connect: async () => { throw new SlateError("Connecting works in the app. The preview can't reach any AI, so nothing you type here is sent anywhere.", "unavailable"); },
+  disconnect: async () => { throw new SlateError("The preview always uses this one.", "unavailable"); },
+  open: async () => ai,
+});

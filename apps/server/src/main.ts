@@ -1,26 +1,14 @@
-import { existsSync } from "node:fs";
 import { resolve } from "node:path";
-import fastifyStatic from "@fastify/static";
-import { providerFrom } from "./ai/index.ts";
-import { ContentBuilder } from "./content/builder.ts";
-import { findCommonsImage } from "./content/commons-images.ts";
-import { createApp } from "./http/app.ts";
-import { Files } from "./storage/files.ts";
-import { SettingsStore } from "./storage/settings-store.ts";
-import { TopicStore } from "./storage/topic-store.ts";
-import { StudyService } from "./study/study-service.ts";
+import { startServer } from "./start.ts";
 
-const files = new Files(resolve(process.env.STUDY_DATA ?? resolve(import.meta.dirname, "../../../data")));
-const store = new TopicStore(files);
-const settings = new SettingsStore(files);
-const getProvider = providerFrom(settings);
-const app = createApp({
-  store, settings, getProvider,
-  builder: new ContentBuilder({ store, getProvider, findImage: findCommonsImage, random: Math.random }),
-  study: new StudyService(store, getProvider, Math.random),
+/** What `npm start` runs. */
+const root = resolve(import.meta.dirname, "../../.."), { SLATE_DATA = "data", SLATE_CLAUDE_CODE, PORT } = process.env, port = Number(PORT || 4310);
+
+const server = await startServer({ data: resolve(root, SLATE_DATA), web: resolve(root, "apps/web/dist"), port, claudeCode: SLATE_CLAUDE_CODE === "1" }).catch((error: NodeJS.ErrnoException) => {
+  if (error.code !== "EADDRINUSE") throw error;
+  console.error(`Something is already using port ${port}. If that is Slate, open http://127.0.0.1:${port}. If not, set PORT to another number and start Slate again.`);
+  process.exit(1);
 });
-const web = resolve(import.meta.dirname, "../../web/dist");
-if (existsSync(web)) app.register(fastifyStatic, { root: web });
-const port = Number(process.env.PORT ?? 4310);
-await app.listen({ host: "127.0.0.1", port });
-console.log(`Study app is running at http://localhost:${port}`);
+console.log(`Slate is ready. Open ${server.url} in your browser. Press Ctrl+C here to stop it.`);
+
+for (const signal of ["SIGINT", "SIGTERM"] as const) process.once(signal, () => { void server.close().finally(() => process.exit()); });

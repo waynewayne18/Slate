@@ -1,37 +1,54 @@
-import type { NoteBlock, NoteSection, Question } from "@slate/shared";
-import { TopicStore, type Files } from "@slate/core";
+import type { NoteBlock, NoteSection } from "@slate/shared";
+import type { Entry } from "./diary.ts";
 
-type Marks = [point: string, marks: number][];
-type SampleQuestion = { ask: string; answer: string; figure?: Question["figure"] } & ({ options: string[]; right: number } | { marks: Marks });
+/** A topic written by hand. The pretend AI hands it to the real builder, which checks and files it like any other. */
 export interface Sample {
   name: string;
-  sources: { name: string; text: string }[];
-  categories: {
-    name: string;
-    concepts: { name: string; summary: string; cards: [front: string, back: string][]; ideas: { idea: string; questions: SampleQuestion[] }[] }[];
-    notes: NoteBlock[];
-    related: NoteSection["related"];
-  }[];
+  categories: SampleCategory[];
+  /** What a student has done with it so far. Without one, everything is added at once and nothing is answered. */
+  diary?: Entry[];
+  /** Concepts that the student in the diary often gets wrong. */
+  struggles?: string[];
+}
+export interface SampleCategory {
+  name: string;
+  /** The file it came from. Its text is made from the notes, so what the notes mark as added really isn't in it. */
+  source: string;
+  intro?: NoteBlock[];
+  concepts: SampleConcept[];
+  related: NoteSection["related"];
+}
+export interface SampleConcept {
+  name: string;
+  summary: string;
+  cards: [front: string, back: string][];
+  /** The tutor's replies are taken from these too. */
+  notes: NoteBlock[];
+  ideas: Idea[];
+  /** Kept back until the student asks for more questions. */
+  spare?: Idea[];
+}
+/** At least two questions each, or the app would report the idea as a gap. */
+export interface Idea { idea: string; questions: SampleQuestion[] }
+export type SampleQuestion = Choice | Written;
+export interface Drawing { svg: string; alt: string }
+/** A drawing, or a phrase to look for a photo with. */
+export type Picture = Drawing | { photo: string; alt: string };
+export interface Choice { ask: string; figure?: Picture; right: string; wrong: [string, string, string]; why: string }
+export interface Written {
+  ask: string; figure?: Picture; model: string;
+  /** A `pattern` replaces the search for the point's own words where those can't tell, as with a formula or a yes or no. */
+  points: [point: string, marks: number, pattern?: RegExp][];
+  /** What two students might write. The diary uses them, and the tests check that they are marked fairly. */
+  weak: string; good: string;
 }
 
-/** Files a hand-written topic the way the real app files a generated one. Returns its id. */
-export async function addSample(files: Files, sample: Sample): Promise<string> {
-  const store = new TopicStore(files);
-  const topic = (await store.createTopic(sample.name)).id;
-  const sources = [];
-  for (const s of sample.sources) sources.push(await store.addSource(topic, s.name, s.text));
-  const key = (name: string) => name.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-");
-  const categories = sample.categories.map((c) => ({ id: key(c.name), name: c.name, concepts: c.concepts.map((x) => ({ id: key(x.name), name: x.name, summary: x.summary })) }));
-  await store.saveOutline(topic, { categories, sourceIds: sources.map((s) => s.id) });
-  for (const c of sample.categories) {
-    const categoryId = key(c.name);
-    await store.addCards(topic, categoryId, c.concepts.flatMap((x) => x.cards.map(([front, back], i) => ({ id: `${key(x.name)}-${i}`, conceptId: key(x.name), front, back }))));
-    await store.saveNotes(topic, { categoryId, title: c.name, conceptIds: c.concepts.map((x) => key(x.name)), blocks: c.notes, related: c.related });
-    await store.addQuestions(topic, c.concepts.flatMap((x) => x.ideas.flatMap((idea, i) => idea.questions.map((q, n): Question => {
-      const base = { id: `${key(x.name)}-${i}-${n}`, categoryId, conceptId: key(x.name), ideaId: `${key(x.name)}-${i}`, idea: idea.idea, difficulty: "medium" as const, prompt: q.ask, modelAnswer: q.answer, ...(q.figure ? { figure: q.figure } : {}) };
-      return "options" in q ? { ...base, type: "mcq", marks: 1, options: q.options, answerIndex: q.right } : { ...base, type: "written", marks: q.marks.reduce((sum, [, m]) => sum + m, 0), markScheme: q.marks.map(([point, marks]) => ({ point, marks })) };
-    }))));
-  }
-  await store.saveBuild(topic, { state: "done", step: "Ready", done: 1, total: 1, gaps: [] });
-  return topic;
-}
+/** Black on white, with Slate's pink and blue to pick things out. It is shown as an image, so only system fonts work. */
+export const drawing = (width: number, height: number, alt: string, body: string): Drawing => ({
+  alt,
+  svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" font-family="Arial, Helvetica, sans-serif" font-size="16" text-anchor="middle"><defs><marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 10 5 0 10z"/></marker></defs><rect width="100%" height="100%" fill="#fff"/>${body}</svg>`,
+});
+
+/** The material as a student would have pasted it: the notes without what was added to them. */
+export const sourceText = (category: SampleCategory): string =>
+  [category.name, ...[...(category.intro ?? []), ...category.concepts.flatMap((c) => c.notes)].flatMap((block) => block.kind === "added" ? [] : [block.kind === "bullets" ? block.items.map((item) => `- ${item}`).join("\n") : block.text])].join("\n\n");

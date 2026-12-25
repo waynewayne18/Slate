@@ -8,7 +8,7 @@ export function useKeys(keys: Record<string, (() => void) | undefined>): void {
     const press = (e: KeyboardEvent) => {
       if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || e.defaultPrevented) return;
       const on = e.target instanceof HTMLElement ? e.target : document.body;
-      if (on.closest("textarea, select, input:not([type=radio])") || (/^( |Enter)$/.test(e.key) && on.closest("button, a"))) return;
+      if (on.closest("textarea, select, input:not([type=radio])") || (/^( |Enter)$/.test(e.key) && on.closest("button, a")) || (e.key.startsWith("Arrow") && on.matches("input"))) return;
       const action = latest.current[e.key.length === 1 ? e.key.toLowerCase() : e.key];
       if (action) { e.preventDefault(); action(); }
     };

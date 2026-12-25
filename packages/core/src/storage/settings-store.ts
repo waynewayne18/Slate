@@ -9,9 +9,7 @@ export class SettingsStore {
   constructor(files: Files) { this.json = new JsonFiles(files); }
 
   async get(): Promise<Settings> { return { ...defaultSettings, ...(await this.json.get(Settings.partial(), PATH)) }; }
-  async update(patch: Partial<Settings>): Promise<Settings> {
-    const next = Settings.parse({ ...(await this.get()), ...patch });
-    await this.json.put(PATH, next);
-    return next;
+  update(patch: Partial<Settings>): Promise<Settings> {
+    return this.json.change(Settings.partial(), PATH, (old) => Settings.parse({ ...defaultSettings, ...old, ...patch }));
   }
 }

@@ -25,6 +25,8 @@ First work out every separate idea the material lets an examiner test for each c
 - ${FORMAT_RULE}${existing.length ? `\n\nThe bank already tests these ideas, so give new variations of them or add new ideas, and don't repeat questions:\n${existing.map((i) => `- ${i}`).join("\n")}` : ""}${request ? `\n\nThe student asked for this in particular: ${request}` : ""}`,
 });
 
+export const variationsOf = (ideas: string[]) => `More variations of exactly these ideas, keeping each idea's wording: ${ideas.join("; ")}`;
+
 export const cards = (category: Category) => ({
   system: `You write flashcards that make students recall, not recognise. ${DATA_RULE}`,
   prompt: `Write flashcards for "${category.name}". Two to five for each concept, each testing one fact or idea, with a short answer taken from the material. ${FORMAT_RULE}\n\nConcepts:\n${conceptList(category)}`,

@@ -1,0 +1,27 @@
+import { join } from "node:path";
+import { getCACertificates, setDefaultCACertificates } from "node:tls";
+import { startServer } from "@slate/server/src/start.ts";
+import type { Started } from "./server.ts";
+
+/** Fixed when the app is built: see scripts/build.ts. */
+declare const CLAUDE_CODE: boolean;
+
+/** The same at every start, because what the page keeps in its own storage, such as a half-written answer, belongs to one port. */
+const PORT = 4313;
+
+const main = process.parentPort;
+const tell = (message: Started) => main.postMessage(message);
+const open = (port: number) => startServer({ data: process.argv[2]!, web: join(import.meta.dirname, "web"), port, claudeCode: CLAUDE_CODE });
+try {
+  const server = await open(PORT).catch(() => open(0));
+  main.once("message", () => { void server.close().finally(() => process.exit()); });
+  tell({ url: server.url });
+  trustSystem();
+} catch (error) {
+  tell({ error: error instanceof Error ? error.message : String(error) });
+}
+
+/** Some antivirus programs and campus networks re-sign web traffic. The system trusts their certificate, and Node alone would refuse every AI. */
+function trustSystem(): void {
+  try { setDefaultCACertificates([...getCACertificates("default"), ...getCACertificates("system")]); } catch { /* Node's own list is still in use, and most networks need no other. */ }
+}

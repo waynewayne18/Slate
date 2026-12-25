@@ -1,0 +1,54 @@
+.revise { --top: var(--topbar); --space: clamp(12px, 3vw, 32px); display: grid; grid-template-columns: minmax(0, 1fr); }
+.revise[data-columns="2"] { grid-template-columns: minmax(0, 1fr) clamp(350px, 34%, 420px); }
+.revise[data-columns="3"] { grid-template-columns: minmax(200px, 2fr) minmax(0, 824px) minmax(0, 1fr) clamp(380px, 26vw, 460px); }
+.revise-notes { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-content: start; justify-items: center; padding: clamp(16px, 4vw, 40px) var(--space) 80px; }
+.revise-notes > * { width: 100%; max-width: 760px; }
+
+/* The tutor stays in view and keeps its own scroll. Its box ends at the bottom of the window even before the page is scrolled. */
+.revise-side { grid-column: -2; background: var(--panel); border-left: var(--px) solid var(--line); }
+.revise-side > div { position: sticky; top: var(--top); height: calc(100dvh - var(--above)); }
+.revise-drawer { width: min(440px, 100%); max-width: none; height: 100dvh; max-height: none; margin: 0 0 0 auto; padding: 0; border: 0; border-left: var(--px) solid var(--line); background: var(--panel); color: var(--ink); overflow: hidden; }
+.revise-drawer[open] { animation: revise-drawer var(--move); } @keyframes revise-drawer { from { transform: translateX(100%); } }
+.revise-drawer::backdrop { background: color-mix(in srgb, var(--ground) 70%, transparent); }
+
+.revise-contents { position: sticky; top: calc(var(--top) + 40px); align-self: start; justify-self: end; width: min(100%, 300px); max-height: calc(100dvh - var(--top) - 80px); overflow-y: auto; padding-left: var(--space); }
+.revise-contents button { display: grid; grid-template-columns: 1.2em 1fr; gap: 10px; width: 100%; padding: 7px 8px; border: 0; background: none; color: var(--soft); text-align: left; line-height: 1.4; cursor: pointer; }
+.revise-contents button:hover:enabled { background: var(--raise); color: var(--ink); } .revise-contents button:disabled { cursor: default; }
+.revise-contents [aria-current] { background: var(--blue); color: var(--on-color); }
+
+.revise-bar { position: sticky; top: var(--top); z-index: 5; display: flex; align-items: center; gap: 12px; padding: 8px 0; background: var(--ground); border-bottom: var(--px) solid var(--line); }
+.revise-bar .btn { flex: none; padding-block: 3px; }
+.revise-picker { position: relative; flex: 0 1 auto; min-width: 0; margin-right: auto; display: flex; align-items: center; gap: 8px; min-height: 38px; }
+.revise-picker:hover { color: var(--blue-text); }
+.revise-picker strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 var(--text)/1.4 var(--pixel); } .revise-picker strong span { margin-right: 0.6em; color: var(--blue-text); }
+.revise-picker select { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; } .revise-picker option { color: var(--ink); background: var(--panel); }
+.revise-picker:has(:focus-visible) { outline: 3px solid var(--blue); }
+
+/* useSheets keeps the reader's place, and the browser doing the same would move it twice. */
+.revise-sheets { position: relative; display: grid; gap: 24px; overflow-anchor: none; }
+.revise-ask { position: absolute; z-index: 4; }
+/* Nothing that is jumped or tabbed to ends up behind the bars at the top. */
+.revise-sheet, .revise-sheet :is(a, pre) { scroll-margin-top: calc(var(--top) + 64px); }
+.revise[data-columns="3"] .revise-sheet { scroll-margin-top: calc(var(--top) + 24px); }
+/* Paper: a panel on black, white on white. */
+.revise-sheet { display: grid; gap: 1.1em; align-content: start; padding: clamp(24px, 8%, 64px) clamp(18px, 14% - 40px, 72px) 24px; font-size: 1.0625rem; line-height: 1.7; overflow-wrap: anywhere; }
+[data-theme="light"] .revise-sheet { background: var(--ground); }
+.revise-sheet:focus { outline: 0; }
+.revise-sheet.waiting { gap: 0.3em; padding-block: 24px; } .revise-sheet.waiting .revise-heading { font-size: var(--title-small); color: var(--soft); }
+.revise-sheet:last-of-type:not(.waiting) { min-height: calc(100dvh - var(--top) - 88px); }
+.revise-sheet > *, .revise-body > *, .revise-related > * { min-width: 0; }
+.revise-title { padding-bottom: 28px; margin-bottom: 20px; border-bottom: var(--px) solid var(--line); } .revise-title h2 { margin-bottom: 8px; font-size: var(--title-large); }
+.revise-heading { display: flex; gap: 0.6em; font-size: var(--title); } .revise-heading span { color: var(--blue-text); }
+.revise-concepts { margin-top: -0.5em; font-size: var(--text); }
+.revise-body { display: grid; gap: 1.1em; }
+.revise-bullets { display: grid; gap: 0.45em; padding-left: 1.2em; list-style: square; } .revise-bullets li::marker { color: var(--blue-text); } .revise-bullets li { padding-left: 0.2em; }
+
+/* A name plate on a tinted box, like the ones in an old adventure game. */
+.revise-box { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; margin: 6px 0; padding: 0 20px 16px; background: var(--wash); }
+.revise-box strong { justify-self: start; margin: 0 0 6px -20px; padding: 4px 12px; background: var(--plate); color: var(--on-color); font: 400 var(--text-small)/1.4 var(--pixel); }
+.revise-box.example { --plate: var(--blue); --wash: var(--blue-wash); } .revise-box.added { --plate: var(--pink); --wash: var(--pink-wash); }
+
+/* Below the tear-off line is what the material doesn't cover. */
+.revise-related { display: grid; gap: 14px; margin-top: 12px; padding-top: 24px; border-top: var(--px) dashed var(--line); font-size: var(--text); }
+.revise-related h4 { margin: 0; font: 400 var(--title-small)/1.3 var(--pixel); }
+.revise-foot { display: flex; justify-content: space-between; gap: 24px; margin-top: auto; padding-top: 32px; }

@@ -2,6 +2,7 @@ import { SlateError, type Api, type OpenQuestion, type Question, type Topic } fr
 import { reviewedConcepts, type Random } from "@slate/engine";
 import { ContentBuilder } from "./content/builder.ts";
 import { cardsToCsv } from "./content/cards-csv.ts";
+import { findGaps } from "./content/normalise.ts";
 import type { Connections, Files, FindImage, GetProvider, MakePdf, ReadUpload } from "./ports.ts";
 import { SettingsStore } from "./storage/settings-store.ts";
 import { TopicStore } from "./storage/topic-store.ts";
@@ -16,15 +17,17 @@ export interface SlateDeps {
 /** The whole app without its screens. Give it adapters for the outside world and it answers everything in `Api`. */
 export function createSlate({ files, connections, readUpload, makePdf, findImage, random = Math.random, now = Date.now }: SlateDeps): Api {
   const settings = new SettingsStore(files);
-  const store = new TopicStore(files);
+  const store = new TopicStore(files, now);
   const getProvider: GetProvider = async () => {
     const { connection, models } = await settings.get();
-    if (!connection) throw new SlateError("Connect an AI in Settings first.", "auth");
-    return connections.open(connection, models[connection]);
+    // A program that was already signed in works without being picked first.
+    const id = connection || (await connections.list()).find((c) => c.ready)?.id;
+    if (!id) throw new SlateError("Connect an AI in Settings first.", "auth");
+    return connections.open(id, models[id]);
   };
   const builder = new ContentBuilder({ store, getProvider, findImage, random });
   const study = new StudyService(store, getProvider, random, now);
-  const tutor = new Tutor(store, getProvider, builder);
+  const tutor = new Tutor(store, getProvider, builder, now);
 
   const known = async (id: string): Promise<Topic> => {
     const topic = await store.topic(id);
@@ -40,7 +43,11 @@ export function createSlate({ files, connections, readUpload, makePdf, findImage
       const concepts = outline.categories.flatMap((c) => c.concepts), reviewed = reviewedConcepts(sessions, questions);
       return { ...topic, sources: sources.length, state: build.state, coverage: { covered: concepts.filter((c) => reviewed.has(c.id)).length, total: concepts.length } };
     })),
-    topic: async (id) => ({ ...(await known(id)), sources: await store.sources(id), outline: await store.outline(id), build: await builder.status(id) }),
+    topic: async (id) => {
+      const topic = await known(id);
+      const [sources, outline, build, questions] = await Promise.all([store.sources(id), store.outline(id), builder.status(id), store.questions(id)]);
+      return { ...topic, sources, outline, build, gaps: outline.categories.flatMap((c) => findGaps(c, questions).map((idea) => ({ categoryId: c.id, idea }))) };
+    },
     createTopic: (name) => store.createTopic(name),
     renameTopic: async (id, name) => store.renameTopic(await known(id), name),
     removeTopic: on(async (topic) => {

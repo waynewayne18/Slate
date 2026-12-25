@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes, ReactNode } from "react";
+import { useEffect, useRef, type ButtonHTMLAttributes, type ReactNode } from "react";
 import type { Loaded } from "../app/use-load.ts";
 import { Creature, Icon, type IconName } from "./art.tsx";
 import "./ui.css";
@@ -17,8 +17,11 @@ export function Choice<T extends string | number>({ legend, options, value, onCh
   return <fieldset className="choice"><legend>{legend}</legend>{options.map((o) => <label key={o.value}><input type="radio" name={legend} checked={o.value === value} onChange={() => onChange(o.value)} />{o.label}</label>)}</fieldset>;
 }
 
-export function Page({ title, actions, wide, children }: { title: string; actions?: ReactNode; wide?: boolean; children: ReactNode }) {
-  return <div className={wide ? "page wide" : "page"}><header className="page-head"><h1>{title}</h1>{actions}</header>{children}</div>;
+interface PageProps { title: string; actions?: ReactNode; wide?: boolean; /** For a page that replaces what the student was just using: it opens at the top, with the focus on its heading. */ focus?: boolean; children: ReactNode }
+export function Page({ title, actions, wide, focus, children }: PageProps) {
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => { if (focus) { scrollTo(0, 0); heading.current?.focus({ preventScroll: true }); } }, [title]);
+  return <div className={wide ? "page wide" : "page"}><header className="page-head"><h1 ref={heading} tabIndex={-1}>{title}</h1>{actions}</header>{children}</div>;
 }
 export const Panel = ({ title, className = "", children }: { title?: string; className?: string; children: ReactNode }) => <section className={`panel stack ${className}`}>{title && <h2>{title}</h2>}{children}</section>;
 export const Notice = ({ children, role = "status" }: { children: ReactNode; role?: "status" | "alert" }) => <div className="notice notched" role={role}>{children}</div>;
@@ -36,5 +39,6 @@ export const Hearts = ({ awarded, max, size = 24 }: { awarded: number; max: numb
 export function Await<T>({ load, children }: { load: Loaded<T>; children: (data: T) => ReactNode }) {
   if (load.data !== undefined) return children(load.data);
   if (load.error) return <Notice role="alert"><div className="row">{load.error}<Button onClick={load.reload}>Try again</Button></div></Notice>;
-  return <div className="loading" role="status"><i /><i /><i /><span className="sr">Loading</span></div>;
+  return <Loading />;
 }
+export const Loading = () => <div className="loading" role="status"><i /><i /><i /><span className="sr">Loading</span></div>;

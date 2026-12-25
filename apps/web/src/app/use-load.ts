@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { problemOf, type Problem } from "./problem.ts";
 
 export interface Loaded<T> { data?: T; error?: string; reload: () => void; set: (data: T) => void }
 
@@ -16,13 +17,22 @@ export function useLoad<T>(load: () => Promise<T>, key: string, version: unknown
 }
 
 /** For something a button starts. `run` ignores a second press while the first is still going. */
-export function useAction<A extends unknown[]>(work: (...args: A) => Promise<unknown>): { run: (...args: A) => Promise<void>; busy: boolean; error?: string; clear: () => void } {
+export function useAction<A extends unknown[]>(work: (...args: A) => Promise<unknown>): { run: (...args: A) => Promise<void>; busy: boolean; /** What `problem` says. */ error?: string; problem?: Problem; clear: () => void } {
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string>();
+  const [problem, setProblem] = useState<Problem>();
   const run = async (...args: A) => {
     if (busy) return;
-    setBusy(true); setError(undefined);
-    try { await work(...args); } catch (e) { setError((e as Error).message); } finally { setBusy(false); }
+    setBusy(true); setProblem(undefined);
+    try { await work(...args); } catch (e) { setProblem(problemOf(e)); } finally { setBusy(false); }
   };
-  return { run, busy, ...(error === undefined ? {} : { error }), clear: () => setError(undefined) };
+  return { run, busy, ...(problem ? { problem, error: problem.message } : {}), clear: () => setProblem(undefined) };
+}
+
+/** Calls `work` every `ms` for as long as `on` is true. */
+export function useRepeat(work: () => void, ms: number, on: boolean): void {
+  useEffect(() => {
+    if (!on) return;
+    const timer = setInterval(work, ms);
+    return () => clearInterval(timer);
+  }, [work, ms, on]);
 }

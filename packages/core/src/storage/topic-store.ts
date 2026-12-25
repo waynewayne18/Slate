@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { Attempt, BuildStatus, Card, ChatMessage, NoteSection, Outline, Question, Session, Source, Topic } from "@slate/shared";
+import { InOrder } from "../in-order.ts";
 import { nameKey, uniqueId } from "../names.ts";
 import type { Files } from "../ports.ts";
 import { JsonFiles } from "./json-files.ts";
@@ -10,16 +11,19 @@ import { JsonFiles } from "./json-files.ts";
  */
 export class TopicStore {
   private readonly json: JsonFiles;
-  constructor(private readonly files: Files) { this.json = new JsonFiles(files); }
+  private readonly making = new InOrder();
+  constructor(private readonly files: Files, private readonly now = () => Date.now()) { this.json = new JsonFiles(files); }
 
   async topics(): Promise<Topic[]> {
     const all = await Promise.all((await this.files.list("topics")).map((id) => this.topic(id)));
     return all.filter((t) => t !== undefined).sort((a, b) => a.name.localeCompare(b.name));
   }
   topic(id: string) { return this.json.get(Topic, `topics/${id}/topic.json`); }
-  async createTopic(name: string): Promise<Topic> {
-    const id = uniqueId(name, new Set(await this.files.list("topics")));
-    return this.saveTopic({ id, name, createdAt: new Date().toISOString() });
+  createTopic(name: string): Promise<Topic> {
+    return this.making.run("topic", async () => {
+      const id = uniqueId(name, new Set(await this.files.list("topics")));
+      return this.saveTopic({ id, name, createdAt: new Date(this.now()).toISOString() });
+    });
   }
   async renameTopic(topic: Topic, name: string): Promise<Topic> { return this.saveTopic({ ...topic, name }); }
   private async saveTopic(topic: Topic): Promise<Topic> { await this.json.put(`topics/${topic.id}/topic.json`, topic); return topic; }
@@ -27,9 +31,9 @@ export class TopicStore {
 
   async sources(topic: string): Promise<Source[]> { return (await this.json.get(z.array(Source), `topics/${topic}/sources.json`)) ?? []; }
   async addSource(topic: string, name: string, text: string): Promise<Source> {
-    const source = { id: crypto.randomUUID(), name, addedAt: new Date().toISOString(), characters: text.length };
+    const source = { id: crypto.randomUUID(), name, addedAt: new Date(this.now()).toISOString(), characters: text.length };
     await this.files.write(`topics/${topic}/sources/${source.id}.txt`, text);
-    await this.json.put(`topics/${topic}/sources.json`, [...(await this.sources(topic)), source]);
+    await this.json.change(z.array(Source), `topics/${topic}/sources.json`, (old = []) => [...old, source]);
     return source;
   }
   /** The text of a topic's sources, or of `only` those with the given ids. */
@@ -43,10 +47,13 @@ export class TopicStore {
   async outline(topic: string): Promise<Outline> { return (await this.json.get(Outline, `topics/${topic}/outline.json`)) ?? { categories: [], sourceIds: [] }; }
   saveOutline(topic: string, outline: Outline) { return this.json.put(`topics/${topic}/outline.json`, outline); }
 
-  async cards(topic: string): Promise<Card[]> { return (await this.json.all(z.array(Card), `topics/${topic}/cards`)).flat(); }
+  /** In the order the topic should be learned. */
+  async cards(topic: string): Promise<Card[]> {
+    const order = (await this.outline(topic)).categories.flatMap((c) => c.concepts.map((x) => x.id));
+    return (await this.json.all(z.array(Card), `topics/${topic}/cards`)).flat().sort((a, b) => order.indexOf(a.conceptId) - order.indexOf(b.conceptId));
+  }
   async addCards(topic: string, category: string, cards: Card[]): Promise<void> {
-    const path = `topics/${topic}/cards/${category}.json`;
-    await this.json.put(path, [...((await this.json.get(z.array(Card), path)) ?? []), ...cards]);
+    await this.json.change(z.array(Card), `topics/${topic}/cards/${category}.json`, (old = []) => [...old, ...cards]);
   }
   /** In the order the topic should be learned. */
   async notes(topic: string): Promise<NoteSection[]> {
@@ -62,7 +69,7 @@ export class TopicStore {
   /** Adds to the bank. Existing questions keep their ids, because attempts point at them. */
   async addQuestions(topic: string, questions: Question[]): Promise<void> {
     for (const [file, added] of Map.groupBy(questions, (q) => `questions/${topic}/${q.categoryId}/${q.conceptId}.json`)) {
-      await this.json.put(file, [...((await this.json.get(z.array(Question), file)) ?? []), ...added]);
+      await this.json.change(z.array(Question), file, (old = []) => [...old, ...added]);
     }
   }
 

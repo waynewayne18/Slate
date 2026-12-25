@@ -23,7 +23,7 @@ export function hashRouter(): Router {
 }
 export function memoryRouter(place: Place = { screen: "home" }): Router {
   const listeners = new Set<() => void>();
-  return { place: () => place, href: () => undefined, go: (p) => { place = p; listeners.forEach((f) => f()); scrollTo(0, 0); }, subscribe: (f) => { listeners.add(f); return () => listeners.delete(f); } };
+  return { place: () => place, href: () => undefined, go: (p) => { place = p; listeners.forEach((f) => f()); }, subscribe: (f) => { listeners.add(f); return () => listeners.delete(f); } };
 }
 
 const Context = createContext<Router | null>(null);

@@ -1,3 +1,12 @@
+import { createSlate, type SlateDeps } from "@slate/core";
+import { createConnections } from "./connections/index.ts";
+import { makePdf } from "./export/notes-pdf.ts";
+import { createApp } from "./http/app.ts";
+import { findOnCommons } from "./images/commons.ts";
+import { DiskFiles } from "./storage/disk-files.ts";
+import { SecretsFile } from "./storage/secrets.ts";
+import { readUpload } from "./uploads/index.ts";
+
 export interface StartOptions {
   /** Where everything the student makes is kept. */
   data: string;
@@ -9,5 +18,15 @@ export interface StartOptions {
   claudeCode?: boolean;
 }
 
-/** Starts Slate on this computer only. The desktop app and `npm start` both use this. */
-export async function startServer(_options: StartOptions): Promise<{ url: string; close(): Promise<void> }> { throw new Error("The server section writes this"); }
+/** Starts Slate on this computer only. The desktop app and `npm start` both use this. A test can swap any of the `parts`. */
+export async function startServer({ data, web, port, claudeCode = false }: StartOptions, parts: Partial<SlateDeps> = {}): Promise<{ url: string; close(): Promise<void> }> {
+  const files = await DiskFiles.open(data);
+  const connections = createConnections({ secrets: new SecretsFile(data), data, claudeCode });
+  const app = createApp(createSlate({ files, connections, readUpload, makePdf, findImage: findOnCommons(), ...parts }), web);
+  const close = async () => {
+    await app.close();
+    await connections.close();
+    await files.settled();
+  };
+  try { return { url: await app.listen({ host: "127.0.0.1", port }), close }; } catch (error) { await close(); throw error; }
+}

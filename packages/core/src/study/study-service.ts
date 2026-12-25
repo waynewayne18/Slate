@@ -1,17 +1,18 @@
 import { SlateError, type Attempt, type Mode, type Progress, type Question, type Session, type SessionMode } from "@slate/shared";
-import { nextQuickfire, planSmartSession, planTest, reviewedConcepts, summarise, type Random } from "@slate/engine";
+import { nextQuickfire, planSmartSession, planTest, reviewedConcepts, summarise, TEST_MARKS, type Random } from "@slate/engine";
+import { InOrder } from "../in-order.ts";
 import { runPool } from "../pool.ts";
 import type { GetProvider } from "../ports.ts";
 import type { TopicStore } from "../storage/topic-store.ts";
 import { mark } from "./marker.ts";
 
-const TEST_MARKS = 60;
 const MARKED_AT_ONCE = 4;
 /** An answer sent as the clock runs out still has to travel. */
 const GRACE_MS = 10_000;
 
 export class StudyService {
-  private readonly last = new Map<string, Promise<unknown>>();
+  /** So a double click or a late save can't overwrite a newer state. */
+  private readonly changes = new InOrder();
   constructor(private readonly store: TopicStore, private readonly getProvider: GetProvider, private readonly random: Random, private readonly now = () => Date.now()) {}
 
   /** The unfinished session, if there is one, so work carries over between visits. */
@@ -21,7 +22,7 @@ export class StudyService {
 
   /** `minutes` puts a clock on a test. Without it there is no limit. */
   async start(topic: string, mode: SessionMode, minutes?: number): Promise<Session> {
-    return this.inOrder(`${topic}/${mode}`, async () => {
+    return this.changes.run(`${topic}/${mode}`, async () => {
       const current = await this.current(topic, mode);
       if (current) return current;
       const [outline, cards, questions, attempts] = await Promise.all([this.store.outline(topic), this.store.cards(topic), this.store.questions(topic), this.store.attempts(topic)]);
@@ -107,18 +108,11 @@ export class StudyService {
 
   /** Saves the session even when `work` fails, so answers that were marked before the failure are kept. */
   private change<T>(topic: string, sessionId: string, work: (session: Session) => Promise<T>): Promise<T> {
-    return this.inOrder(sessionId, async () => {
+    return this.changes.run(sessionId, async () => {
       const session = await this.store.session(topic, sessionId);
       if (!session || session.finishedAt) throw new SlateError("This session is already finished.", "conflict");
       try { return await work(session); } finally { await this.store.saveSession(topic, session); }
     });
-  }
-
-  /** Work with the same key runs in order, so a double click or a late save can't overwrite a newer state. */
-  private inOrder<T>(key: string, work: () => Promise<T>): Promise<T> {
-    const next = (this.last.get(key) ?? Promise.resolve()).catch(() => undefined).then(work);
-    this.last.set(key, next);
-    return next;
   }
 }
 

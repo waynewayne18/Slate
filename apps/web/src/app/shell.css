@@ -1,23 +1,49 @@
-/* The sidebar slides in when the mouse reaches the left edge, and stays when it is locked. */
-.workspace { min-height: 100dvh; }
+/* A topic's frame. --topbar is how much of the window the top row covers, for pages that stick something below it. */
+.workspace { --topbar: 56px; min-height: 100dvh; }
 .workspace main { min-width: 0; }
-.edge { position: fixed; inset: 0 auto 0 0; width: 18px; z-index: 20; }
-.sidebar { position: absolute; inset: 0 auto 0 0; width: var(--sidebar); display: flex; flex-direction: column; gap: 4px; padding: 14px 12px; overflow-y: auto; background: var(--panel); border-right: var(--px) solid var(--line); transform: translateX(-100%); visibility: hidden; transition: transform var(--move), visibility 0s 240ms; }
-.edge:hover .sidebar, .edge:focus-within .sidebar, .edge.open .sidebar, .workspace.locked .sidebar { transform: none; visibility: visible; transition: transform var(--move); }
-.sidebar-top { display: flex; align-items: start; gap: 4px; margin-bottom: 12px; }
-.switcher { flex: 1; min-width: 0; position: relative; display: flex; align-items: center; gap: 10px; padding: 6px; }
-.switcher:hover { background: var(--raise); } .switcher:has(:focus-visible) { outline: 3px solid var(--blue); }
-.switcher strong { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font: 400 var(--text)/1.2 var(--pixel); }
-.switcher select { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; } .switcher option { color: var(--ink); background: var(--panel); }
+/* It only takes the focus when a place opens, and a ring round the whole page would say nothing. */
+main:focus { outline: 0; }
+
+.topbar { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; justify-content: space-between; gap: 16px; height: var(--topbar); padding: 0 16px; background: var(--ground); }
+.topbar-menu { display: flex; align-items: center; gap: 12px; min-width: 0; height: 44px; padding: 0 12px 0 8px; border: 0; background: none; cursor: pointer; }
+.topbar-menu:hover { background: var(--raise); }
+.topbar-menu strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 var(--text)/1.4 var(--pixel); }
+.underway { flex: none; display: grid; gap: 6px; width: 176px; } .underway .small { line-height: 1.2; }
+.strip { width: min(100% - 24px, 800px); margin: 8px auto 0; } .strip-why { flex: 1 1 240px; }
+
+/* The sidebar lies over the page, so nothing moves when it comes and goes. The grip shows where the mouse finds it. */
+.edge { position: fixed; inset: 0 auto 0 0; z-index: 20; width: 14px; }
+.edge::before { content: ""; position: absolute; top: calc(50% - 26px); width: 4px; height: 52px; background: repeating-linear-gradient(var(--soft) 0 12px, transparent 0 20px); }
+.sidebar { position: absolute; inset: 0 auto 0 0; width: min(var(--sidebar), 100vw - 48px); display: flex; flex-direction: column; gap: 4px; padding: 12px; overflow-y: auto; background: var(--panel); border-right: var(--px) solid var(--line); transform: translateX(-100%); visibility: hidden; transition: transform var(--move), visibility 0s 240ms; }
+.edge.open .sidebar { transform: none; visibility: visible; transition: transform var(--move); }
+/* On its own, because a browser that doesn't know :open skips the whole rule. */
+.edge:has(select:open) .sidebar { transform: none; visibility: visible; }
+@media (hover: none) { .edge:not(.open) { width: 0; } .edge::before { display: none; } }
+
+.sidebar-top { display: flex; align-items: center; gap: 4px; margin-bottom: 8px; }
 .tab { display: flex; align-items: center; gap: 12px; padding: 9px 10px; color: var(--soft); text-decoration: none; font-weight: 500; }
 .tab:hover { background: var(--raise); color: var(--ink); } .tab[aria-current] { background: var(--pink); color: var(--on-color); }
-.sidebar-end { margin-top: auto; padding-top: 12px; display: grid; gap: 4px; }
-.topbar { display: flex; align-items: center; gap: 12px; padding: 8px 12px; } .topbar strong { font: 400 var(--text)/1.2 var(--pixel); }
-.building { display: grid; gap: 10px; margin: 16px clamp(12px, 4vw, 40px) 0; }
+.tab:focus-visible { outline-offset: -3px; } .tab[aria-current]:focus-visible { outline-color: var(--on-color); }
+.sidebar-end { margin-top: auto; padding-top: 16px; display: grid; gap: 4px; } .sidebar .underway { width: auto; padding: 0 10px 12px; }
+
+.switcher { position: relative; flex: 1; min-width: 0; min-height: 52px; display: flex; align-items: center; gap: 10px; padding: 6px; }
+.switcher .icon { color: var(--soft); }
+.switcher:hover { background: var(--raise); } .switcher:has(:focus-visible) { outline: 3px solid var(--blue); }
+.switcher strong { flex: 1; min-width: 0; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; font: 400 var(--text)/1.2 var(--pixel); }
+.switcher select { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
+.switcher option { color: var(--ink); background: var(--panel); }
+@supports (appearance: base-select) {
+  .switcher select, .switcher select::picker(select) { appearance: base-select; }
+  .switcher select::picker(select) { width: 320px; max-width: calc(100vw - 24px); max-height: 60dvh; padding: 4px; background: var(--panel); border: var(--px) solid var(--line); }
+  .switcher option { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 6px 8px; white-space: normal; overflow-wrap: anywhere; line-height: 1.3; }
+  .switcher option:is(:hover, :focus-visible) { background: var(--raise); outline: 0; } .switcher option:checked { font-weight: 600; } .switcher option::checkmark { order: 1; }
+}
 
 @media (min-width: 900px) {
-  .workspace.locked { display: grid; grid-template-columns: var(--sidebar) minmax(0, 1fr); }
-  .workspace.locked .edge { position: sticky; top: 0; height: 100dvh; width: auto; }
-  .workspace.locked .topbar { display: none; }
+  .workspace.locked { --topbar: 0px; display: grid; grid-template-columns: var(--sidebar) minmax(0, 1fr); }
+  .workspace.locked .topbar, .workspace.locked .edge::before { display: none; }
+  .workspace.locked .edge { position: sticky; top: 0; width: auto; height: 100dvh; }
+  .workspace.locked .sidebar { width: 100%; transform: none; visibility: visible; transition: none; }
 }
-@media (max-width: 899px) { .workspace.locked .edge:not(.open):not(:hover):not(:focus-within) .sidebar { transform: translateX(-100%); visibility: hidden; } .edge.open { width: 100%; background: color-mix(in srgb, var(--ground) 70%, transparent); } }
+/* With no room beside it, the page behind is shaded with a dither. */
+@media (max-width: 899px) { .edge.open { width: 100%; background: conic-gradient(var(--ground) 25%, transparent 0 50%, var(--ground) 0 75%, transparent 0) 0 0 / 4px 4px; } }

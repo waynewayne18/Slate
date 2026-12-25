@@ -1,0 +1,2 @@
+/* The one sign on every page with Slate's name that this is the preview. */
+.top-bar-name::after { content: "preview"; color: var(--soft); font-size: var(--text); align-self: end; padding-bottom: 5px; margin-left: -4px; }

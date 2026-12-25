@@ -18,7 +18,7 @@ Categories: ${categories.map((c) => c.name).join("; ")}`;
 
 /** The chatbot beside the notes. It explains, and it can add questions to the bank when asked. */
 export class Tutor {
-  constructor(private readonly store: TopicStore, private readonly getProvider: GetProvider, private readonly builder: ContentBuilder) {}
+  constructor(private readonly store: TopicStore, private readonly getProvider: GetProvider, private readonly builder: ContentBuilder, private readonly now = () => Date.now()) {}
 
   async reply(topic: string, text: string, events: AskEvents): Promise<string> {
     const { categories } = await this.store.outline(topic);
@@ -30,8 +30,9 @@ export class Tutor {
     });
     const [command, name, request] = answer.trim().split("|").map((part) => part.trim());
     const reply = command === MAKE ? await this.makeQuestions(topic, categories, name ?? "", request || text, events) : answer;
-    await this.store.addChat(topic, { role: "user", text, at: new Date().toISOString() });
-    await this.store.addChat(topic, { role: "assistant", text: reply, at: new Date().toISOString() });
+    const at = new Date(this.now()).toISOString();
+    await this.store.addChat(topic, { role: "user", text, at });
+    await this.store.addChat(topic, { role: "assistant", text: reply, at });
     return reply;
   }
 

@@ -1,0 +1,17 @@
+.settings { display: grid; gap: 40px 56px; }
+.settings-choices { display: grid; gap: 28px; align-content: start; }
+.settings-choices legend { font: 400 var(--title-small)/1.2 var(--pixel); margin-bottom: 12px; }
+@media (min-width: 1000px) { .settings { grid-template-columns: minmax(0, 1fr) 320px; } }
+
+.ais { display: grid; gap: 12px; align-content: start; }
+.ai { display: grid; gap: 8px; justify-items: start; padding: 24px 0; border-top: var(--px) solid var(--raise); } .ai > * { min-width: 0; max-width: 100%; }
+.ai > form { display: grid; justify-items: start; gap: 8px; width: 100%; } .ai > form .labelled { width: 100%; }
+.ai-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
+.ai-used { display: inline-flex; align-items: center; gap: 4px; color: var(--pink-text); font-weight: 550; }
+.ai-key { display: flex; gap: 8px; max-width: 520px; font-weight: 400; } .ai-key .field { flex: 1; min-width: 0; }
+.ai-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+/* Its own padding would set it in from the rest when it wraps to a new line. */
+.ai-controls .quiet { margin-left: -16px; }
+.ai-model { display: flex; align-items: center; gap: 8px; } .ai-model .field { width: auto; }
+.ai-problem { padding: 8px 12px; background: var(--blue-wash); }
+.ai-welcome { display: grid; gap: 8px; } .ai-welcome h4 { margin: 0; font: 400 var(--text-large)/1.2 var(--pixel); }

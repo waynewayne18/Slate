@@ -1,0 +1,25 @@
+Slate
+
+
+Opening it the first time
+
+1. If you are reading this inside the zip, close it. Right-click the zip and
+   choose Extract All, because Slate can't run from inside a zip.
+2. Open the Slate folder and double-click Slate.
+3. Windows may say "Windows protected your PC", because Slate has no paid
+   certificate. Choose More info, then Run anyway.
+
+After that, Slate opens like any other app. It needs Windows 10 or later.
+Some newer PCs have Smart App Control switched on. It can stop Slate for the
+same reason, and it has no Run anyway.
+
+
+Your work
+
+Slate keeps your topics and progress on this PC. To see that folder or make a
+copy of it, press Alt, then choose File and Open Slate's data folder.
+To update, replace the Slate folder with the new one. Your work stays where it
+is.
+
+
+Slate is free and open source: https://github.com/waynewayne18/Slate

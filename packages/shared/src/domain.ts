@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { ErrorKind } from "./errors.ts";
 
 /** Everything stored on disk or sent over HTTP is described here, once. */
 
@@ -111,6 +112,8 @@ export const BuildStatus = z.object({
   state: z.enum(["idle", "running", "done", "failed"]), step: z.string(), done: z.number(), total: z.number(),
   /** Ideas that still have fewer than two variations after a retry. */
   gaps: z.array(z.string()), error: z.string().optional(),
+  /** What sort of failure it was. Without one it was a bug. */
+  kind: ErrorKind.optional(),
 });
 export type BuildStatus = z.infer<typeof BuildStatus>;
 
@@ -123,9 +126,11 @@ export const Settings = z.object({
   showMarks: z.enum(["immediately", "at-end"]),
   sidebarLocked: z.boolean(),
   topicView: z.enum(["grid", "list"]),
+  /** Messages that are shown once and have been read. */
+  dismissed: z.array(z.string()),
 });
 export type Settings = z.infer<typeof Settings>;
-export const defaultSettings: Settings = { connection: "", models: {}, theme: "dark", showMarks: "immediately", sidebarLocked: false, topicView: "grid" };
+export const defaultSettings: Settings = { connection: "", models: {}, theme: "dark", showMarks: "immediately", sidebarLocked: false, topicView: "grid", dismissed: [] };
 
 /** One way of reaching an AI, as the Settings page shows it. */
 export const ConnectionInfo = z.object({
@@ -135,6 +140,12 @@ export const ConnectionInfo = z.object({
   ready: z.boolean(),
   /** What is missing, or which account is in use. */
   detail: z.string(),
+  /** A sign-in page is open in the browser and isn't finished yet. */
+  waiting: z.boolean().optional(),
+  /** It spends a plan the student already has. `usageUrl` is where they can see and limit that. */
+  plan: z.object({ name: z.string(), usageUrl: z.string() }).optional(),
+  /** The page where a student gets what is missing, such as a key. */
+  help: z.object({ label: z.string(), url: z.string() }).optional(),
   models: z.array(z.object({ id: z.string(), name: z.string() })),
 });
 export type ConnectionInfo = z.infer<typeof ConnectionInfo>;

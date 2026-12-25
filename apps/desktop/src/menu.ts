@@ -1,0 +1,55 @@
+import { app, clipboard, Menu, shell, type MenuItemConstructorOptions, type WebContents } from "electron";
+import { join } from "node:path";
+import { webPage } from "./addresses.ts";
+
+type Item = MenuItemConstructorOptions;
+const mac = process.platform === "darwin";
+const line: Item = { type: "separator" };
+const SITE = "https://github.com/waynewayne18/Slate";
+
+export function setMenu(data: string): void {
+  const about: Item = { role: "about", label: "About Slate" };
+  const edit: Item[] = [
+    { role: "undo", label: "Undo" }, { role: "redo", label: "Redo" }, line,
+    { role: "cut", label: "Cut" }, { role: "copy", label: "Copy" }, { role: "paste", label: "Paste" }, { role: "pasteAndMatchStyle", label: "Paste without formatting" }, line,
+    { role: "selectAll", label: "Select all" },
+  ];
+  const view: Item[] = [
+    { role: "zoomIn", label: "Zoom in" },
+    // The key that says "+" is "=" until Shift is held.
+    { role: "zoomIn", accelerator: "CommandOrControl+=", visible: false, acceleratorWorksWhenHidden: true },
+    { role: "zoomOut", label: "Zoom out" }, { role: "resetZoom", label: "Actual size" }, line,
+    { role: "togglefullscreen", label: "Full screen" },
+  ];
+  Menu.setApplicationMenu(Menu.buildFromTemplate([
+    ...(mac ? [{ label: "Slate", submenu: [about, line, { role: "hide", label: "Hide Slate" }, { role: "hideOthers", label: "Hide others" }, { role: "unhide", label: "Show all" }, line, { role: "quit", label: "Quit Slate" }] } satisfies Item] : []),
+    { label: "&File", submenu: [
+      { label: "Open Slate's data folder", click: () => { void shell.openPath(data); } }, line,
+      mac ? { role: "close", label: "Close window" } : { role: "quit", label: "Quit" },
+    ] },
+    { label: "&Edit", submenu: edit },
+    { label: "&View", submenu: view },
+    ...(mac ? [{ role: "windowMenu", label: "Window", submenu: [{ role: "minimize", label: "Minimise" }, { role: "zoom", label: "Zoom" }, line, { role: "front", label: "Bring all to front" }] } satisfies Item] : []),
+    { role: "help", label: "&Help", submenu: [
+      { label: "Slate on GitHub", click: () => { void shell.openExternal(SITE); } },
+      { label: "Licences", click: () => { void shell.openPath(join(process.resourcesPath, "THIRD-PARTY-LICENCES.txt")); } },
+      ...(mac ? [] : [line, about]),
+    ] },
+  ]));
+  app.setAboutPanelOptions({ applicationName: "Slate", applicationVersion: app.getVersion(), version: "", copyright: "Free and open source, under the MIT licence.", website: SITE });
+}
+
+/** Electron has no right-click menu of its own, and many people paste their notes with one. */
+export function addRightClickMenu(contents: WebContents): void {
+  contents.on("context-menu", (_event, { isEditable, editFlags, selectionText, linkURL, dictionarySuggestions }) => {
+    const link = webPage(linkURL);
+    const items: Item[] = [
+      ...dictionarySuggestions.map((word) => ({ label: word, click: () => contents.replaceMisspelling(word) })),
+      ...(isEditable ? [{ role: "cut", label: "Cut", enabled: editFlags.canCut } satisfies Item] : []),
+      ...(isEditable || selectionText ? [{ role: "copy", label: "Copy", enabled: editFlags.canCopy } satisfies Item] : []),
+      ...(isEditable ? [{ role: "paste", label: "Paste", enabled: editFlags.canPaste }, { role: "selectAll", label: "Select all" }] satisfies Item[] : []),
+      ...(link ? [{ label: "Copy link", click: () => clipboard.writeText(link) }] : []),
+    ];
+    if (items.length) Menu.buildFromTemplate(items).popup();
+  });
+}

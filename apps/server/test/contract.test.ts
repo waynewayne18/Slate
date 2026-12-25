@@ -1,0 +1,160 @@
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import type { Connections } from "@slate/core";
+import { Attempt, Card, defaultSettings, NoteSection, Session, SlateError, type Api, type ConnectionInfo, type TopicDetail } from "@slate/shared";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { z } from "zod";
+import { httpApi } from "../../web/src/app/http-api.ts";
+import { FakeAi } from "../../../packages/core/test/fake-ai.ts";
+import { makePdf } from "../src/export/notes-pdf.ts";
+import { startServer } from "../src/start.ts";
+
+const ai = new FakeAi();
+const outline = ai.outlines[0]!;
+const info: ConnectionInfo = { id: "fake", name: "Fake", about: "For tests", setup: "key", ready: false, detail: "No key yet", models: [{ id: "m1", name: "One" }] };
+const connections: Connections = {
+  list: async () => [info],
+  connect: async (id, key) => {
+    if (id !== info.id) throw new SlateError("That AI isn't available.", "missing");
+    info.ready = Boolean(key);
+    return key ? {} : { url: "https://example.org/sign-in" };
+  },
+  disconnect: async () => { info.ready = false; },
+  open: async () => { if (info.ready) return ai; throw new SlateError("Add your key in Settings.", "auth"); },
+};
+
+let api: Api, folder: string, stop: () => Promise<void>;
+/** Every method that a test has called, so that none can be left out. */
+const used = new Set<string>();
+
+beforeAll(async () => {
+  folder = await mkdtemp(join(tmpdir(), "slate-contract-"));
+  const server = await startServer({ data: join(folder, "data"), web: folder, port: 0 }, { connections, findImage: async () => undefined });
+  stop = server.close;
+  api = new Proxy(httpApi(server.url), { get: (all, name: keyof Api) => { used.add(name); return all[name]; } });
+});
+afterAll(async () => { await stop(); await rm(folder, { recursive: true, force: true }); });
+
+const ready = async (topic: string): Promise<TopicDetail> => {
+  for (;;) {
+    const detail = await api.topic(topic);
+    if (detail.build.state !== "running") return detail;
+    await new Promise((done) => setTimeout(done, 10));
+  }
+};
+/** A topic with everything made. */
+const prepared = async (name = "Networks"): Promise<string> => {
+  await api.connect("fake", "a key");
+  ai.outlines = [outline];
+  const { id } = await api.createTopic(name);
+  await api.addText(id, "TCP counts bytes. UDP doesn't.");
+  await api.build(id);
+  const { build } = await ready(id);
+  expect([build.state, build.error]).toEqual(["done", undefined]);
+  return id;
+};
+
+describe("every part of Api, through the real server", () => {
+  it("keeps settings and connections", async () => {
+    expect(await api.settings()).toEqual(defaultSettings);
+    expect(await api.saveSettings({ theme: "light", models: { fake: "m1" } })).toMatchObject({ theme: "light", models: { fake: "m1" }, showMarks: "immediately" });
+    expect(await api.connections()).toEqual([info]);
+    expect(await api.connect("fake")).toEqual({ url: "https://example.org/sign-in" });
+    expect(await api.connect("fake", "a key")).toEqual({});
+    expect((await api.settings()).connection).toBe("fake");
+    expect((await api.connections())[0]!.ready).toBe(true);
+    expect(await api.disconnect("fake")).toBeNull();
+    expect((await api.connections())[0]!.ready).toBe(false);
+  });
+
+  it("makes, renames and deletes topics in any alphabet", async () => {
+    const long = "网络".repeat(100);
+    const { id } = await api.createTopic(long);
+    expect(await api.renameTopic(id, "Réseaux")).toMatchObject({ id, name: "Réseaux" });
+    expect(await api.topics()).toContainEqual(expect.objectContaining({ id, name: "Réseaux", sources: 0, state: "idle" }));
+    await api.removeTopic(id);
+    await expect(api.topic(id)).rejects.toMatchObject({ kind: "missing", message: "That topic doesn't exist." });
+  });
+
+  it("takes text and files, and turns them into cards, notes and questions", async () => {
+    await api.connect("fake", "a key");
+    ai.outlines = [outline];
+    const { id } = await api.createTopic("Networks");
+    expect(await api.addText(id, "TCP counts bytes.", "Lecture 1")).toMatchObject({ name: "Lecture 1", characters: 17 });
+    const lecture = await makePdf("Lecture 2: ports", []);
+    expect(await api.addFile(id, { name: "Übung & more?.pdf", type: "application/pdf", data: lecture })).toMatchObject({ name: "Übung & more?.pdf" });
+    await api.build(id);
+    const detail = await ready(id);
+    expect(detail.sources).toHaveLength(2);
+    expect(ai.calls.at(-1)?.material).toContain("Lecture 2: ports");
+    expect(z.array(Card).parse(await api.cards(id)).map((c) => c.front)).toEqual(["TCP?", "UDP?"]);
+    expect(z.array(NoteSection).parse(await api.notes(id))[0]!.title).toBe("Transport layer");
+    const questions = await api.questions(id);
+    expect(questions).toHaveLength(4);
+    expect(JSON.stringify(questions)).not.toMatch(/answerIndex|modelAnswer|markScheme/);
+    // This AI only repeats itself, so nothing new comes of it.
+    expect(await api.moreQuestions(id, detail.outline.categories[0]!.id, "harder ones")).toBe(0);
+    expect(ai.calls.some((call) => call.prompt.includes("harder ones"))).toBe(true);
+  });
+
+  it("hands over both downloads with their names", async () => {
+    const id = await prepared("C# (it's “new”)");
+    const cards = await api.exportCards(id), notes = await api.exportNotes(id);
+    expect([cards.name, cards.type]).toEqual(["C# (it's “new”) flashcards.csv", expect.stringMatching(/^text\/csv/)]);
+    expect(new TextDecoder().decode(cards.data)).toContain("TCP?");
+    expect([notes.name, notes.type]).toEqual(["C# (it's “new”) notes.pdf", "application/pdf"]);
+    expect(new TextDecoder().decode(notes.data.slice(0, 5))).toBe("%PDF-");
+  });
+
+  it("runs a smart session, quickfire and a timed test", async () => {
+    const id = await prepared();
+    expect(await api.quickfire(id)).toBeNull();
+    expect(await api.currentSession(id, "smart")).toBeNull();
+    let session = Session.parse(await api.startSession(id, "smart"));
+    const marked: (Attempt | undefined)[] = [];
+    while (session.position < session.steps.length) {
+      const step = session.steps[session.position]!;
+      const next = await api.advance(id, session.id, session.position, step.kind === "question" ? "0" : undefined);
+      session = next.session;
+      if (step.kind === "question") marked.push(next.attempt);
+    }
+    expect(z.array(Attempt).parse(marked).length).toBeGreaterThan(0);
+    expect(await api.currentSession(id, "smart")).toEqual(session);
+    expect((await api.finishSession(id, session.id)).session.finishedAt).toBeTruthy();
+
+    const question = (await api.quickfire(id))!;
+    expect(Attempt.parse(await api.answerQuickfire(id, question.id, "0"))).toMatchObject({ questionId: question.id, mode: "quickfire" });
+
+    const test = await api.startSession(id, "test", 30);
+    expect(Date.parse(test.endsAt!) - Date.parse(test.startedAt)).toBe(30 * 60_000);
+    const first = test.steps.find((s) => s.kind === "question")!;
+    await api.saveAnswer(id, test.id, first.questionId, "Because.");
+    expect((await api.currentSession(id, "test"))!.answers).toEqual({ [first.questionId]: "Because." });
+    expect((await api.finishSession(id, test.id)).attempts).toHaveLength(test.steps.length);
+
+    expect(await api.sessions(id)).toHaveLength(2);
+    const progress = await api.progress(id);
+    expect(progress.answered).toBe((await api.attempts(id)).length);
+    expect(progress.coverage).toEqual({ covered: 2, total: 2 });
+  });
+
+  it("streams the tutor's reply and remembers it", async () => {
+    const id = await prepared(), pieces: string[] = [];
+    expect(await api.ask(id, "Why?", { onText: (piece) => pieces.push(piece) })).toBe("Hello there");
+    expect(pieces).toEqual(["Hello ", "there"]);
+    expect(await api.chat(id)).toMatchObject([{ role: "user", text: "Why?" }, { role: "assistant", text: "Hello there" }]);
+  });
+
+  it("passes on what went wrong", async () => {
+    const id = await prepared();
+    await expect(api.createTopic("  ")).rejects.toMatchObject({ kind: "invalid", message: "Give the topic a name." });
+    await expect(api.connect("other")).rejects.toMatchObject({ kind: "missing" });
+    await expect(api.addFile(id, { name: "scan.zip", type: "", data: new Uint8Array([80, 75, 3, 4, 0, 0]) })).rejects.toBeInstanceOf(SlateError);
+    await api.disconnect("fake");
+    await expect(api.ask(id, "Why?")).rejects.toEqual(new SlateError("Add your key in Settings.", "auth"));
+    await expect(httpApi("http://127.0.0.1:1").topics()).rejects.toEqual(new SlateError("Slate isn't running. Start it again, then try this again.", "unavailable"));
+  });
+
+  it("left no method out", () => { expect([...used].sort()).toEqual(Object.keys(httpApi()).sort()); });
+});

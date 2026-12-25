@@ -1,18 +1,27 @@
 import { createRoot } from "react-dom/client";
-import { createSlate, MemoryFiles } from "@slate/core";
-import { SlateError } from "@slate/shared";
 import { App } from "@slate/web/app";
 import { hashRouter, memoryRouter } from "@slate/web/router";
-import { PreviewAi } from "./preview-ai.ts";
-import { addSample } from "./sample.ts";
-import { samples } from "./samples/index.ts";
+import { submitWithinPage } from "./forms.ts";
+import { createPreview } from "./preview.ts";
+import { databases, samples } from "./samples/index.ts";
+import { followTheme } from "./theme.ts";
+import "./preview.css";
 
-const inApp = () => { throw new SlateError("This works in the app, not in the preview.", "unavailable"); };
-const files = new MemoryFiles();
-for (const sample of samples) await addSample(files, sample);
-const api = createSlate({
-  files, findImage: async () => undefined, readUpload: async (file) => new TextDecoder().decode(file.data), makePdf: async () => inApp(),
-  connections: { list: async () => [{ id: "preview", name: "Preview", about: "Nothing is connected in the preview.", setup: "installed", ready: true, detail: "Marks by keyword", models: [{ id: "preview", name: "Preview" }] }], connect: async () => inApp(), disconnect: async () => inApp(), open: async () => new PreviewAi() },
+const contents = { samples, preparing: [databases], pace: { mark: 700, word: 25, questions: 2_500, part: 20_000, partsAtOnce: 4 } };
+const page = document.getElementById("root")!;
+
+async function start() {
+  if (!import.meta.env.DEV) submitWithinPage();
+  // The test bench for the other screens is left out of the shared page.
+  const api = import.meta.env.DEV ? await (await import("./bench/index.ts")).openBench(contents, new URLSearchParams(location.search)) : await createPreview(contents);
+  const router = import.meta.env.DEV ? hashRouter() : memoryRouter(), root = createRoot(page);
+  let turn = 0;
+  // A new key makes the screens read the settings again.
+  const show = () => root.render(<App key={turn++} api={api} router={router} />);
+  await followTheme(api, show);
+  show();
+}
+start().catch((error: unknown) => {
+  page.textContent = "The preview couldn't start. It needs an up-to-date browser.";
+  throw error;
 });
-await api.saveSettings({ connection: "preview" });
-createRoot(document.getElementById("root")!).render(<App api={api} router={import.meta.env.DEV ? hashRouter() : memoryRouter()} />);

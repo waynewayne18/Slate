@@ -1,0 +1,114 @@
+import { execFileSync, spawn, type ChildProcess } from "node:child_process";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { setTimeout as wait } from "node:timers/promises";
+import type { Source, TopicSummary } from "@slate/shared";
+import { zipFor } from "./paths.ts";
+
+/**
+ * Tries the zip for this computer the way a person would: unpacks it, opens Slate, makes a topic from a PDF, closes Slate,
+ * and opens it again to see that the topic is still there. It leaves a picture of the window beside the zip.
+ * Any options are passed to Slate.
+ */
+const options = process.argv.slice(2);
+const zip = zipFor(process.platform, process.arch), picture = zip.replace(/zip$/, "png");
+const mac = process.platform === "darwin", windows = process.platform === "win32";
+const OPEN_WITHIN_MS = 60_000, CLOSE_WITHIN_MS = 20_000;
+
+/** Adds a topic and a small PDF, as the screens do. The PDF has a page that says "Hello". */
+const PDF = "%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj 2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj 3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 200 99]/Contents 4 0 R/Resources<</Font<</F<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>>>>>>>endobj 4 0 obj<</Length 33>>stream\nBT /F 9 Tf 9 50 Td (Hello) Tj ET \nendstream endobj trailer<</Root 1 0 R>>";
+const ADD_TOPIC = `(async () => {
+  const post = async (path, type, body) => (await fetch("/api/topics" + path, { method: "POST", headers: { "content-type": type }, body })).json();
+  const { id } = await post("", "application/json", JSON.stringify({ name: "Check" }));
+  return post("/" + id + "/files?name=check.pdf&type=application/pdf", "application/octet-stream", ${JSON.stringify(PDF)});
+})()`;
+
+const folder = await mkdtemp(join(tmpdir(), "slate-check-"));
+let running: ChildProcess | undefined;
+try {
+  unpack();
+  const first = await openSlate();
+  console.log(`Slate opened: "${await first.run("document.title")}"`);
+  console.log(`AIs to connect: ${await first.run("fetch('/api/connections').then((reply) => reply.json()).then((all) => all.map((one) => one.name).join(', '))")}`);
+  const source = await first.run<Partial<Source>>(ADD_TOPIC);
+  if (!source.characters) throw new Error(`Slate couldn't read a PDF: ${JSON.stringify(source)}`);
+  await first.close();
+
+  const second = await openSlate();
+  const topics = await second.run<TopicSummary[]>("fetch('/api/topics').then((reply) => reply.json())");
+  if (topics[0]?.sources !== 1) throw new Error(`The topic wasn't there after opening Slate again: ${JSON.stringify(topics)}`);
+  await writeFile(picture, Buffer.from(await second.photograph(), "base64"));
+  await second.close();
+  console.log("It read a PDF, closed cleanly, and still had the topic when it was opened again");
+} finally {
+  running?.kill("SIGKILL");
+  await rm(folder, { recursive: true, force: true, maxRetries: 10, retryDelay: 500 });
+}
+
+function unpack(): void {
+  if (mac) execFileSync("ditto", ["-x", "-k", zip, folder]);
+  else if (windows) execFileSync(join(process.env.SystemRoot ?? "C:\\Windows", "System32", "tar.exe"), ["-xf", zip, "-C", folder]);
+  else execFileSync("unzip", ["-q", zip, "-d", folder]);
+}
+
+interface Page { run<T = string>(code: string): Promise<T>; photograph(): Promise<string> }
+
+async function openSlate(): Promise<Page & { close(): Promise<void> }> {
+  const program = join(folder, "Slate", mac ? "Slate.app/Contents/MacOS/Slate" : windows ? "Slate.exe" : "Slate");
+  const slate = running = spawn(program, ["--remote-debugging-port=0", `--user-data-dir=${join(folder, "person")}`, ...options], { stdio: ["ignore", "inherit", "pipe"] });
+  const ended = new Promise<number | null>((done) => slate.once("exit", done));
+  let said = "";
+  const debuggerAddress = new Promise<string>((found, fail) => {
+    slate.stderr.on("data", (text: Buffer) => {
+      said += text;
+      const address = /DevTools listening on ws:\/\/([^/]+)/.exec(said)?.[1];
+      if (address) found(`http://${address}`);
+    });
+    void ended.then((code) => fail(new Error(`Slate stopped while it was opening (${code}).\n${said}`)));
+    void later(OPEN_WITHIN_MS).then(() => fail(new Error(`Slate didn't open.\n${said}`)));
+  });
+  const page = await firstScreen(await debuggerAddress);
+  return { ...page, close: async () => {
+    // Closing the window leaves Slate, except on a Mac.
+    if (mac) slate.kill(); else await page.run("window.close()").catch(() => undefined);
+    const code = await Promise.race([ended, later(CLOSE_WITHIN_MS).then(() => "too late")]);
+    if (code !== 0) throw new Error(`Slate didn't close cleanly (${code}).\n${said}`);
+  } };
+}
+
+/** A limit that doesn't keep this check running once everything is done. */
+function later(ms: number): Promise<void> { return wait(ms, undefined, { ref: false }); }
+
+/** The window, once React has drawn something in it. */
+async function firstScreen(address: string): Promise<Page> {
+  for (const end = Date.now() + OPEN_WITHIN_MS; Date.now() < end; await wait(250)) {
+    const pages = (await (await fetch(`${address}/json/list`)).json()) as { type: string; url: string; webSocketDebuggerUrl: string }[];
+    const slates = pages.find(({ type, url }) => type === "page" && url.startsWith("http://127.0.0.1"));
+    if (!slates) continue;
+    const page = await connect(slates.webSocketDebuggerUrl);
+    if (await page.run<boolean>("document.querySelector('#root')?.childElementCount > 0")) { await wait(1000); return page; }
+  }
+  throw new Error("Slate opened but never showed its first screen.");
+}
+
+/** Chromium's debugger protocol: https://chromedevtools.github.io/devtools-protocol/ */
+async function connect(address: string): Promise<Page> {
+  const socket = new WebSocket(address);
+  await new Promise((open, fail) => { socket.onopen = open; socket.onerror = fail; });
+  let last = 0;
+  const call = <T>(method: string, params: object) => new Promise<T>((done, fail) => {
+    const id = ++last;
+    socket.addEventListener("message", ({ data }) => { const reply = JSON.parse(String(data)); if (reply.id === id) reply.error ? fail(new Error(reply.error.message)) : done(reply.result); });
+    socket.addEventListener("close", () => fail(new Error("The window closed.")));
+    socket.send(JSON.stringify({ id, method, params }));
+  });
+  return {
+    run: async <T>(expression: string) => {
+      const { result, exceptionDetails } = await call<{ result: { value: T }; exceptionDetails?: { exception?: { description?: string }; text: string } }>("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true });
+      if (exceptionDetails) throw new Error(exceptionDetails.exception?.description ?? exceptionDetails.text);
+      return result.value;
+    },
+    photograph: async () => (await call<{ data: string }>("Page.captureScreenshot", { format: "png" })).data,
+  };
+}

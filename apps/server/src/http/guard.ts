@@ -1,0 +1,28 @@
+import type { FastifyInstance } from "fastify";
+import { Refusal } from "./problems.ts";
+
+const headers = {
+  // The pictures are found on Wikimedia Commons. Nothing else comes from outside, and nothing is sent there.
+  "content-security-policy": "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob: https://upload.wikimedia.org; font-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+  "cross-origin-opener-policy": "same-origin", "cross-origin-resource-policy": "same-origin",
+  "referrer-policy": "no-referrer", "x-content-type-options": "nosniff", "x-frame-options": "DENY",
+};
+
+/**
+ * Lets only pages served from this computer use Slate, so that no other website can read notes or spend an AI plan.
+ * - Host: another site can point its own name at this computer, and its pages then count as ours to a browser.
+ * - Origin: a browser says which page sent a request.
+ * - Content type: a browser asks first before it sends these types to another site, and Slate never agrees.
+ */
+export function guard(app: FastifyInstance): void {
+  app.addHook("onRequest", async (request, reply) => {
+    reply.headers(headers);
+    const { host = "", origin, "content-type": type = "" } = request.headers;
+    if (!isHere(`http://${host}`) || (origin !== undefined && !isHere(origin))) throw new Refusal(403, "Slate only answers pages on this computer.");
+    if (!["GET", "HEAD"].includes(request.method) && !/^application\/(json|octet-stream)\b/.test(type)) throw new Refusal(415, "Slate only takes JSON and files.");
+  });
+}
+
+function isHere(address: string): boolean {
+  try { return ["localhost", "127.0.0.1"].includes(new URL(address).hostname); } catch { return false; }
+}

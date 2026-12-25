@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { ContentBuilder, MemoryFiles, SettingsStore, StudyService, TopicStore, Tutor } from "@slate/core";
 import { seeded } from "@slate/engine";
 import type { Session } from "@slate/shared";
+import { cardsToCsv } from "../src/content/cards-csv.ts";
 import { CardsReply, OutlineReply, QuestionsReply } from "../src/content/schemas.ts";
 import { uniqueId } from "../src/names.ts";
 import { FakeAi } from "./fake-ai.ts";
@@ -41,6 +42,15 @@ describe("building a topic", () => {
     expect(await store.cards(T)).toHaveLength(2);
     expect((await builder.status(T)).state).toBe("done");
   });
+  it("doesn't take a build for a stopped one when its file is slow to read", async () => {
+    const read = files.read.bind(files), path = `topics/${T}/build.json`;
+    const building = builder.start(T);
+    while (!(await read(path))?.includes("running")) await Promise.resolve();
+    files.read = async (wanted) => { const text = await read(wanted); if (wanted === path) await building; return text; };
+    expect((await builder.status(T)).state).toBe("running");
+    await building;
+    expect((await builder.status(T)).state).toBe("done");
+  });
   it("adds only what is new when more material arrives", async () => {
     await builder.start(T);
     const before = (await store.questions(T)).map((q) => q.id);
@@ -69,6 +79,26 @@ describe("building a topic", () => {
     expect(new Set(categories[0]!.concepts.map((c) => c.id)).size).toBe(names.length);
     for (const c of categories[0]!.concepts) expect((await store.questions(T)).filter((q) => q.conceptId === c.id)).toHaveLength(2);
     expect(uniqueId("CON", new Set())).toBe("con-2");
+  });
+});
+
+describe("keeping it", () => {
+  it("loses nothing when two things are saved at the same moment", async () => {
+    // A disk takes a moment too.
+    const write = files.write.bind(files), settings = new SettingsStore(files);
+    files.write = async (path, text) => { await new Promise((done) => setTimeout(done)); await write(path, text); };
+    await Promise.all([store.addSource(T, "A", "a"), store.addSource(T, "B", "b"), settings.update({ theme: "light" }), settings.update({ sidebarLocked: true })]);
+    expect((await store.sources(T)).map((s) => s.name)).toEqual(expect.arrayContaining(["Notes", "A", "B"]));
+    expect(await settings.get()).toMatchObject({ theme: "light", sidebarLocked: true });
+    const [one, two] = await Promise.all([store.createTopic("Same name"), store.createTopic("Same name")]);
+    expect(one.id).not.toBe(two.id);
+  });
+  it("leaves out a line that was cut short, and keeps the ones around it", async () => {
+    const say = (text: string) => store.addChat(T, { role: "user", text, at: "" });
+    await say("one");
+    await files.append(`topics/${T}/chat.jsonl`, '{"role":"user","te');
+    await say("two");
+    expect((await store.chat(T)).map((message) => message.text)).toEqual(["one", "two"]);
   });
 });
 
@@ -193,6 +223,16 @@ it("renames and removes a topic without touching the others", async () => {
   await store.removeTopic(T);
   expect((await store.topics()).map((t) => t.id)).toEqual([other.id]);
   expect(await store.questions(T)).toEqual([]);
+});
+it("gives cards in the order they are learned, whatever the files are called", async () => {
+  const concept = (id: string) => ({ id, name: id, summary: "" }), card = (id: string) => ({ id, conceptId: id, front: "", back: "" });
+  await store.saveOutline(T, { categories: [{ id: "zones", name: "Zones", concepts: [concept("b"), concept("a")] }, { id: "addresses", name: "Addresses", concepts: [concept("c")] }], sourceIds: [] });
+  await store.addCards(T, "addresses", [card("c")]);
+  await store.addCards(T, "zones", [card("a"), card("b")]);
+  expect((await store.cards(T)).map((c) => c.id)).toEqual(["b", "a", "c"]);
+});
+it("writes cards so that a spreadsheet keeps symbols and quotes and runs nothing", () => {
+  expect(cardsToCsv([{ id: "1", conceptId: "c", front: 'Is "≤" an order?', back: "=1+1" }])).toBe(`\uFEFF"Is ""≤"" an order?","'=1+1"\r\n`);
 });
 it("changes one setting without resetting the others", async () => {
   const settings = new SettingsStore(files);

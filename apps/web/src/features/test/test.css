@@ -1,0 +1,22 @@
+.test-cover { overflow-wrap: anywhere; } .test-cover dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px 24px; } .test-cover dt { font-weight: 550; } .test-cover dd > ul > li > span { margin-left: 6px; }
+
+.test-paper { container-type: inline-size; } .test-columns { display: grid; gap: 32px 48px; }
+.test-navigator { display: flex; flex-wrap: wrap; gap: 6px; align-content: start; }
+.test-navigator button { position: relative; width: 36px; height: 36px; padding: 0; border: var(--px) solid var(--blue); background: none; font: 400 var(--text)/1 var(--pixel); cursor: pointer; }
+.test-navigator button.answered { border-color: var(--pink); background: var(--pink); color: var(--on-color); } .test-navigator button:hover { border-color: var(--ink); } .test-navigator button:focus-visible { outline: var(--px) solid var(--ink); outline-offset: 0; }
+.test-navigator .icon { position: absolute; top: -6px; right: -6px; padding: 1px; box-sizing: content-box; background: var(--ground); color: var(--ink); }
+@container (min-width: 860px) {
+  .test-columns { grid-template-columns: minmax(0, 1fr) 204px; }
+  .test-navigator { order: 1; position: sticky; top: calc(var(--topbar, 0px) + 16px); align-self: start; }
+}
+
+.test-questions { display: grid; }
+.test-question { position: relative; display: grid; grid-template-columns: 52px minmax(0, 1fr); padding: 32px 0; border-top: var(--px) solid var(--line); }
+.test-number { font-size: var(--title); line-height: 1; }
+@media (max-width: 600px) { .test-question { grid-template-columns: minmax(0, 1fr); } .test-number { position: absolute; top: 34px; } .test-question .question-top { padding-left: 44px; } }
+.test-flag { min-height: 0; margin: 0 0 0 auto; padding: 2px 8px; font-size: var(--text-small); } .test-flag.on { --fill: var(--raise); color: var(--ink); } .test-question .question-top { align-items: center; }
+
+.test-bar { z-index: 3; } .test-bar > .btn { margin-left: auto; }
+.test-warning { flex-basis: 100%; font-weight: 550; } .test-warning:empty { display: none; }
+.test-clock { display: inline-flex; align-items: center; gap: 8px; } .test-clock.late { padding: 4px 10px; background: var(--ink); color: var(--ground); }
+.test-check { width: min(480px, 100vw - 32px); padding: 24px; background: var(--panel); color: var(--ink); } .test-check[open] { display: grid; gap: 16px; margin: auto; } .test-check h2:focus { outline: 0; } .test-check::backdrop { background: color-mix(in srgb, var(--ground) 75%, transparent); }

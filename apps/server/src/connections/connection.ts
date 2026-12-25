@@ -11,10 +11,13 @@ export interface Connection {
   /** Forgets the key or sign-in on this computer. */
   disconnect(): Promise<void>;
   open(model?: string): Promise<AiProvider>;
+  /** Stops anything left running, such as another program or a waiting sign-in. Called when Slate closes. */
+  close?(): Promise<void>;
 }
 
 /** Small private values such as keys and tokens. They stay in one file only this user can read, and are never logged or sent to the screens. */
 export interface Secrets {
   get(name: string): Promise<string | undefined>;
+  /** Saved for good by the time it returns. `undefined` forgets the value. */
   set(name: string, value: string | undefined): Promise<void>;
 }

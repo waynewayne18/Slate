@@ -1,0 +1,25 @@
+/* Both sides share one grid cell, so the card is as tall as the longer one. Turning it without perspective keeps every frame a clean rectangle. */
+.flashcard { --step: 6px; cursor: pointer; }
+/* An odd number of steps never lands on the frame where the card is edge-on and can't be seen. */
+.flashcard-sides { display: grid; transform-style: preserve-3d; transition: transform var(--move); transition-timing-function: steps(5); }
+.flashcard-sides.flipped, .flashcard-side.answer { transform: rotateY(180deg); }
+.flashcard-side {
+  --face: var(--blue); --edge: var(--blue-deep); --far: calc(100% - var(--step)); --farther: calc(100% - var(--step) * 2);
+  grid-area: 1 / 1; min-width: 0; min-height: clamp(280px, 44vh, 400px); display: grid; grid-template: auto 1fr / minmax(0, 1fr); gap: 20px;
+  padding: clamp(20px, 4vw, 36px); background: var(--face); color: var(--on-color); backface-visibility: hidden;
+  box-shadow: inset 0 calc(var(--step) * -1) var(--edge);
+  /* Corners cut in two steps, like a rounded card drawn in large pixels. */
+  clip-path: polygon(0 calc(var(--step) * 2), var(--step) calc(var(--step) * 2), var(--step) var(--step), calc(var(--step) * 2) var(--step), calc(var(--step) * 2) 0, var(--farther) 0, var(--farther) var(--step), var(--far) var(--step), var(--far) calc(var(--step) * 2), 100% calc(var(--step) * 2), 100% var(--farther), var(--far) var(--farther), var(--far) var(--far), var(--farther) var(--far), var(--farther) 100%, calc(var(--step) * 2) 100%, calc(var(--step) * 2) var(--far), var(--step) var(--far), var(--step) var(--farther), 0 var(--farther));
+}
+.flashcard-side.answer { --face: var(--pink); --edge: var(--pink-deep); }
+.flashcard-top { display: flex; justify-content: space-between; gap: 24px; font: 400 var(--text)/1.3 var(--pixel); overflow-wrap: anywhere; }
+.flashcard-top span:first-child { flex: none; } .flashcard-top span:last-child { text-align: right; }
+.flashcard-text { display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; }
+/* In the middle of the card, but always in the window, because a long answer makes the question's side just as tall. */
+.flashcard-side .prose { position: sticky; top: 88px; bottom: 88px; max-width: 68ch; font-size: var(--text-large); font-weight: 450; line-height: 1.5; }
+.flashcard-side .prose.medium { max-width: 36ch; font-size: var(--title); font-weight: 500; line-height: 1.35; text-wrap: pretty; }
+.flashcard-side .prose.short { max-width: 24ch; font-size: var(--title-large); font-weight: 500; line-height: 1.2; text-wrap: balance; }
+/* Code turns the card's colours round, so it stands out without a third colour. */
+.flashcard-side code, .flashcard-side pre { background: var(--on-color); color: var(--face); }
+.flashcard-side pre { cursor: auto; }
+.flashcard ::selection { background: var(--on-color); color: var(--face); }

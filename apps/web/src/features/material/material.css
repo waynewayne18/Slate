@@ -1,0 +1,10 @@
+.material { display: grid; gap: 48px; } .material > * { min-width: 0; }
+.material-sources li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 20px; padding: 12px 0; border-top: var(--px) solid var(--raise); }
+.material-sources strong { flex: 1 1 260px; min-width: 0; overflow-wrap: anywhere; font-weight: 550; } .material-sources time { min-width: 92px; }
+.material-made { display: flex; flex-wrap: wrap; gap: 16px 48px; }
+.material-made a { display: grid; color: var(--ink); text-decoration: none; } .material-made a:hover { text-decoration: underline; }
+.material-made strong { font: 400 var(--title-large)/1.1 var(--pixel); }
+.material-name { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; } .material-name .labelled { flex: 1 1 200px; max-width: 480px; min-width: 0; } .material-name .btn { min-height: 44px; }
+.material-delete { width: min(480px, 100vw - 32px); padding: 28px; border: var(--px) solid var(--line); background: var(--panel); color: var(--ink); }
+.material-delete[open] { display: grid; gap: 16px; } .material-delete::backdrop { background: conic-gradient(var(--ground) 25%, transparent 0 50%, var(--ground) 0 75%, transparent 0) 0 0 / 4px 4px; }
+.material-gaps { display: grid; gap: 6px; padding-left: 20px; list-style: square; overflow-wrap: anywhere; } .material-gaps li::marker { color: var(--blue); } .material-gaps li:last-child.soft { list-style: none; }

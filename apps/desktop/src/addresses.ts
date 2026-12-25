@@ -1,0 +1,16 @@
+const THIS_COMPUTER = new Set(["127.0.0.1", "localhost", "[::1]"]);
+
+/** The only page the window may show is Slate's own. Another path on the same server would leave the person on a bare reply. */
+export function isHome(home: string, address: string): boolean {
+  if (!URL.canParse(address)) return false;
+  const url = new URL(address);
+  return url.origin === new URL(home).origin && url.pathname === "/";
+}
+
+/** The address to open in the person's browser, or undefined if it isn't another site's page. Links come from AI replies and study material. */
+export function webPage(address: string): string | undefined {
+  if (!URL.canParse(address)) return undefined;
+  const url = new URL(address);
+  if (url.protocol === "http:") url.protocol = "https:";
+  return url.protocol === "https:" && !THIS_COMPUTER.has(url.hostname) ? url.href : undefined;
+}

@@ -20,7 +20,7 @@ export interface Api {
   cards(topic: string): Promise<Card[]>;
   notes(topic: string): Promise<NoteSection[]>;
   questions(topic: string): Promise<OpenQuestion[]>;
-  /** Returns how many were added. */
+  /** Writes what the `request` asks for, or without one, more variations for the topic's `gaps`. Returns how many were added. */
   moreQuestions(topic: string, categoryId: string, request?: string): Promise<number>;
   exportCards(topic: string): Promise<FileData>;
   exportNotes(topic: string): Promise<FileData>;
@@ -59,7 +59,11 @@ export interface Api {
 export type SessionMode = Exclude<Mode, "quickfire">;
 export interface Coverage { covered: number; total: number }
 export interface TopicSummary extends Topic { sources: number; state: BuildStatus["state"]; coverage: Coverage }
-export interface TopicDetail extends Topic { sources: Source[]; outline: Outline; build: BuildStatus }
+export interface TopicDetail extends Topic {
+  sources: Source[]; outline: Outline; build: BuildStatus;
+  /** Ideas that the question bank has too few variations of, and concepts that it doesn't test at all. */
+  gaps: { categoryId: string; idea: string }[];
+}
 export interface FileData { name: string; type: string; data: Uint8Array }
 export interface AskEvents { onText?: (chunk: string) => void; onStatus?: (text: string) => void }
 

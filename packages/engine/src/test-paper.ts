@@ -1,6 +1,9 @@
 import type { Outline, Question, Step } from "@slate/shared";
 import { shuffle, type Random } from "./random.ts";
 
+/** What a paper aims for. It has fewer when the topic has too few ideas, and more when it has many concepts. */
+export const TEST_MARKS = 60;
+
 /** A paper covers every concept once before any gets a second question, and never repeats an idea. */
 export function planTest(outline: Outline, questions: readonly Question[], targetMarks: number, random: Random): Step[] {
   const concepts = outline.categories.flatMap((c) => c.concepts.map((x) => x.id));

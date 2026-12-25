@@ -1,28 +1,90 @@
 import type { z } from "zod";
 import type { AiProvider, AiRequest, TextRequest } from "@slate/core";
 import { SlateError } from "@slate/shared";
+import { mark, type Scheme } from "./marking.ts";
+import type { Idea, Picture, Sample, SampleCategory, SampleConcept, SampleQuestion } from "./sample.ts";
+import { replyTo } from "./tutor-replies.ts";
 
-const COMMON = new Set("that this with from they them their there then than when which what have been will would each only also into because gives given says states".split(" "));
-const words = (text: string) => [...text.toLowerCase().matchAll(/[\p{L}\p{N}]{4,}/gu)].map((m) => m[0].slice(0, 6)).filter((w) => !COMMON.has(w));
+/** How long the pretend AI takes, in ms. A build gets its first parts at once and then one at a time. */
+export interface Pace { mark: number; word: number; questions: number; part: number; partsAtOnce: number }
+const INSTANT: Pace = { mark: 0, word: 0, questions: 0, part: 0, partsAtOnce: Infinity };
+const wait = (ms: number) => ms ? new Promise((done) => setTimeout(done, ms)) : undefined;
 
-/** No AI runs in the preview. Answers are marked by looking for the mark scheme's own words, and chat replies are fixed. */
+/** How the core's prompts in content/prompts.ts say that a student asked for more, and that an idea has too few questions. */
+const ASKED = "The student asked for this in particular: ", SAME_IDEAS = "More variations of exactly these ideas";
+
+/** Stands in for an AI. It hands over the samples when the app asks for content, marks by matching words, and chats from the sample notes. */
 export class PreviewAi implements AiProvider {
-  async generate<T extends z.ZodType>(request: AiRequest & { schema: T }): Promise<z.infer<T>> {
-    let sent: { markScheme?: { index: number; point: string; marks: number }[]; studentAnswer?: string } = {};
-    try { sent = JSON.parse(request.prompt); } catch { /* not a marking request */ }
-    if (!sent.markScheme) throw new SlateError("The preview can't write new questions. The app does this with your AI.", "unavailable");
-    const said = new Set(words(sent.studentAnswer ?? ""));
-    const points = sent.markScheme.map(({ index, point, marks }) => {
-      const wanted = [...new Set(words(point))], found = wanted.filter((w) => said.has(w)).length;
-      const awarded = found >= Math.max(1, wanted.length * 0.4) ? marks : 0;
-      return { index, awarded, reason: awarded ? "Your answer covers this." : "Not found in your answer." };
-    });
-    const got = points.reduce((n, p) => n + p.awarded, 0), max = sent.markScheme.reduce((n, p) => n + p.marks, 0);
-    return request.schema.parse({ points, feedback: got === max ? "Every point is there." : got ? "A good start. Look at the points you missed." : "Compare your answer with the model answer below." });
+  pace = INSTANT;
+  private queue: Promise<unknown> = Promise.resolve();
+  private readonly categories: SampleCategory[];
+  private readonly patterns: Map<string, RegExp | undefined>;
+  constructor(private readonly samples: Sample[]) {
+    this.categories = samples.flatMap((s) => s.categories);
+    const questions = this.categories.flatMap((c) => c.concepts).flatMap((x) => [...x.ideas, ...(x.spare ?? [])]).flatMap((i) => i.questions);
+    this.patterns = new Map(questions.flatMap((q) => "points" in q ? q.points.map(([point, , pattern]) => [point, pattern] as const) : []));
   }
-  async text(request: TextRequest): Promise<string> {
-    const reply = "This is the preview, so this reply is fixed. In the app, your own AI explains things here using your material.";
-    for (const word of reply.match(/\S+\s*/g)!) { request.onText?.(word); await new Promise((done) => setTimeout(done, 25)); }
+
+  /** Each schema takes the fields it knows and drops the rest, so one object can answer every kind of request. */
+  async generate<T extends z.ZodType>({ schema, prompt, material = "" }: AiRequest & { schema: T }): Promise<z.infer<T>> {
+    if (prompt.startsWith("{")) return schema.parse(await this.marks(JSON.parse(prompt) as Scheme));
+    const category = this.about(prompt)[0];
+    if (!category) return schema.parse({ categories: this.outline(material) });
+    const concepts = category.concepts.filter((x) => prompt.includes(line(x))), ideas = newIdeas(category.name, concepts, prompt);
+    await this.nextPart(prompt);
+    return schema.parse({ ideas, cards: concepts.flatMap((x) => x.cards.map(([front, back]) => ({ concept: x.name, front, back }))), ...notesOf(category) });
+  }
+
+  async text({ system, prompt, web, onText }: TextRequest): Promise<string> {
+    if (web) return this.about(prompt).flatMap(links).join("\n");
+    const [before = "", said = ""] = prompt.replace(/\n\nReply as the tutor\.$/, "").split(/(?:^|\n\n)Student: (?![\s\S]*\n\nStudent: )/);
+    const reply = replyTo(this.samples.find((s) => s.categories.some((c) => system.includes(c.name))), said, before);
+    for (const word of reply.match(/\s*\S+\s*/g) ?? []) { await wait(this.pace.word); onText?.(word); }
     return reply;
   }
+
+  private about = (prompt: string) => this.categories.filter((c) => c.concepts.some((x) => prompt.includes(line(x))));
+  private outline(material: string) {
+    const found = this.categories.filter((c) => material.includes(JSON.stringify(c.source)));
+    if (!found.length) throw new SlateError("The preview has no AI, so it can't prepare new material. In the app, your AI would now turn this into questions, flashcards and notes.", "unavailable");
+    return found.map(({ name, concepts }) => ({ name, concepts: concepts.map((c) => ({ name: c.name, summary: c.summary })) }));
+  }
+  private async marks(scheme: Scheme) {
+    await wait(this.pace.mark);
+    return mark(scheme, (point) => this.patterns.get(point));
+  }
+  private async nextPart(prompt: string): Promise<void> {
+    if (prompt.includes(ASKED)) return void await wait(this.pace.questions);
+    if (this.pace.partsAtOnce-- <= 0) await (this.queue = this.queue.then(() => wait(this.pace.part)));
+  }
 }
+
+const line = (concept: SampleConcept) => `- ${concept.name}: ${concept.summary}`;
+
+/** What the question bank doesn't have yet. The spare ideas wait until the student asks for more, on one concept or on the whole category. */
+function newIdeas(category: string, concepts: SampleConcept[], prompt: string) {
+  const request = prompt.split(ASKED)[1] ?? "", sameIdeas = request.startsWith(SAME_IDEAS);
+  const isNew = ({ idea }: Idea) => !prompt.includes(`\n- ${idea}`);
+  const pick = (from: SampleConcept[], ideasOf: (concept: SampleConcept) => Idea[]) => from.flatMap((x) => ideasOf(x).map(({ idea, questions }) => ({ concept: x.name, idea, variants: questions.map(toVariant) })));
+
+  const first = pick(concepts, (x) => x.ideas.filter(isNew));
+  if (first.length) return first;
+  const named = concepts.filter((x) => request.toLowerCase().includes(x.name.toLowerCase()));
+  const spare = pick(named.length ? named : concepts, (x) => (x.spare ?? []).filter((i) => isNew(i) || (sameIdeas && request.includes(i.idea))));
+  if (!spare.length && !sameIdeas) throw new SlateError(`The preview has no more questions on ${named[0]?.name ?? category}. In the app, your AI writes new ones.`, "unavailable");
+  return spare;
+}
+
+function toFigure(picture?: Picture) {
+  if (!picture) return { kind: "none", value: "", alt: "" };
+  return "svg" in picture ? { kind: "svg", value: picture.svg, alt: picture.alt } : { kind: "photo", value: picture.photo, alt: picture.alt };
+}
+const toVariant = (q: SampleQuestion) => ({
+  difficulty: "medium", prompt: q.ask, figure: toFigure(q.figure),
+  ...("points" in q ? { type: "written", options: [], answerIndex: -1, markScheme: q.points.map(([point, marks]) => ({ point, marks })), modelAnswer: q.model }
+    : { type: "mcq", options: [q.right, ...q.wrong], answerIndex: 0, markScheme: [], modelAnswer: q.why }),
+});
+const EMPTY = { text: "", items: [], sourceTitle: "", sourceUrl: "" };
+const allNotes = (c: SampleCategory) => [...(c.intro ?? []), ...c.concepts.flatMap((x) => x.notes)];
+const notesOf = (c: SampleCategory) => ({ blocks: allNotes(c).map((block) => ({ ...EMPTY, ...block })), related: c.related.map((r) => ({ ...EMPTY, ...r })) });
+const links = (c: SampleCategory) => [...allNotes(c).flatMap((b) => b.kind === "added" ? [b] : []), ...c.related].flatMap((r) => r.sourceUrl ? [`${r.sourceTitle} ${r.sourceUrl}`] : []);

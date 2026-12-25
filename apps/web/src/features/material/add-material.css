@@ -1,0 +1,44 @@
+/* Corners that step in the same 4px cells as Slate's picture, which this is cut out of on Home. Its parts are whole cells high, so no cell is ever cut. */
+.adder, .adder-frame {
+  --cell: 4px; --two: calc(var(--cell) * 2); --four: calc(var(--cell) * 4);
+  clip-path: polygon(
+    0 var(--four), var(--cell) var(--four), var(--cell) var(--two), var(--two) var(--two), var(--two) var(--cell), var(--four) var(--cell), var(--four) 0,
+    calc(100% - var(--four)) 0, calc(100% - var(--four)) var(--cell), calc(100% - var(--two)) var(--cell), calc(100% - var(--two)) var(--two), calc(100% - var(--cell)) var(--two), calc(100% - var(--cell)) var(--four), 100% var(--four),
+    100% calc(100% - var(--four)), calc(100% - var(--cell)) calc(100% - var(--four)), calc(100% - var(--cell)) calc(100% - var(--two)), calc(100% - var(--two)) calc(100% - var(--two)), calc(100% - var(--two)) calc(100% - var(--cell)), calc(100% - var(--four)) calc(100% - var(--cell)), calc(100% - var(--four)) 100%,
+    var(--four) 100%, var(--four) calc(100% - var(--cell)), var(--two) calc(100% - var(--cell)), var(--two) calc(100% - var(--two)), var(--cell) calc(100% - var(--two)), var(--cell) calc(100% - var(--four)), 0 calc(100% - var(--four)));
+}
+.adder { --side: 28px; position: relative; display: grid; min-width: 0; background: var(--ground); }
+/* An outline for the places without a picture behind it. */
+.adder-frame { padding: var(--px); background: var(--line); } .adder-frame h2 { font-size: var(--title); }
+.adder-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 20px 16px 4px var(--side); }
+.adder-head h2 { font-size: var(--title-large); }
+
+.adder-notes { min-height: 164px; max-height: 40dvh; padding: 8px var(--side) 16px; border: 0; background: none; font-size: var(--text-large); line-height: 28px; resize: none; field-sizing: content; }
+.adder-notes::placeholder { color: var(--soft); opacity: 1; }
+/* The line under what is being written turns blue, here and under the name. */
+.adder-notes:focus { position: relative; z-index: 1; outline: 0; box-shadow: 0 var(--cell) var(--blue); }
+
+.adder-parts { max-height: 224px; overflow-y: auto; border-top: var(--cell) solid var(--raise); }
+.adder-part { display: flex; flex-wrap: wrap; align-items: center; column-gap: 12px; min-height: 44px; padding: 0 12px 0 var(--side); }
+.adder-part-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.adder-part .icon-only { min-height: 36px; margin-block: 1px; } .adder-part > .icon { margin: 0 13px; }
+.adder-part-why { order: 1; width: 100%; padding: 0 52px 10px 0; font-size: var(--text-small); line-height: 1.45; }
+.adder-word { display: flex; flex-wrap: wrap; gap: 0 12px; padding: 12px var(--side); background: var(--blue-wash); line-height: 24px; }
+
+.adder-end { display: flex; justify-content: end; border-top: var(--cell) solid var(--raise); }
+.adder-name { flex: 1; min-width: 0; display: flex; align-items: end; gap: 12px; padding: 8px 20px 12px var(--side); color: var(--soft); font-size: var(--text-small); line-height: 20px; cursor: text; } .adder-name span { flex: 1; min-width: 0; }
+/* A line of cells to write on. */
+.adder-name input { display: block; width: 100%; height: 32px; padding: 0; border: 0; background: repeating-linear-gradient(90deg, var(--line) 0 var(--cell), transparent 0 var(--two)) 0 100% / 100% var(--cell) no-repeat; color: var(--ink); font: 400 var(--title-small)/28px var(--pixel); }
+.adder-name input:focus { outline: 0; background-image: linear-gradient(var(--blue), var(--blue)); }
+.adder-go { min-width: 220px; min-height: 72px; padding: 8px 28px; border: 0; background: var(--pink); color: var(--on-color); font: 400 var(--title-small)/1.2 var(--pixel); cursor: pointer; }
+.adder-go:hover { background: color-mix(in srgb, var(--pink), var(--ink) 25%); } .adder-go:active { background: var(--pink); }
+.adder-go[aria-disabled="true"] { background: var(--raise); color: var(--soft); cursor: default; }
+/* The stepped corners would cut off a ring round the outside. */
+.adder-go:focus-visible { outline-color: var(--on-color); outline-offset: -12px; } .adder-part .btn:focus-visible { outline-offset: -3px; }
+
+.adder-drop { position: absolute; inset: 0; display: grid; place-items: center; background: var(--blue); color: var(--on-color); font: 400 var(--title-large)/1.2 var(--pixel); }
+
+@media (max-width: 560px) {
+  .adder { --side: 20px; } .adder-head { padding-right: 8px; }
+  .adder-end { flex-direction: column; }
+}

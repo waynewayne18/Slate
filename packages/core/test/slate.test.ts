@@ -1,0 +1,57 @@
+import { beforeEach, expect, it, vi } from "vitest";
+import { createSlate, MemoryFiles } from "@slate/core";
+import { SlateError, type Api, type ConnectionInfo } from "@slate/shared";
+import { QuestionsReply } from "../src/content/schemas.ts";
+import { FakeAi } from "./fake-ai.ts";
+
+let ai: FakeAi, slate: Api, topic: string, ways: ConnectionInfo[], opened: string[];
+const way = (id: string, ready: boolean): ConnectionInfo => ({ id, name: id, about: "", setup: "installed", ready, detail: "", models: [] });
+const built = async (state: string) => vi.waitFor(async () => expect((await slate.topic(topic)).build.state).toBe(state));
+
+beforeEach(async () => {
+  ai = new FakeAi(); ways = [way("phone", false), way("laptop", true)]; opened = [];
+  slate = createSlate({
+    files: new MemoryFiles(),
+    connections: { list: async () => ways, connect: async () => ({}), disconnect: async () => {}, open: async (id) => { opened.push(id); return ai; } },
+    readUpload: async () => "", makePdf: async () => new Uint8Array(), findImage: async () => undefined,
+  });
+  topic = (await slate.createTopic("Computer networks")).id;
+  await slate.addText(topic, "TCP and UDP");
+});
+
+it("uses the AI that was picked, or else the first that is ready", async () => {
+  await slate.ask(topic, "Why?");
+  await slate.saveSettings({ connection: "phone" });
+  await slate.ask(topic, "Why?");
+  expect(opened).toEqual(["laptop", "phone"]);
+});
+it("asks for an AI when none is ready", async () => {
+  ways = [way("phone", false)];
+  await expect(slate.build(topic)).rejects.toMatchObject({ kind: "auth" });
+});
+it("keeps what sort of failure stopped the preparing", async () => {
+  ai.generate = async () => { throw new SlateError("Usage limit reached.", "limit"); };
+  await slate.build(topic);
+  await built("failed");
+  expect((await slate.topic(topic)).build).toMatchObject({ error: "Usage limit reached.", kind: "limit" });
+});
+it("lists the ideas with too few variations, and writes more of just those", async () => {
+  const generate = ai.generate.bind(ai);
+  let short = true;
+  ai.generate = async (request) => {
+    const reply = await generate(request);
+    if (short && request.schema === (QuestionsReply as unknown)) (reply as { ideas: { variants: unknown[] }[] }).ideas[0]!.variants.length = 1;
+    return reply;
+  };
+  await slate.build(topic);
+  await built("done");
+  expect((await slate.topic(topic)).gaps).toEqual([{ categoryId: "transport-layer", idea: "why TCP" }]);
+
+  short = false; ai.calls = [];
+  expect(await slate.moreQuestions(topic, "transport-layer")).toBe(1);
+  const { prompt } = ai.calls[0]!;
+  expect(prompt).toContain("- TCP: s");
+  expect(prompt).not.toContain("- UDP: s");
+  expect(prompt).toContain("More variations of exactly these ideas, keeping each idea's wording: why TCP");
+  expect((await slate.topic(topic)).gaps).toEqual([]);
+});

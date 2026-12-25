@@ -1,0 +1,3 @@
+.top-bar { display: flex; align-items: center; gap: 4px; min-height: 68px; padding: 12px clamp(12px, 4vw, 40px); }
+.top-bar-name { display: flex; align-items: center; gap: 12px; margin-right: auto; color: var(--ink); font: 400 var(--title)/1.15 var(--pixel); text-decoration: none; } .top-bar-name:hover { color: var(--ink); }
+@media (max-width: 480px) { .top-bar .btn { padding-inline: 8px; } }

@@ -1,63 +1,65 @@
-import { useEffect, useState } from "react";
-import type { TopicDetail } from "@slate/shared";
-import { tabs } from "../features/tabs.ts";
-import { Await, Blocks, Button, Creature, Icon, Notice } from "../ui/index.tsx";
+import { useRef } from "react";
+import { flushSync } from "react-dom";
+import type { BuildStatus } from "@slate/shared";
+import { isWaiting, usePrepare } from "../features/prepare.tsx";
+import { Settings } from "../features/settings/settings.tsx";
+import { tabs, type TabProps } from "../features/tabs.ts";
+import { Await, Blocks, Icon, Notice } from "../ui/index.tsx";
 import { useApi } from "./api-context.tsx";
-import { Link, useRouter } from "./router.tsx";
+import { ErrorBoundary } from "./error-boundary.tsx";
+import { Sidebar, TopicCreature } from "./sidebar.tsx";
 import { useSettings } from "./settings.tsx";
-import { useAction, useLoad } from "./use-load.ts";
+import { useEdge } from "./use-edge.ts";
+import { useLoad, useRepeat } from "./use-load.ts";
+import { useTitle } from "./use-title.ts";
 import "./shell.css";
 
 const POLL_MS = 2500;
 
-/** One topic: the sidebar, how far its preparation has got, and the tab that is open. */
+/** One topic: the sidebar, how far its preparation has got, and the tab that is open. Settings opens here too, so the sidebar stays. */
 export function Workspace({ topic, tab: tabId }: { topic: string; tab: string }) {
-  const api = useApi();
-  const { settings } = useSettings();
-  const [open, setOpen] = useState(false);
-  const load = useLoad(() => api.topic(topic), topic);
-  const running = load.data?.build.state === "running";
-  useEffect(() => {
-    if (!running) return;
-    const timer = setInterval(load.reload, POLL_MS);
-    return () => clearInterval(timer);
-  }, [running, load.reload]);
-  const tab = tabs.find((t) => t.id === tabId) ?? tabs[0]!;
+  const api = useApi(), { settings } = useSettings();
+  const edge = useEdge();
+  const opener = useRef<HTMLButtonElement>(null), main = useRef<HTMLElement>(null);
+  const load = useLoad(() => api.topic(topic), topic), detail = load.data;
+  const topics = useLoad(api.topics, "topics", `${topic}/${tabId}/${detail?.name}/${detail?.build.state}`).data ?? [];
+  const running = detail?.build.state === "running";
+  useRepeat(load.reload, POLL_MS, running);
+  const inSettings = tabId === "settings", tab = tabs.find((t) => t.id === tabId) ?? tabs[0]!;
+  useTitle(inSettings ? "Settings" : tab.label, detail?.name);
+
+  const openByHand = () => {
+    flushSync(() => edge.change(true));
+    document.querySelector<HTMLElement>("#sidebar [aria-current]")?.focus();
+  };
+  const choose = () => { edge.change(false); main.current?.focus(); };
+  const progress = running && <Underway build={detail.build} />;
   return <div className={settings.sidebarLocked ? "workspace locked" : "workspace"}>
-    <Sidebar topic={topic} tab={tab.id} open={open} onClose={() => setOpen(false)} />
-    <main>
-      <div className="topbar"><Button look="quiet" icon="menu" aria-label="Open the sidebar" aria-expanded={open} onClick={() => setOpen(true)} />{load.data && <><Creature name={load.data.name} size={32} /><strong>{load.data.name}</strong></>}</div>
-      <Await load={load}>{(detail) => <><Preparing topic={detail} reload={load.reload} /><tab.Screen key={`${topic}/${tab.id}`} topic={detail} reload={load.reload} /></>}</Await>
+    <Sidebar topic={topic} tab={inSettings ? tabId : tab.id} topics={topics} edge={edge} opener={opener} onChoose={choose}>{progress}</Sidebar>
+    <main ref={main} tabIndex={-1}>
+      <div className="topbar">
+        <button ref={opener} className="topbar-menu" aria-label={`${detail?.name ?? ""} Open the sidebar`} aria-expanded={edge.open} aria-controls="sidebar" onClick={openByHand}><Icon name="menu" />{detail && <><TopicCreature topic={topics.find((t) => t.id === topic)} size={32} /><strong><bdi>{detail.name}</bdi></strong></>}</button>
+        {progress}
+      </div>
+      <Await load={load}>{(data) => <>
+        <Unprepared topic={data} reload={load.reload} on={inSettings ? tabId : tab.id} />
+        <ErrorBoundary key={`${topic}/${tabId}`}>{inSettings ? <Settings /> : <tab.Screen topic={data} reload={load.reload} />}</ErrorBoundary>
+      </>}</Await>
     </main>
   </div>;
 }
 
-/** Shows only while there is something to prepare. Tabs work with whatever is ready. */
-function Preparing({ topic, reload }: { topic: TopicDetail; reload: () => void }) {
-  const api = useApi();
-  const { build } = topic;
-  const start = useAction(async () => { await api.build(topic.id); reload(); });
-  const waiting = topic.sources.some((s) => !topic.outline.sourceIds.includes(s.id));
-  if (build.state === "running") return <div className="building" role="status"><Blocks value={build.done} max={build.total} count={24} label={`${build.done} of ${build.total} parts ready`} /><p className="soft small">{build.step}. {build.done > 0 ? `${build.done} of ${build.total} parts are ready to use.` : "This takes a few minutes, and you can leave it running."}</p></div>;
-  if (build.state !== "failed" && !waiting) return null;
-  return <div className="building"><Notice role={build.state === "failed" ? "alert" : "status"}><div className="row">{start.error ?? build.error ?? "There is new material that hasn't been turned into questions yet."}<Button look="primary" disabled={start.busy} onClick={start.run}>{build.state === "failed" ? "Carry on" : "Prepare it"}</Button></div></Notice></div>;
-}
+/** Kept out of the page's flow, so nothing moves while someone is reading or answering. */
+const Underway = ({ build: { step, done, total } }: { build: BuildStatus }) => <div className="underway"><Blocks value={done} max={total} label={`${done} of ${total} parts ready`} /><span className="soft small">{done ? `${done} of ${total} parts ready` : step}</span></div>;
 
-function Sidebar({ topic, tab, open, onClose }: { topic: string; tab: string; open: boolean; onClose: () => void }) {
-  const api = useApi(), router = useRouter();
-  const { settings, change } = useSettings();
-  const topics = useLoad(api.topics, `sidebar/${topic}`);
-  const current = topics.data?.find((t) => t.id === topic);
-  const locked = settings.sidebarLocked;
-  return <div className={open ? "edge open" : "edge"} onClick={(e) => { if (e.target === e.currentTarget) onClose(); }} onKeyDown={(e) => { if (e.key === "Escape") onClose(); }}>
-    <nav className="sidebar" aria-label="Topic and tabs">
-      <div className="sidebar-top">
-        <label className="switcher"><Creature name={current?.name ?? topic} size={40} fill={current && current.coverage.total ? current.coverage.covered / current.coverage.total : 0} /><strong>{current?.name ?? ""}</strong><span className="sr">Switch topic</span>
-          <select value={topic} onChange={(e) => router.go({ screen: "topic", topic: e.target.value, tab })}>{topics.data?.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</select></label>
-        <Button look="quiet" icon={locked ? "locked" : "unlocked"} aria-pressed={locked} aria-label={locked ? "Let the sidebar hide" : "Keep the sidebar open"} onClick={() => change({ sidebarLocked: !locked })} />
-      </div>
-      {tabs.map((t) => <Link key={t.id} className="tab" to={{ screen: "topic", topic, tab: t.id }} aria-current={t.id === tab ? "page" : undefined} onClick={onClose}><Icon name={t.icon} />{t.label}</Link>)}
-      <div className="sidebar-end"><Link className="tab" to={{ screen: "home" }}><Icon name="topics" />All topics</Link><Link className="tab" to={{ screen: "settings" }}><Icon name="settings" />Settings</Link></div>
-    </nav>
-  </div>;
+/** Offers to prepare what isn't yet. When nothing is, the tab says so in its middle (see `NotReady`), except on the pages that work without any. */
+function Unprepared({ on, ...props }: TabProps & { on: string }) {
+  const { build, outline } = props.topic, works = on === "material" || on === "settings";
+  if (build.state !== "failed" && (build.state === "running" || !isWaiting(props.topic))) return null;
+  return (works || outline.categories.length > 0) && <Strip {...props} on={on} />;
+}
+function Strip({ on, ...props }: TabProps & { on: string }) {
+  const { why, actions, missing } = usePrepare(props);
+  // Settings is where an AI gets connected, so there it only shows once that is done.
+  return !(missing && on === "settings") && <div className="strip"><Notice><div className="row"><span className="strip-why">{why}</span>{actions}</div></Notice></div>;
 }

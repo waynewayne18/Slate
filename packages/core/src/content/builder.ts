@@ -4,7 +4,7 @@ import { runPool } from "../pool.ts";
 import type { AiProvider, FindImage, GetProvider } from "../ports.ts";
 import type { TopicStore } from "../storage/topic-store.ts";
 import * as prompts from "./prompts.ts";
-import { mergeOutline, toCards, toNotes, toQuestions } from "./normalise.ts";
+import { findGaps, mergeOutline, toCards, toNotes, toQuestions } from "./normalise.ts";
 import { CardsReply, NotesReply, OutlineReply, QuestionsReply } from "./schemas.ts";
 
 export interface BuilderDeps { store: TopicStore; getProvider: GetProvider; findImage: FindImage; random: Random }
@@ -19,28 +19,34 @@ const CONCEPTS_PER_REPLY = 3;
  */
 export class ContentBuilder {
   private readonly running = new Map<string, Promise<unknown>>();
-  private readonly building = new Set<string>();
+  /** The latest news of the builds that are going on now. */
+  private readonly building = new Map<string, BuildStatus>();
   constructor(private readonly deps: BuilderDeps) {}
 
-  /** The app may have closed mid-build, or a build may have started but not saved yet, so memory wins over disk. */
+  /** A build that is going on answers from memory, because it can have ended by the time its file has been read. */
   async status(topic: string): Promise<BuildStatus> {
+    const current = this.building.get(topic);
+    if (current) return current;
     const saved = await this.deps.store.build(topic);
-    if (this.building.has(topic)) return saved.state === "running" ? saved : { state: "running", step: "Starting", done: 0, total: 1, gaps: [] };
-    return saved.state === "running" ? { ...saved, state: "failed", error: "Slate closed before this finished. Start it again to carry on." } : saved;
+    // Nobody is working on it, so the app closed in the middle, unless a build started just now.
+    return this.building.get(topic) ?? (saved.state === "running" ? { ...saved, state: "failed", error: "Slate closed before this finished. Start it again to carry on." } : saved);
   }
 
   start(topic: string): Promise<void> {
     return this.exclusive(topic, async () => {
-      this.building.add(topic);
       try { await this.build(topic); } finally { this.building.delete(topic); }
     });
   }
 
-  /** More questions for one category, steered by what the student asked for. */
+  /** More questions for one category, steered by what the student asked for. Without a request, the ideas with too few variations come first. */
   moreQuestions(topic: string, category: Category, request?: string): Promise<number> {
+    const { store, getProvider } = this.deps;
     return this.exclusive(topic, async () => {
-      const ai = await this.deps.getProvider();
-      return (await this.questions(ai, topic, prompts.asMaterial(await this.deps.store.material(topic)), category, request)).added;
+      const ai = await getProvider(), material = prompts.asMaterial(await store.material(topic)), bank = await store.questions(topic);
+      const thin = category.concepts.filter((concept) => findGaps({ ...category, concepts: [concept] }, bank).length);
+      if (request || !thin.length) return (await this.questions(ai, topic, material, category, request)).added;
+      const wanted = { ...category, concepts: thin };
+      return (await this.questions(ai, topic, material, wanted, prompts.variationsOf(findGaps(wanted, bank)))).added;
     });
   }
 
@@ -57,6 +63,7 @@ export class ContentBuilder {
     // One at a time, so an older status can't land on top of a newer one.
     const report = (patch: Partial<BuildStatus>) => {
       const next = { ...Object.assign(status, patch) };
+      this.building.set(topic, next);
       return (saving = saving.then(() => this.deps.store.saveBuild(topic, next)));
     };
     try {
@@ -67,7 +74,7 @@ export class ContentBuilder {
       await runPool(jobs.map((job) => () => job().then(() => report({ done: status.done + 1 }))), JOBS_AT_ONCE);
       await report({ state: "done", step: "Ready" });
     } catch (error) {
-      await report({ state: "failed", error: error instanceof Error ? error.message : String(error) });
+      await report({ state: "failed", error: error instanceof Error ? error.message : String(error), ...(error instanceof SlateError ? { kind: error.kind } : {}) });
       throw error;
     }
   }
@@ -126,7 +133,7 @@ export class ContentBuilder {
     };
     const first = await ask(request);
     if (!first.gaps.length) return first;
-    const second = await ask(`More variations of exactly these ideas, keeping each idea's wording: ${first.gaps.join("; ")}`);
+    const second = await ask(prompts.variationsOf(first.gaps));
     return { added: first.added + second.added, gaps: second.gaps };
   }
 }
