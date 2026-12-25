@@ -9,8 +9,8 @@ import { copilotConnection, copilotIncluded, type CopilotOptions } from "../src/
 import { authority, breaksOff, FakeGitHub, model, refuses, says, TOKEN } from "./fake-github.ts";
 import { MemorySecrets } from "./memory-secrets.ts";
 
-/** These run GitHub's real program against a GitHub of our own. npm has no such program for a few systems. */
-describe.skipIf(!copilotIncluded())("GitHub Copilot", () => {
+/** These run GitHub's real program against a GitHub of our own. npm has no such program for a few systems, and starting it takes a second or more on a slow computer. */
+describe.skipIf(!copilotIncluded())("GitHub Copilot", { timeout: 30_000 }, () => {
   let folder: string, github: FakeGitHub, secrets: MemorySecrets, copilot: ReturnType<typeof copilotConnection>;
   const connection = (options: Partial<CopilotOptions> = {}) => copilotConnection({ secrets, data: folder, env: { HTTPS_PROXY: github.address, SSL_CERT_FILE: join(folder, "authority.pem"), GH_TOKEN: "gho_someone_elses", GITHUB_TOKEN: "gho_someone_elses" }, ...options });
   const open = async () => {
