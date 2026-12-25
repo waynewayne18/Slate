@@ -82,12 +82,13 @@ describe.skipIf(process.platform === "win32")("Claude Code", () => {
     prints(lines);
     await expect(generate()).rejects.toMatchObject({ kind, message: expect.stringMatching(message) as string });
   });
-  it("stops the program when Slate closes", async () => {
+  it("stops the program and clears up after it when Slate closes", async () => {
     prints("hang");
     const connection = claudeCodeConnection();
     const reply = expect((await connection.open()).text({ system: "s", prompt: "p" })).rejects.toThrow("Slate closed");
     const [run] = await vi.waitFor(seen, 5000);
     await connection.close!();
+    await expect(stat(run!.folder)).rejects.toThrow("ENOENT");
     await reply;
     await vi.waitFor(() => { expect(() => process.kill(run!.pid, 0)).toThrow("ESRCH"); });
   });

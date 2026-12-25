@@ -14,7 +14,7 @@ interface State { program?: string; signIn?: SignIn }
  * It is only for a person's own build: Anthropic hasn't confirmed that an app shared with others may do this.
  */
 export function claudeCodeConnection(): Connection {
-  const closing = new AbortController();
+  const closing = new AbortController(), running = new Set<Promise<unknown>>();
   let checked = 0, state: Promise<State> = Promise.resolve({});
   const check = (now = Date.now()): Promise<State> => {
     if (now - checked > FRESH_FOR) {
@@ -28,7 +28,7 @@ export function claudeCodeConnection(): Connection {
     const { signIn } = await check(), ready = signIn?.loggedIn ?? false;
     return {
       id, name: "Claude Code", about: "Uses the Claude Code you have installed and signed in to on this computer.", setup: "installed", ready, models,
-      detail: !signIn ? "Claude Code isn't installed on this computer." : !ready ? "Open a terminal, run claude and sign in, then come back here." : signIn.email ? `Signed in as ${signIn.email}` : "Signed in",
+      detail: !signIn ? "Slate can't find Claude Code on this computer." : !ready ? "Open a terminal, run claude and sign in, then come back here." : signIn.email ? `Signed in as ${signIn.email}` : "Signed in",
       ...(signIn ? {} : { help: { label: "Install Claude Code", url: "https://code.claude.com/docs/en/setup" } }),
       ...(signIn && ["claude.ai", "oauth_token"].includes(signIn.authMethod) ? { plan: { name: "Claude plan", usageUrl: "https://claude.ai/settings/usage" } } : {}),
     };
@@ -45,8 +45,8 @@ export function claudeCodeConnection(): Connection {
     async open(model) {
       const { program, signIn } = await check();
       if (!program || !signIn?.loggedIn) throw new SlateError((await info()).detail, "auth");
-      return new ClaudeCode({ program, model: (models.find((m) => m.id === model) ?? models[0]!).id, stop: closing.signal });
+      return new ClaudeCode({ program, model: (models.find((m) => m.id === model) ?? models[0]!).id, stop: closing.signal, running });
     },
-    async close() { closing.abort(); },
+    async close() { closing.abort(); await Promise.allSettled(running); },
   };
 }

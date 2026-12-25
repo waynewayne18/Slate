@@ -3,7 +3,13 @@ import type { AiProvider, AiRequest, TextRequest } from "@slate/core";
 import { z } from "zod";
 import { runClaude, type Result } from "./run.ts";
 
-export interface ClaudeCodeOptions { program: string; model: string; stop: AbortSignal }
+export interface ClaudeCodeOptions {
+  program: string;
+  model: string;
+  stop: AbortSignal;
+  /** What is under way, so that Slate can wait until each has cleared up after itself. */
+  running: Set<Promise<unknown>>;
+}
 
 /** Every request starts the program afresh with no tools, or with web search alone. */
 export class ClaudeCode implements AiProvider {
@@ -29,8 +35,8 @@ export class ClaudeCode implements AiProvider {
   }
 
   private run({ system, material, prompt, effort = "medium", images = [], onText }: TextRequest, args: string[], mark: boolean): Promise<Result> {
-    const { program, model, stop } = this.options;
-    return runClaude({
+    const { program, model, stop, running } = this.options;
+    const reply = runClaude({
       program, system, stop, args: ["--model", model, "--effort", effort, ...args], ...(onText ? { onText } : {}),
       content: [
         // The mark lets the next request reuse the material, instead of spending the plan on reading it again.
@@ -39,6 +45,8 @@ export class ClaudeCode implements AiProvider {
         { type: "text", text: prompt },
       ],
     });
+    running.add(reply);
+    return reply.finally(() => running.delete(reply));
   }
 }
 

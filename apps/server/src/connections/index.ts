@@ -15,10 +15,11 @@ export interface ConnectionOptions {
 
 /** Every way this copy of Slate can reach an AI, in the order Settings shows them. */
 export const createConnections = ({ secrets, data, claudeCode }: ConnectionOptions) => joinConnections([
+  // Someone who switched this on did it to use it.
+  ...(claudeCode ? [claudeCodeConnection()] : []),
   chatGptConnection({ secrets }),
   ...(copilotIncluded() ? [copilotConnection({ secrets, data })] : []),
   claudeApiConnection({ secrets }),
-  ...(claudeCode ? [claudeCodeConnection()] : []),
 ]);
 
 function joinConnections(all: readonly Connection[]): Connections & { close(): Promise<void> } {
