@@ -52,7 +52,8 @@ export class Draft {
       if (problem) { this.set({ problem }); return undefined; }
       // Everything is saved by now. If this fails, the topic's own page says so and offers it again.
       await api.build(topic).catch(() => undefined);
-      this.state = this.empty();
+      // What was typed or dropped in the meantime stays for the next go.
+      this.state = { ...this.empty(), text: this.state.text, parts: this.state.parts.filter((p) => p.state !== "added") };
       return topic;
     } catch (error) {
       this.set({ problem: { message: (error as Error).message, kind: kindOf(error) } });

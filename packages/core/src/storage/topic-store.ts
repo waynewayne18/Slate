@@ -12,6 +12,8 @@ import { JsonFiles } from "./json-files.ts";
 export class TopicStore {
   private readonly json: JsonFiles;
   private readonly making = new InOrder();
+  /** The ids of topics deleted since Slate started. A screen can still hold one, and a mark can still be on its way to it. */
+  private readonly gone = new Set<string>();
   constructor(private readonly files: Files, private readonly now = () => Date.now()) { this.json = new JsonFiles(files); }
 
   async topics(): Promise<Topic[]> {
@@ -23,13 +25,17 @@ export class TopicStore {
     return this.making.run("topic", async () => {
       // Deleting takes two steps, so a topic can leave its questions behind. They mustn't turn up in a new one.
       const taken = await Promise.all(["topics", "questions"].map((folder) => this.files.list(folder)));
-      const id = uniqueId(name, new Set(taken.flat()));
+      const id = uniqueId(name, new Set([...taken.flat(), ...this.gone]));
       return this.saveTopic({ id, name, createdAt: new Date(this.now()).toISOString() });
     });
   }
   async renameTopic(topic: Topic, name: string): Promise<Topic> { return this.saveTopic({ ...topic, name }); }
   private async saveTopic(topic: Topic): Promise<Topic> { await this.json.put(`topics/${topic.id}/topic.json`, topic); return topic; }
-  async removeTopic(id: string): Promise<void> { await this.files.remove(`topics/${id}`); await this.files.remove(`questions/${id}`); }
+  async removeTopic(id: string): Promise<void> {
+    this.gone.add(id);
+    await this.files.remove(`topics/${id}`);
+    await this.files.remove(`questions/${id}`);
+  }
 
   async sources(topic: string): Promise<Source[]> { return (await this.json.get(z.array(Source), `topics/${topic}/sources.json`)) ?? []; }
   async addSource(topic: string, name: string, text: string): Promise<Source> {

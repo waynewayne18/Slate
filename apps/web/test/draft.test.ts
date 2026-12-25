@@ -100,6 +100,16 @@ describe("making a topic", () => {
     expect(sources).toEqual(["topic-1: a.pdf", "topic-1: b.pdf"]);
   });
 
+  it("keeps what is typed or refused while the rest is on its way", async () => {
+    const { api } = fakeApi(), draft = new Draft(), film = file("lecture.mp4", "video/mp4");
+    Object.defineProperty(film, "size", { value: maxUploadBytes + 1 });
+    draft.addFiles([file("board.jpg", "image/jpeg")]); draft.rename("Graphs");
+    const sent = draft.send(api);
+    draft.write("Something else"); draft.addFiles([film]);
+    expect(await sent).toBe("topic-1");
+    expect(draft.get()).toMatchObject({ text: "Something else", parts: [{ name: "lecture.mp4", state: "failed" }], topic: undefined });
+  });
+
   it("ignores a second press while the first is still going", async () => {
     const { api, topics } = fakeApi(), draft = new Draft();
     draft.write("Notes");

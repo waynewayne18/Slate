@@ -10,7 +10,8 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   // Until the saved settings arrive, the page keeps the theme that it opened with.
   const [settings, setSettings] = useState<Settings>(() => ({ ...defaultSettings, theme: document.documentElement.dataset.theme === "light" ? "light" : "dark" }));
   const [error, setError] = useState<string>();
-  const reload = useCallback(() => { api.settings().then((s) => { setSettings(s); setError(undefined); }, (e: Error) => setError(e.message)); }, [api]);
+  const load = useCallback(() => api.settings().then(setSettings), [api]);
+  const reload = useCallback(() => { load().then(() => setError(undefined), (e: Error) => setError(e.message)); }, [load]);
   useEffect(reload, [reload]);
   useEffect(() => {
     document.documentElement.dataset.theme = settings.theme;
@@ -19,7 +20,8 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   }, [settings.theme]);
   const change = (patch: Partial<Settings>) => {
     setSettings((s) => ({ ...s, ...patch }));
-    api.saveSettings(patch).then(() => setError(undefined), (e: Error) => { reload(); setError(e.message); });
+    // If it can't be saved, the screen goes back to what is saved and says why.
+    api.saveSettings(patch).then(() => setError(undefined), (e: Error) => { setError(e.message); load().catch(() => undefined); });
   };
   return <Context value={{ settings, change, reload, ...(error ? { error } : {}) }}>{children}</Context>;
 }

@@ -243,6 +243,10 @@ it("never gives a new topic the questions of one that wasn't fully deleted", asy
   const again = await store.createTopic("Computer networks");
   expect(await store.questions(again.id)).toEqual([]);
 });
+it("gives a topic that is made again a new id, because a screen can still hold the old one", async () => {
+  await store.removeTopic(T);
+  expect((await store.createTopic("Computer networks")).id).not.toBe(T);
+});
 it("gives cards in the order they are learned, whatever the files are called", async () => {
   const concept = (id: string) => ({ id, name: id, summary: "" }), card = (id: string) => ({ id, conceptId: id, front: "", back: "" });
   await store.saveOutline(T, { categories: [{ id: "zones", name: "Zones", concepts: [concept("b"), concept("a")] }, { id: "addresses", name: "Addresses", concepts: [concept("c")] }], sourceIds: [] });
