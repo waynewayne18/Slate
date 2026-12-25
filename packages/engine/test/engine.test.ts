@@ -34,6 +34,15 @@ describe("smart session", () => {
     }
     expect(recalls).toBeGreaterThan(0);
   });
+  it("saves the questions it doesn't recall yet for later cycles", () => {
+    // Only the first cycle's concepts have a question to spare, one each, and two more cycles want two of them.
+    const ids = [..."abcdefghijkl"], spare = (id: string) => "abcd".includes(id);
+    const big = ids.flatMap((c) => Array.from({ length: spare(c) ? 5 : 4 }, (_, idea) => question(c, idea, 0, 1)));
+    const { cycles, steps } = planSmartSession({ outline: { sourceIds: [], categories: [{ id: "one", name: "One", concepts: ids.map(concept) }] }, cards: [], questions: big, attempts: [], random: seeded(1) });
+    const recalls = steps.flatMap((s) => (s.kind === "question" && s.purpose === "recall" ? [s.cycle] : []));
+    expect(cycles).toBe(3);
+    expect(recalls).toEqual([2, 2, 3, 3]);
+  });
   it("ends with a question on every concept, and repeats no question", () => {
     const { steps } = plan();
     const asked = steps.flatMap((s) => (s.kind === "question" ? [s] : []));

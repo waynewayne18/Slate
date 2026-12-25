@@ -53,7 +53,7 @@ export function createSlate({ files, connections, readUpload, makePdf, findImage
     createTopic: (name) => store.createTopic(name),
     renameTopic: async (id, name) => store.renameTopic(await known(id), name),
     removeTopic: on(async (topic) => {
-      if ((await builder.status(topic)).state === "running") throw new SlateError("This topic is still being prepared. Delete it when that has finished.", "conflict");
+      if (builder.busy(topic)) throw new SlateError("Slate is still writing for this topic. Delete it when that has finished.", "conflict");
       await store.removeTopic(topic);
     }),
 
@@ -61,7 +61,7 @@ export function createSlate({ files, connections, readUpload, makePdf, findImage
     addFile: on(async (topic, file) => store.addSource(topic, file.name, await readUpload(file, getProvider))),
     build: on(async (topic) => {
       if (!(await store.sources(topic)).length) throw new SlateError("Add some material first.", "conflict");
-      if ((await builder.status(topic)).state === "running") throw new SlateError("This topic is already being prepared.", "conflict");
+      if (builder.busy(topic)) throw new SlateError("Slate is still writing for this topic. Try again when that has finished.", "conflict");
       await getProvider();
       // The screens read what went wrong from the build status.
       builder.start(topic).catch((error: unknown) => { if (!(error instanceof SlateError)) onBug(error); });

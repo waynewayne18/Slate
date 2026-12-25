@@ -3,6 +3,7 @@ import { ContentBuilder, MemoryFiles, SettingsStore, StudyService, TopicStore, T
 import { seeded } from "@slate/engine";
 import type { Session } from "@slate/shared";
 import { cardsToCsv } from "../src/content/cards-csv.ts";
+import { toNotes } from "../src/content/normalise.ts";
 import { CardsReply, OutlineReply, QuestionsReply } from "../src/content/schemas.ts";
 import { uniqueId } from "../src/names.ts";
 import { FakeAi } from "./fake-ai.ts";
@@ -31,6 +32,18 @@ describe("building a topic", () => {
     await builder.start(T);
     const [section] = await store.notes(T);
     expect(section!.blocks.flatMap((b) => (b.kind === "added" ? [b.sourceUrl] : []))).toEqual(["https://example.org/real", undefined]);
+  });
+  it.each([
+    ["Sets: https://en.wikipedia.org/wiki/Set_(mathematics).", "https://en.wikipedia.org/wiki/Set_(mathematics)"],
+    ["- [Sets](https://en.wikipedia.org/wiki/Set_(mathematics)), a page", "https://en.wikipedia.org/wiki/Set_(mathematics)"],
+    ["A fact (see https://en.wikipedia.org/wiki/Paging)", "https://en.wikipedia.org/wiki/Paging"],
+    ["It is at 'https://en.wikipedia.org/wiki/Dijkstra's_algorithm'", "https://en.wikipedia.org/wiki/Dijkstra's_algorithm"],
+    ["<https://a.example/?q=[1]&x=2>; more", "https://a.example/?q=[1]&x=2"],
+    ["**https://a.example/bold**", "https://a.example/bold"],
+  ])("knows the link in %j again", (findings, link) => {
+    const category = { id: "c", name: "C", concepts: [] }, reply = (sourceUrl: string) => ({ blocks: [], related: [{ text: "x", sourceTitle: "T", sourceUrl }] });
+    expect(toNotes(category, reply(link), findings).related).toEqual([{ text: "x", sourceTitle: "T", sourceUrl: link }]);
+    expect(toNotes(category, reply(link.slice(0, -1)), findings).related).toEqual([{ text: "x" }]);
   });
   it("carries on from where it stopped", async () => {
     ai.failOn = CardsReply;
@@ -223,6 +236,12 @@ it("renames and removes a topic without touching the others", async () => {
   await store.removeTopic(T);
   expect((await store.topics()).map((t) => t.id)).toEqual([other.id]);
   expect(await store.questions(T)).toEqual([]);
+});
+it("never gives a new topic the questions of one that wasn't fully deleted", async () => {
+  await builder.start(T);
+  await files.remove(`topics/${T}`);
+  const again = await store.createTopic("Computer networks");
+  expect(await store.questions(again.id)).toEqual([]);
 });
 it("gives cards in the order they are learned, whatever the files are called", async () => {
   const concept = (id: string) => ({ id, name: id, summary: "" }), card = (id: string) => ({ id, conceptId: id, front: "", back: "" });

@@ -21,7 +21,9 @@ export class TopicStore {
   topic(id: string) { return this.json.get(Topic, `topics/${id}/topic.json`); }
   createTopic(name: string): Promise<Topic> {
     return this.making.run("topic", async () => {
-      const id = uniqueId(name, new Set(await this.files.list("topics")));
+      // Deleting takes two steps, so a topic can leave its questions behind. They mustn't turn up in a new one.
+      const taken = await Promise.all(["topics", "questions"].map((folder) => this.files.list(folder)));
+      const id = uniqueId(name, new Set(taken.flat()));
       return this.saveTopic({ id, name, createdAt: new Date(this.now()).toISOString() });
     });
   }

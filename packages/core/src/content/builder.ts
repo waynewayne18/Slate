@@ -32,6 +32,9 @@ export class ContentBuilder {
     return this.building.get(topic) ?? (saved.state === "running" ? { ...saved, state: "failed", error: "Slate closed before this finished. Start it again to carry on." } : saved);
   }
 
+  /** Whether anything is being written for the topic, by a build or because the student asked for more questions. */
+  busy(topic: string): boolean { return this.running.has(topic); }
+
   start(topic: string): Promise<void> {
     return this.exclusive(topic, async () => {
       try { await this.build(topic); } finally { this.building.delete(topic); }

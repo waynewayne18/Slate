@@ -45,6 +45,25 @@ it("reports a bug that stopped the preparing, and doesn't show it to the student
   expect([error, kind]).toEqual(["Something went wrong while this topic was being prepared. The finished parts are saved.", undefined]);
   expect(bugs).toEqual([bug]);
 });
+it("won't delete a topic while anything is still being written for it", async () => {
+  const generate = ai.generate.bind(ai);
+  let answer = Promise.withResolvers<void>(), asked = 0;
+  ai.generate = async (request) => { asked++; await answer.promise; return generate(request); };
+  await slate.build(topic);
+  await expect(slate.removeTopic(topic)).rejects.toMatchObject({ kind: "conflict" });
+  answer.resolve();
+  await built("done");
+
+  answer = Promise.withResolvers(); asked = 0;
+  const more = slate.moreQuestions(topic, "transport-layer", "harder ones");
+  await vi.waitFor(() => expect(asked).toBe(1));
+  await expect(slate.removeTopic(topic)).rejects.toMatchObject({ kind: "conflict" });
+  await expect(slate.build(topic)).rejects.toMatchObject({ kind: "conflict" });
+  answer.resolve();
+  await more;
+  await slate.removeTopic(topic);
+  expect(await slate.topics()).toEqual([]);
+});
 it("lists the ideas with too few variations, and writes more of just those", async () => {
   const generate = ai.generate.bind(ai);
   let short = true;

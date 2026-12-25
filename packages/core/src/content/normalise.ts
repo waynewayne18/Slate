@@ -87,7 +87,7 @@ export function toCards(category: Category, reply: z.infer<typeof CardsReply>): 
 
 /** Keeps a link only if it came from the research step, so an invented URL never reaches the notes. */
 export function toNotes(category: Category, reply: z.infer<typeof NotesReply>, findings: string): NoteSection {
-  const known = new Set([...findings.matchAll(/https?:\/\/[^\s<>"'`\])]+/g)].map((m) => m[0].replace(/[.,;:]+$/, "")));
+  const known = linksIn(findings);
   const reference = (r: { sourceTitle: string; sourceUrl: string }) => (known.has(r.sourceUrl) ? { sourceTitle: r.sourceTitle || r.sourceUrl, sourceUrl: r.sourceUrl } : {});
   return {
     categoryId: category.id, title: category.name, conceptIds: category.concepts.map((c) => c.id),
@@ -95,3 +95,6 @@ export function toNotes(category: Category, reply: z.infer<typeof NotesReply>, f
     related: reply.related.map((r) => ({ text: r.text, ...reference(r) })),
   };
 }
+
+/** Brackets belong to a link when they come in pairs, as in ".../wiki/Set_(mathematics)". The marks after a link don't. */
+const linksIn = (text: string) => new Set([...text.matchAll(/https?:\/\/(?:[^\s<>"`()[\]]|\([^\s<>"`()]*\)|\[[^\s<>"`[\]]*\])+/g)].map(([link]) => link.replace(/[.,;:!?'*]+$/, "")));

@@ -56,7 +56,8 @@ export function planSmartSession(input: SmartPlanInput): { cycles: number; steps
     const fresh = group.flatMap((id) => take(id, NEW_PER_CONCEPT, true));
     steps.push(...fresh.sort((a, b) => a.marks - b.marks).map(question(cycle, "new")));
     const weakestFirst = shuffle(seen, random).sort((a, b) => masteryOf(mastery, a) - masteryOf(mastery, b));
-    const recall = weakestFirst.flatMap((id) => take(id, 1)).slice(0, RECALL_PER_CYCLE);
+    const recall: Question[] = [];
+    for (const id of weakestFirst) if (recall.length < RECALL_PER_CYCLE) recall.push(...take(id, 1));
     steps.push(...recall.map(question(cycle, "recall")));
     seen.push(...group);
   });
