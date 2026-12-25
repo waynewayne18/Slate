@@ -4,6 +4,7 @@ import { delimiter, join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { claudeCodeConnection } from "../src/connections/claude-code/index.ts";
+import { terminalFolders } from "../src/connections/claude-code/program.ts";
 
 /** Stands in for the `claude` program: it notes what it was given and prints what the test wants. */
 const program = `#!/usr/bin/env node
@@ -44,6 +45,13 @@ describe.skipIf(process.platform === "win32")("Claude Code", () => {
     vi.stubEnv("SIGNED_IN", "1");
     await connection.connect();
     expect(await connection.info()).toMatchObject({ ready: true, plan: { name: "Claude plan" } });
+  });
+  it("knows the folders that the person's terminal looks in, whatever else their shell prints", async () => {
+    const shell = join(folder, "shell");
+    await writeFile(shell, `#!/bin/sh\necho "Welcome back"\nPATH="$PATH:/from/a/start-up/file"\neval "$2"\necho "Goodbye"`);
+    await chmod(shell, 0o755);
+    expect(await terminalFolders(shell)).toEqual(expect.arrayContaining([folder, "/from/a/start-up/file"]));
+    for (const missing of [join(folder, "no-such-shell"), ""]) expect(await terminalFolders(missing)).toEqual([]);
   });
   it("gives it no tools, no key and an empty folder, and keeps what is private out of its arguments", async () => {
     prints([done({ structured_output: { n: 4 } })]);

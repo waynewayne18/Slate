@@ -1,7 +1,7 @@
 import type { ConnectionInfo } from "@slate/shared";
 import { SlateError } from "@slate/shared";
 import type { Connection } from "../connection.ts";
-import { findClaude, signInStatus, type SignIn } from "./program.ts";
+import { findClaude, signInStatus, terminalFolders, type SignIn } from "./program.ts";
 import { ClaudeCode } from "./provider.ts";
 
 const id = "claude-code";
@@ -15,11 +15,11 @@ interface State { program?: string; signIn?: SignIn }
  */
 export function claudeCodeConnection(): Connection {
   const closing = new AbortController(), running = new Set<Promise<unknown>>();
-  let checked = 0, state: Promise<State> = Promise.resolve({});
+  let checked = 0, state: Promise<State> = Promise.resolve({}), others: Promise<string[]> | undefined;
   const check = (now = Date.now()): Promise<State> => {
     if (now - checked > FRESH_FOR) {
       checked = now;
-      state = findClaude().then(async (program) => (program ? { program, signIn: await signInStatus(program) } : {}));
+      state = findClaude(() => (others ??= terminalFolders())).then(async (program) => (program ? { program, signIn: await signInStatus(program) } : {}));
     }
     return state;
   };

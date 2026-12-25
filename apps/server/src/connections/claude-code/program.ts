@@ -6,10 +6,25 @@ import { z } from "zod";
 
 const name = process.platform === "win32" ? "claude.exe" : "claude";
 
-/** Where Claude Code is on this computer. An app opened from the Finder gets a short PATH, so the usual places are looked in too. */
-export async function findClaude(): Promise<string | undefined> {
-  const folders = [...(process.env.PATH ?? "").split(delimiter), join(homedir(), ".local", "bin"), "/opt/homebrew/bin", "/usr/local/bin"];
-  for (const folder of folders.filter(isAbsolute)) {
+/** Where Claude Code is on this computer. An app opened from the Finder gets a short PATH, so the usual places are looked in too, and then the ones `others` finds. */
+export async function findClaude(others: () => Promise<string[]>): Promise<string | undefined> {
+  const usual = [...toFolders(process.env.PATH), join(homedir(), ".local", "bin"), "/opt/homebrew/bin", "/usr/local/bin"];
+  return (await lookIn(usual)) ?? lookIn(await others());
+}
+
+/**
+ * The folders that the person's terminal looks in. The start-up files of their shell can add some, and npm may have put Claude Code there.
+ * Those files can take a second or two, so ask only once.
+ */
+export const terminalFolders = (shell = process.env.SHELL) => new Promise<string[]>((resolve) => {
+  if (!shell) { resolve([]); return; }
+  // Without an end to its input, a question in those files would wait for an answer. An interactive shell ignores the usual signal to stop.
+  execFile(shell, ["-ilc", 'echo "PATH=$PATH"'], { timeout: 5_000, killSignal: "SIGKILL" }, (_error, printed) => { resolve(toFolders(/^PATH=(.*)$/m.exec(printed)?.[1])); }).stdin?.end();
+});
+
+const toFolders = (path = "") => path.split(delimiter).filter(isAbsolute);
+async function lookIn(folders: readonly string[]): Promise<string | undefined> {
+  for (const folder of folders) {
     const path = join(folder, name);
     if (await isProgram(path)) return path;
   }
