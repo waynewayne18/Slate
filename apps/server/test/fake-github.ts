@@ -6,7 +6,9 @@ import { zstdDecompressSync } from "node:zlib";
 import { certificateFor } from "./certificate.ts";
 
 const API = "api.individual.githubcopilot.com";
-const { authority, ...certificate } = certificateFor("github.com", "api.github.com", API);
+/** Where the runtime goes when GitHub hasn't told it which address the account has. */
+const COMMON_API = "api.githubcopilot.com";
+const { authority, ...certificate } = certificateFor("github.com", "api.github.com", API, COMMON_API);
 /** The certificate that a program must trust to talk to a `FakeGitHub`. */
 export { authority };
 /** Looks like GitHub's tokens, so that whatever recognises those sees one. */
@@ -97,6 +99,7 @@ export const says = (text: string, finish = "stop"): Reply => (response) => {
   for (const word of text.match(/\s*\S+\s*/g) ?? []) response.write(event(word));
   response.end(`${event("", finish)}data: [DONE]\n\n`);
 };
-export const refuses = (status: number, code: string): Reply => (response) => json(response, status, { error: { code, message: "PRIVATE" } });
+/** The header stops the runtime from trying again for most of a minute. */
+export const refuses = (status: number, code: string): Reply => (response) => json(response.setHeader("x-should-retry", "false"), status, { error: { code, message: "PRIVATE" } });
 /** The connection is lost in the middle. */
 export const breaksOff: Reply = (response) => { response.writeHead(200, { "content-type": "text/event-stream" }).write(event("Half a"), () => response.destroy()); };

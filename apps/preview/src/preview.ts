@@ -21,7 +21,7 @@ export async function createPreview({ samples, preparing = [], pace, connections
   let past: number | undefined;
   const now = () => past ?? Date.now(), random = seeded(20);
   const pretend = new PreviewAi([...samples, ...preparing]), wired = connections(pretend), files = new MemoryFiles();
-  const api = createSlate({ files, findImage, random, now, readUpload, connections: wired, makePdf: async () => { throw new SlateError("The app makes the PDF. The preview can't.", "unavailable"); } });
+  const api = createSlate({ files, findImage, random, now, readUpload, connections: wired, makePdf: async () => inApp("PDF") });
   await api.saveSettings({ connection: PREVIEW });
 
   const builder = new ContentBuilder({ store: new TopicStore(files, now), getProvider: () => wired.open(PREVIEW), findImage, random });
@@ -46,8 +46,10 @@ export async function createPreview({ samples, preparing = [], pace, connections
   past = undefined;
   pretend.pace = { ...pace };
   for (const id of unfinished) await api.build(id);
-  return api;
+  // A shared page isn't allowed to save files, and the browser wouldn't say so.
+  return { ...api, exportCards: async () => inApp("file") };
 }
+const inApp = (what: string): never => { throw new SlateError(`The app saves the ${what} on your computer. The preview can't.`, "unavailable"); };
 
 /** Text files are kept as they are. Opening the rest is the server's work. */
 async function readUpload({ data }: FileData): Promise<string> {

@@ -20,7 +20,7 @@ function certificate(name: string, key: KeyObject, signer: KeyObject, extensions
     key.export({ type: "spki", format: "der" }), der(0xa3, sequence(...extensions)),
   );
   const whole = sequence(body, algorithm, der(0x03, Buffer.of(0), sign("sha256", body, signer)));
-  return `-----BEGIN CERTIFICATE-----\n${whole.toString("base64").replace(/.{64}/g, "$&\n")}\n-----END CERTIFICATE-----\n`;
+  return `-----BEGIN CERTIFICATE-----\n${whole.toString("base64").match(/.{1,64}/g)!.join("\n")}\n-----END CERTIFICATE-----\n`;
 }
 const der = (tag: number, ...parts: Buffer[]): Buffer => {
   const content = Buffer.concat(parts), { length } = content;

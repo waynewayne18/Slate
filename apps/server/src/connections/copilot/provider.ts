@@ -69,8 +69,9 @@ const declined = () => new SlateError("Copilot declined to answer this.", "refus
 const tooMuch = () => new SlateError("There is too much material for this model to read at once. Choose another model in Settings, or split the topic in two.", "invalid");
 
 /** Puts what went wrong in words for the student. The runtime's own message is left out, because it quotes what the server said. */
-function toError({ errorType, statusCode }: Partial<ErrorData> = {}): SlateError {
+function toError({ errorType, errorCode, statusCode }: Partial<ErrorData> = {}): SlateError {
   if (statusCode === 401 || errorType === "authentication") return new SignedOut();
+  if (errorCode === "static_context_blocked") return tooMuch();
   switch (errorType) {
     case "authorization": return new SlateError("GitHub doesn't let this account use Copilot here. Check your plan at github.com/settings/copilot, or choose another AI in Settings.", "auth");
     case "quota": case "session_limits": return new SlateError("Your Copilot plan's allowance is used up. See when it renews at github.com/settings/copilot, or choose another AI in Settings.", "limit");

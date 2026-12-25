@@ -111,8 +111,8 @@ describe.skipIf(!copilotIncluded())("GitHub Copilot", () => {
       await signIn();
       const provider = await copilot.open();
       github.revoked = true;
-      const requests = [1, 2, 3].map(() => provider.text({ system: "", prompt: "Hi" }));
-      for (const request of requests) await expect(request).rejects.toMatchObject({ kind: "auth", message: expect.stringContaining("Sign in again") });
+      const refused = { kind: "auth", message: expect.stringContaining("Sign in again") };
+      await Promise.all([1, 2, 3].map(() => expect(provider.text({ system: "", prompt: "Hi" })).rejects.toMatchObject(refused)));
       expect(await copilot.info()).toMatchObject({ ready: false, detail: expect.stringContaining("GitHub ended your sign-in") });
       github.revoked = false;
       await signIn();
@@ -160,11 +160,11 @@ describe.skipIf(!copilotIncluded())("GitHub Copilot", () => {
       expect({ used, messages, tools }).toEqual({ used: "gpt-big", messages: [{ role: "system", content: "PRIVATE NOTES\n\nBe brief" }, { role: "user", content: "Hi" }], tools: undefined });
       expect(await kept()).not.toContain("PRIVATE NOTES");
     });
-    it("uses the model and the effort that are asked for, if the model has them", async () => {
-      await ask({ effort: "high" }, "gpt-big");
+    it("uses the model and the effort that are asked for, and leaves an effort the model doesn't have to GitHub's program", async () => {
+      await ask({ effort: "low" }, "gpt-big");
       await ask({ effort: "medium" }, "gpt-big");
-      await ask({ effort: "high" }, "gpt-small");
-      expect(github.chats.map((c) => [c.model, c.reasoning_effort])).toEqual([["gpt-big", "high"], ["gpt-big", undefined], ["gpt-small", undefined]]);
+      await ask({ effort: "low" }, "gpt-small");
+      expect(github.chats.map((c) => [c.model, c.reasoning_effort])).toEqual([["gpt-big", "low"], ["gpt-big", "high"], ["gpt-small", "low"]]);
       await expect(ask({}, "gpt-off")).rejects.toMatchObject({ kind: "missing" });
     });
     it("shows a picture to a model that can see, and says so when a model can't", async () => {
@@ -201,8 +201,8 @@ describe.skipIf(!copilotIncluded())("GitHub Copilot", () => {
       await expect(ask()).rejects.toMatchObject({ kind, message: expect.stringContaining(words) });
       await expect(ask()).rejects.not.toMatchObject({ message: expect.stringContaining("PRIVATE") });
     });
-    it("says when there is too much material, and sends none of it", async () => {
-      await expect(ask({ material: "word ".repeat(3_000) }, "gpt-small")).rejects.toMatchObject({ kind: "invalid", message: expect.stringContaining("too much material") });
+    it.each(["material", "prompt"])("says when there is too much to read in the %s, and sends none of it", async (part) => {
+      await expect(ask({ [part]: "word ".repeat(3_000) }, "gpt-small")).rejects.toMatchObject({ kind: "invalid", message: expect.stringContaining("too much material") });
       expect(github.chats).toHaveLength(0);
     });
     it("answers several requests at once without mixing them up", async () => {
