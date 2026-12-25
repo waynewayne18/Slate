@@ -6,7 +6,8 @@ export function certificateFor(...hosts: string[]): { key: string; cert: string;
   const names = sequence(...hosts.map((host) => der(0x82, Buffer.from(host))));
   return {
     key: server.privateKey.export({ type: "pkcs8", format: "pem" }).toString(),
-    cert: certificate("Slate test server", server.publicKey, ca.privateKey, [extension("551d11", names)]),
+    // Its hosts, and that it is meant for a server. A Mac refuses one that doesn't say so.
+    cert: certificate("Slate test server", server.publicKey, ca.privateKey, [extension("551d11", names), extension("551d25", sequence(oid("2b06010505070301")))]),
     authority: certificate("Slate test authority", ca.publicKey, ca.privateKey, [extension("551d13", sequence(der(0x01, Buffer.of(0xff))), true)]),
   };
 }
