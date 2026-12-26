@@ -22,7 +22,7 @@ export function Gaps({ topic: { id, gaps, build }, reload }: TabProps) {
     let written = 0;
     try {
       // One after another, because a topic takes one job at a time.
-      for (const category of new Set(gaps.map((g) => g.categoryId))) written += await api.moreQuestions(id, category);
+      for (const category of new Set(gaps.map((g) => g.categoryId))) written += await api.writeMore(id, { what: "questions", categoryId: category });
       set({ busy: false, added: written });
     } catch (error) { set({ busy: false, problem: problemOf(error), ...(written ? { added: written } : {}) }); }
     reload();

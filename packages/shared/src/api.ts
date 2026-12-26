@@ -1,4 +1,4 @@
-import type { Attempt, BuildStatus, Card, ChatMessage, ConnectionInfo, Mode, NoteSection, Outline, Question, Session, Settings, Source, Topic } from "./domain.ts";
+import type { Attempt, BuildStatus, Card, ChatMessage, ConnectionInfo, Folder, Mode, NoteSection, Outline, Question, Session, Settings, Source, Topic } from "./domain.ts";
 
 /**
  * Everything the screens can ask for. It is described once and offered twice:
@@ -9,8 +9,15 @@ export interface Api {
   topics(): Promise<TopicSummary[]>;
   topic(topic: string): Promise<TopicDetail>;
   createTopic(name: string): Promise<Topic>;
-  renameTopic(topic: string, name: string): Promise<Topic>;
+  /** Changes what is given. An empty purpose or folder takes away the one it has. */
+  changeTopic(topic: string, change: TopicChange): Promise<Topic>;
   removeTopic(topic: string): Promise<void>;
+
+  folders(): Promise<Folder[]>;
+  createFolder(name: string): Promise<Folder>;
+  renameFolder(folder: string, name: string): Promise<Folder>;
+  /** Its topics stay, outside any folder. */
+  removeFolder(folder: string): Promise<void>;
 
   addText(topic: string, text: string, name?: string): Promise<Source>;
   addFile(topic: string, file: FileData): Promise<Source>;
@@ -20,14 +27,16 @@ export interface Api {
   sourceFile(topic: string, sourceId: string): Promise<FileData>;
   /** Keeps the file of a source that has only its words. It has to be the same file, because nothing new is made from it. */
   keepFile(topic: string, sourceId: string, file: FileData): Promise<Source>;
+  /** What the AI needs to know about new material before it can tell what to teach from it. Null if it can tell. */
+  doubt(topic: string): Promise<Doubt | null>;
   /** Starts turning new material into questions, cards and notes. It returns at once: follow it with `topic`. */
   build(topic: string): Promise<void>;
 
   cards(topic: string): Promise<Card[]>;
   notes(topic: string): Promise<NoteSection[]>;
   questions(topic: string): Promise<OpenQuestion[]>;
-  /** Writes what the `request` asks for, or without one, more variations for the topic's `gaps`. Returns how many were added. */
-  moreQuestions(topic: string, categoryId: string, request?: string): Promise<number>;
+  /** Adds to the cards or questions that are there, and returns how many were added. */
+  writeMore(topic: string, more: More): Promise<number>;
   exportCards(topic: string): Promise<FileData>;
   exportNotes(topic: string): Promise<FileData>;
 
@@ -68,10 +77,22 @@ export interface Api {
 }
 
 export type SessionMode = Exclude<Mode, "quickfire">;
+export type TopicChange = Partial<Pick<Topic, "name" | "purpose" | "folder">>;
+/** A question for the student, with answers that seem likely. */
+export interface Doubt { question: string; guesses: string[] }
+export interface More {
+  what: "cards" | "questions";
+  /** Without one, the whole topic. */
+  categoryId?: string;
+  /** What the student wants in particular. Without it, questions go first to the topic's `gaps`. */
+  request?: string;
+}
 export interface Coverage { covered: number; total: number }
 export interface TopicSummary extends Topic { sources: number; state: BuildStatus["state"]; coverage: Coverage }
 export interface TopicDetail extends Topic {
   sources: Source[]; outline: Outline; build: BuildStatus;
+  /** How much there is to study with. */
+  made: { questions: number; cards: number; notes: number };
   /** Ideas that the question bank has too few variations of, and concepts that it doesn't test at all. */
   gaps: { categoryId: string; idea: string }[];
 }

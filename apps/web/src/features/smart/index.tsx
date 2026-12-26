@@ -14,11 +14,11 @@ import "./smart.css";
 export function SmartQuestions({ topic, reload }: TabProps) {
   const api = useApi(), smart = usePlay(topic.id), { play } = smart;
   // A session can use questions that were written since this list was loaded, so a new one asks again.
-  const load = useLoad(() => Promise.all([api.questions(topic.id), api.cards(topic.id)]), topic.id, `${topic.build.done}/${play?.session.id}`);
+  const load = useLoad(() => Promise.all([api.questions(topic.id), api.cards(topic.id)]), topic.id, `${topic.made.questions}/${topic.made.cards}/${play?.session.id}`);
   if (!load.data) return <Page title="Smart questions"><Await load={load}>{() => null}</Await></Page>;
   const [questions, cards] = load.data;
   if (!questions.length) return <Page title="Smart questions"><NotReady topic={topic} reload={reload} what="questions" /></Page>;
-  if (!play) return <Welcome topic={topic} questions={questions} cards={cards} smart={smart} />;
+  if (!play) return <Welcome topic={topic} reload={reload} questions={questions} cards={cards} smart={smart} />;
   if (play.marked) return <End topic={topic} questions={questions} attempts={play.marked} onAgain={smart.begin} />;
   if (play.session.position === play.session.steps.length && !play.result) return <MarkingSession topic={topic} session={play.session} problem={play.problem} onAgain={() => smart.finish(play.session)} />;
   return <StepOnScreen topic={topic} questions={questions} cards={cards} play={play} smart={smart} />;

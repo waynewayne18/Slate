@@ -19,4 +19,3 @@
 .test-bar { z-index: 3; } .test-bar > .btn { margin-left: auto; }
 .test-warning { flex-basis: 100%; font-weight: 550; } .test-warning:empty { display: none; }
 .test-clock { display: inline-flex; align-items: center; gap: 8px; } .test-clock.late { padding: 4px 10px; background: var(--ink); color: var(--ground); }
-.test-check { width: min(480px, 100vw - 32px); padding: 24px; background: var(--panel); color: var(--ink); } .test-check[open] { display: grid; gap: 16px; margin: auto; } .test-check h2:focus { outline: 0; } .test-check::backdrop { background: color-mix(in srgb, var(--ground) 75%, transparent); }

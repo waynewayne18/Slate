@@ -1,6 +1,6 @@
 import type { z } from "zod";
 import type { AiProvider, AiRequest, TextRequest } from "@slate/core";
-import { CardsReply, NotesReply, OutlineReply, QuestionsReply } from "../src/content/schemas.ts";
+import { CardsReply, DoubtReply, NotesReply, OutlineReply, QuestionsReply } from "../src/content/schemas.ts";
 
 const none = { kind: "none" as const, value: "", alt: "" };
 const written = (prompt: string) => ({ type: "written" as const, difficulty: "easy" as const, prompt, options: [], answerIndex: -1, markScheme: [{ point: "says why", marks: 2 }], modelAnswer: "Because", figure: none });
@@ -15,6 +15,7 @@ export class FakeAi implements AiProvider {
   /** The mark scheme allows 2, so this also checks that a mark is capped. */
   marks: unknown = { points: [{ index: 0, awarded: 99, reason: "ok" }], feedback: "Good." };
   chat = "Hello there";
+  doubt: unknown = { unsure: false, question: "", guesses: [] };
   failOn?: unknown;
 
   asked(schema: unknown) { return this.calls.filter((c) => c.schema === schema); }
@@ -24,7 +25,8 @@ export class FakeAi implements AiProvider {
     const schema: unknown = request.schema;
     if (schema === this.failOn) throw new Error("stopped");
     const concepts = [...request.prompt.matchAll(/^- (.+): s$/gm)].map((m) => m[1]!);
-    const reply = schema === OutlineReply ? this.outlines.shift()
+    const reply = schema === DoubtReply ? this.doubt
+      : schema === OutlineReply ? this.outlines.shift()
       : schema === QuestionsReply ? { ideas: concepts.map((c) => ({ concept: c, idea: `why ${c}`, variants: [mcq(`${c} one`), written(`${c} two`), { ...mcq(`${c} broken`), answerIndex: 9 }] })) }
       : schema === CardsReply ? { cards: concepts.map((c) => ({ concept: c, front: `${c}?`, back: "=1+1" })) }
       : schema === NotesReply ? {

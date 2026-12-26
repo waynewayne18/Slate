@@ -4,7 +4,7 @@ Slate turns your lecture notes into flashcards, exam questions, revision notes a
 
 It runs on your own computer, with an AI you already have: ChatGPT, GitHub Copilot or a Claude API key.
 
-![Slate's first page. A box takes pasted notes and dropped files. Below it are five topics, each with a pixel creature that turns from blue to pink as the topic is learned.](docs/images/home.png)
+![Slate's first page. A box takes pasted notes and dropped files. Below it are a folder and five topics, each with a pixel creature that turns from blue to pink as the topic is learned.](docs/images/home.png)
 
 | A written answer and its marks | Notes, with Perry the tutor beside them |
 |---|---|
@@ -14,11 +14,11 @@ The pictures show sample topics.
 
 ## What it does
 
-- **Topics.** Paste your notes or drop in PDFs, Word files, slides, pictures and code. They stay in the topic, and open inside Slate to read and search. Each topic keeps its own material, questions, marks and chat.
+- **Topics.** Paste your notes or drop in PDFs, Word files, slides, pictures and code. They stay in the topic, and open inside Slate to read and search. Each topic keeps its own material, questions, marks and chat. If your AI can't tell what the material is for, it asks you once, and you can skip that. Put topics in folders to keep a year or a module together.
 - **Smart questions.** A few flashcards, questions on them, then questions from earlier cycles. How many cycles there are depends on your material, and a last round covers the whole session. Close Slate at any point and it carries on from the same step.
 - **Quickfire.** Endless questions on what you've covered, each marked at once. What you struggle with comes up more often.
-- **Flashcards.** Turn them, search them, or download them for Anki, Quizlet or Excel.
-- **Revise.** The whole topic explained in plain words, to read in Slate or download as a PDF. Anything that isn't from your own material is labelled, with a link to its source where there is one. Perry, the tutor beside the notes, explains things and writes more questions if you ask.
+- **Flashcards.** Turn them, search them, or download them for Anki, Quizlet or Excel. Press Make new flashcards or Make new questions whenever you want more, on the whole topic or one part of it.
+- **Revise.** The whole topic explained in plain words, to read in Slate or download as a PDF. Anything that isn't from your own material is labelled, with a link to its source where there is one. Perry, the tutor beside the notes, explains things and writes more questions and flashcards if you ask.
 - **Test.** A university-style paper on the whole topic. The timer is optional.
 - **Progress.** What you've covered, your marks, and what to work on first.
 
@@ -57,6 +57,7 @@ Everything Slate makes stays in one folder on your computer. In the app, choose 
 ```
 topics/<topic>/                                 material, flashcards, notes, sessions, answers and chat
 questions/<topic>/<category>/<concept>.json     the question bank
+folders.json                                    the names of your folders
 settings.json
 secrets.json, copilot/                          your keys and sign-ins: never share these
 trash/                                          topics you deleted, until you remove them yourself

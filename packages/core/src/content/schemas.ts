@@ -1,6 +1,12 @@
 import { z } from "zod";
 
 /** The shapes an AI replies in. They hold no ids of ours: `normalise.ts` gives those out and checks every value. */
+export const DoubtReply = z.object({
+  unsure: z.boolean(),
+  question: z.string().describe("Empty if you aren't unsure"),
+  guesses: z.array(z.string()).describe("Up to three likely answers of a few words each, empty if you aren't unsure"),
+});
+
 export const OutlineReply = z.object({
   categories: z.array(z.object({ name: z.string(), concepts: z.array(z.object({ name: z.string(), summary: z.string() })) })),
 });

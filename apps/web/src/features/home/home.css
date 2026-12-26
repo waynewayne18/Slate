@@ -6,6 +6,18 @@
 .picture-front { position: relative; width: min(100%, 608px); }
 
 .home-topics { width: min(100%, 1280px); margin: 0 auto; padding: 32px var(--gutter) 96px; display: grid; gap: 16px; }
+/* A folder's room hangs outside the column too, so that a topic over it has something to light up. */
+.home-folder { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin: 0 -12px; padding: 12px; } .home-folder.over { background: var(--ahead-wash); outline: var(--px) solid var(--ahead); outline-offset: calc(var(--px) * -1); }
+.home-folder-head { display: flex; align-items: center; gap: 4px 12px; border-bottom: var(--px) solid var(--raise); } .home-folder-head h3 { min-width: 0; } .home-folder-head > .small { flex: none; }
+.home-folder-head button[aria-expanded] { display: flex; align-items: center; gap: 8px; max-width: 100%; min-height: 48px; padding: 6px 8px 6px 0; border: 0; background: none; font: 400 var(--title-small)/1.2 var(--pixel); text-align: start; overflow-wrap: anywhere; cursor: pointer; } .home-folder-head button[aria-expanded]:hover { color: var(--ahead-text); } .home-folder-head bdi { min-width: 0; }
+.home-folder-head button[aria-expanded] .icon:first-child { color: var(--soft); }
+
+.home-tile { position: relative; height: 100%; }
+/* A real select lies over the icon, so its list, the keyboard and screen readers work as everywhere. */
+.home-move { position: absolute; top: 12px; right: 12px; display: grid; place-items: center; width: 44px; height: 44px; color: var(--soft); } .home-move:hover { background: var(--line); color: var(--ink); } .home-move:has(:focus-visible) { outline: 3px solid var(--ahead); }
+.home-move select { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; } .home-move option { background: var(--panel); color: var(--ink); }
+.home-list .home-tile { display: flex; align-items: center; } .home-list .home-topic { flex: 1; min-width: 0; } .home-list .home-move { position: relative; inset: auto; flex: none; }
+
 .home-topic { color: var(--ink); text-decoration: none; }
 .home-topic:hover { background: var(--raise); color: var(--ink); }
 .home-topic:is(:hover, :focus-visible) .creature { animation: hop 0.5s steps(5) 2; }

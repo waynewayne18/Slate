@@ -29,9 +29,11 @@ export async function createPreview({ samples, preparing = [], pace, connections
   const addSources = async (topic: string, { categories }: Sample, names = categories.map((c) => c.name)) => {
     for (const category of categories.filter((c) => names.includes(c.name))) await api.addText(topic, sourceText(category), category.source);
   };
+  const folderCalled = async (name: string) => (await api.folders()).find((f) => f.name === name) ?? api.createFolder(name);
   for (const sample of samples) {
     clock.set(Date.now() - (sample.diary ? 15 : 1) * DAY);
     const { id } = await api.createTopic(sample.name);
+    if (sample.folder) await api.changeTopic(id, { folder: (await folderCalled(sample.folder)).id });
     const add = async (names?: string[]) => { await addSources(id, sample, names); await builder.start(id); };
     if (sample.diary) await playDiary({ api, clock, random, add }, id, sample);
     else await add();

@@ -3,8 +3,17 @@ import { ErrorKind } from "./errors.ts";
 
 /** Everything stored on disk or sent over HTTP is described here, once. */
 
-export const Topic = z.object({ id: z.string(), name: z.string().min(1), createdAt: z.string() });
+export const Topic = z.object({
+  id: z.string(), name: z.string().min(1), createdAt: z.string(),
+  /** What the student says the material is for. Whatever the AI writes for the topic goes by it. */
+  purpose: z.string().optional(),
+  /** The id of the folder it is in. */
+  folder: z.string().optional(),
+});
 export type Topic = z.infer<typeof Topic>;
+
+export const Folder = z.object({ id: z.string(), name: z.string().min(1) });
+export type Folder = z.infer<typeof Folder>;
 
 export const Source = z.object({
   id: z.string(), name: z.string(), addedAt: z.string(), characters: z.number(),
@@ -139,13 +148,15 @@ export const Settings = z.object({
   showMarks: z.enum(["immediately", "at-end"]),
   sidebarLocked: z.boolean(),
   topicView: z.enum(["grid", "list"]),
+  /** The ids of folders whose topics are hidden. */
+  closedFolders: z.array(z.string()),
   /** Whether Slate may go online by itself, when it opens, to look for a new version. */
   lookForUpdates: z.boolean(),
   /** Messages that are shown once and have been read. */
   dismissed: z.array(z.string()),
 });
 export type Settings = z.infer<typeof Settings>;
-export const defaultSettings: Settings = { connection: "", models: {}, theme: "dark", colors: "pink-blue", showMarks: "immediately", sidebarLocked: false, topicView: "grid", lookForUpdates: false, dismissed: [] };
+export const defaultSettings: Settings = { connection: "", models: {}, theme: "dark", colors: "pink-blue", showMarks: "immediately", sidebarLocked: false, topicView: "grid", closedFolders: [], lookForUpdates: false, dismissed: [] };
 
 /** One way of reaching an AI, as the Settings page shows it. */
 export const ConnectionInfo = z.object({

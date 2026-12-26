@@ -1,6 +1,6 @@
 import { useRef } from "react";
 import { flushSync } from "react-dom";
-import type { BuildStatus } from "@slate/shared";
+import type { BuildStatus, Folder, TopicSummary } from "@slate/shared";
 import { isWaiting, usePrepare } from "../features/prepare.tsx";
 import { Settings } from "../features/settings/settings.tsx";
 import { tabs, type TabProps } from "../features/tabs.ts";
@@ -16,14 +16,16 @@ import { useTitle } from "./use-title.ts";
 import "./shell.css";
 
 const POLL_MS = 2500;
+const NONE: [TopicSummary[], Folder[]] = [[], []];
 
 /** One topic: the sidebar, how far its preparation has got, and the tab that is open. Settings opens here too, so the sidebar stays. */
 export function Workspace({ topic, tab: tabId }: { topic: string; tab: string }) {
   const api = useApi(), { settings } = useSettings();
   const edge = useEdge();
   const opener = useRef<HTMLButtonElement>(null), main = useRef<HTMLElement>(null);
-  const load = useLoad(() => api.topic(topic), topic), detail = load.data;
-  const topics = useLoad(api.topics, "topics", `${topic}/${tabId}/${detail?.name}/${detail?.build.state}`).data ?? [];
+  // Perry can have added something since the last tab.
+  const load = useLoad(() => api.topic(topic), topic, tabId), detail = load.data;
+  const [topics, folders] = useLoad(() => Promise.all([api.topics(), api.folders()]), "topics", `${topic}/${tabId}/${detail?.name}/${detail?.folder}/${detail?.build.state}`).data ?? NONE;
   const running = detail?.build.state === "running";
   useRepeat(load.reload, POLL_MS, running);
   const inSettings = tabId === "settings", tab = tabs.find((t) => t.id === tabId) ?? tabs[0]!;
@@ -36,7 +38,7 @@ export function Workspace({ topic, tab: tabId }: { topic: string; tab: string })
   const choose = () => { edge.change(false); main.current?.focus(); };
   const progress = running && <Underway build={detail.build} />;
   return <div className={settings.sidebarLocked ? "workspace locked" : "workspace"}>
-    <Sidebar topic={topic} tab={inSettings ? tabId : tab.id} topics={topics} edge={edge} opener={opener} onChoose={choose}>{progress}</Sidebar>
+    <Sidebar topic={topic} tab={inSettings ? tabId : tab.id} topics={topics} folders={folders} edge={edge} opener={opener} onChoose={choose}>{progress}</Sidebar>
     <main ref={main} tabIndex={-1}>
       <div className="topbar">
         <button ref={opener} className="topbar-menu" aria-label={`${detail?.name ?? ""} Open the sidebar`} aria-expanded={edge.open} aria-controls="sidebar" onClick={openByHand}><Icon name="menu" />{detail && <><TopicCreature topic={topics.find((t) => t.id === topic)} size={32} /><strong><bdi>{detail.name}</bdi></strong></>}</button>

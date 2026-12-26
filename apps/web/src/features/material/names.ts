@@ -1,4 +1,4 @@
-export const LONGEST_TOPIC = 80;
+export const LONGEST_TOPIC = 80, LONGEST_PURPOSE = 300;
 const LONGEST = 60;
 
 /** "COMP2321_week-3 (1).pdf" becomes "COMP2321 week 3", and "02 - Paging.pdf" becomes "Paging". */

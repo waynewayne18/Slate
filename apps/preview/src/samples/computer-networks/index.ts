@@ -4,7 +4,7 @@ import { network } from "./network.ts";
 import { transport } from "./transport.ts";
 
 export const computerNetworks: Sample = {
-  name: "Computer networks",
+  name: "Computer networks", folder: "Year 2",
   categories: [transport, network, application],
   diary: [
     { daysAgo: 13, time: "16:20", add: [transport.name] },

@@ -10,8 +10,9 @@ export interface Pace { mark: number; word: number; questions: number; part: num
 const INSTANT: Pace = { mark: 0, word: 0, questions: 0, part: 0, partsAtOnce: Infinity };
 const wait = (ms: number) => ms ? new Promise((done) => setTimeout(done, ms)) : undefined;
 
-/** How the core's prompts in content/prompts.ts say that a student asked for more, and that an idea has too few questions. */
-const ASKED = "The student asked for this in particular: ", SAME_IDEAS = "More variations of exactly these ideas";
+/** How the core's prompts in content/prompts.ts say that a student asked for more, that an idea has too few questions, and that it isn't clear yet what new material is. */
+const ASKED = "The student asked for this in particular: ", SAME_IDEAS = "More variations of exactly these ideas", MORE_CARDS = "The student already has the cards below", UNKNOWN = "A student has just added this material";
+const DOUBT = { unsure: true, question: "The preview has no AI, so it can't tell what this is. In the app, your AI asks only when it isn't sure. Which of these is closest?", guesses: ["Revision for an exam", "Notes from a lecture", "A project I'm working on"] };
 
 /** Stands in for an AI. It hands over the samples when the app asks for content, marks by matching words, and chats from the sample notes. */
 export class PreviewAi implements AiProvider {
@@ -28,11 +29,12 @@ export class PreviewAi implements AiProvider {
   /** Each schema takes the fields it knows and drops the rest, so one object can answer every kind of request. */
   async generate<T extends z.ZodType>({ schema, prompt, material = "" }: AiRequest & { schema: T }): Promise<z.infer<T>> {
     if (prompt.startsWith("{")) return schema.parse(await this.marks(JSON.parse(prompt) as Scheme));
+    if (prompt.startsWith(UNKNOWN)) return schema.parse(DOUBT);
     const category = this.about(prompt)[0];
     if (!category) return schema.parse({ categories: this.outline(material) });
     const concepts = category.concepts.filter((x) => prompt.includes(line(x))), ideas = newIdeas(category.name, concepts, prompt);
     await this.nextPart(prompt);
-    return schema.parse({ ideas, cards: concepts.flatMap((x) => x.cards.map(([front, back]) => ({ concept: x.name, front, back }))), ...notesOf(category) });
+    return schema.parse({ ideas, cards: prompt.includes(MORE_CARDS) ? ideas.flatMap(toCards) : concepts.flatMap((x) => x.cards.map(([front, back]) => ({ concept: x.name, front, back }))), ...notesOf(category) });
   }
 
   async text({ system, prompt, web, onText }: TextRequest): Promise<string> {
@@ -54,7 +56,7 @@ export class PreviewAi implements AiProvider {
     return mark(scheme, (point) => this.patterns.get(point));
   }
   private async nextPart(prompt: string): Promise<void> {
-    if (prompt.includes(ASKED)) return void await wait(this.pace.questions);
+    if (prompt.includes(ASKED) || prompt.includes(MORE_CARDS)) return void await wait(this.pace.questions);
     if (this.pace.partsAtOnce-- <= 0) await (this.queue = this.queue.then(() => wait(this.pace.part)));
   }
 }
@@ -71,7 +73,7 @@ function newIdeas(category: string, concepts: SampleConcept[], prompt: string) {
   if (first.length) return first;
   const named = concepts.filter((x) => request.toLowerCase().includes(x.name.toLowerCase()));
   const spare = pick(named.length ? named : concepts, (x) => (x.spare ?? []).filter((i) => isNew(i) || (sameIdeas && request.includes(i.idea))));
-  if (!spare.length && !sameIdeas) throw new SlateError(`The preview has no more questions on ${named[0]?.name ?? category}. In the app, your AI writes new ones.`, "unavailable");
+  if (!spare.length && !sameIdeas) throw new SlateError(`The preview has nothing more on ${named[0]?.name ?? category}. In the app, your AI writes new ones.`, "unavailable");
   return spare;
 }
 
@@ -84,6 +86,8 @@ const toVariant = (q: SampleQuestion) => ({
   ...("points" in q ? { type: "written", options: [], answerIndex: -1, markScheme: q.points.map(([point, marks]) => ({ point, marks })), modelAnswer: q.model }
     : { type: "mcq", options: [q.right, ...q.wrong], answerIndex: 0, markScheme: [], modelAnswer: q.why }),
 });
+/** The samples hold no spare cards, so a student who asks for more gets a question on each idea as a card. */
+const toCards = ({ concept, variants }: ReturnType<typeof newIdeas>[number]) => variants.filter((q) => q.type === "mcq" && !/\b(these|following)\b/i.test(q.prompt)).slice(0, 1).map((q) => ({ concept, front: q.prompt, back: q.options[0]! }));
 const EMPTY = { text: "", items: [], sourceTitle: "", sourceUrl: "" };
 const allNotes = (c: SampleCategory) => [...(c.intro ?? []), ...c.concepts.flatMap((x) => x.notes)];
 const notesOf = (c: SampleCategory) => ({ blocks: allNotes(c).map((block) => ({ ...EMPTY, ...block })), related: c.related.map((r) => ({ ...EMPTY, ...r })) });

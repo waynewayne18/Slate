@@ -4,6 +4,7 @@ import type { Entry } from "./diary.ts";
 /** A topic written by hand. The pretend AI hands it to the real builder, which checks and files it like any other. */
 export interface Sample {
   name: string;
+  folder?: string;
   categories: SampleCategory[];
   /** What a student has done with it so far. Without one, everything is added at once and nothing is answered. */
   diary?: Entry[];

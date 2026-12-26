@@ -21,6 +21,7 @@ export function httpApi(base = ""): Api {
     return call(method, `${path}?${new URLSearchParams({ name, type })}`, data);
   };
   const at = (topic: string, rest = "") => `/topics/${encodeURIComponent(topic)}${rest}`;
+  const folder = (id: string) => `/folders/${encodeURIComponent(id)}`;
   const source = (topic: string, id: string, rest: string) => at(topic, `/sources/${encodeURIComponent(id)}/${rest}`);
   const session = (topic: string, id: string, rest: string) => at(topic, `/sessions/${encodeURIComponent(id)}/${rest}`);
 
@@ -28,20 +29,26 @@ export function httpApi(base = ""): Api {
     topics: () => get("/topics"),
     topic: (topic) => get(at(topic)),
     createTopic: (name) => post("/topics", { name }),
-    renameTopic: (topic, name) => call("PATCH", at(topic), { name }),
+    changeTopic: (topic, change) => call("PATCH", at(topic), change),
     removeTopic: (topic) => call("DELETE", at(topic), {}),
+
+    folders: () => get("/folders"),
+    createFolder: (name) => post("/folders", { name }),
+    renameFolder: (id, name) => call("PATCH", folder(id), { name }),
+    removeFolder: (id) => call("DELETE", folder(id), {}),
 
     addText: (topic, text, name) => post(at(topic, "/texts"), { text, name }),
     addFile: (topic, file) => upload("POST", at(topic, "/files"), file),
     sourceText: async (topic, id) => (await send(`${base}/api${source(topic, id, "text")}`, {})).text(),
     sourceFile: (topic, id) => download(source(topic, id, "file")),
     keepFile: (topic, id, file) => upload("PUT", source(topic, id, "file"), file),
+    doubt: (topic) => post(at(topic, "/doubt")),
     build: (topic) => post(at(topic, "/build")),
 
     cards: (topic) => get(at(topic, "/cards")),
     notes: (topic) => get(at(topic, "/notes")),
     questions: (topic) => get(at(topic, "/questions")),
-    moreQuestions: (topic, categoryId, request) => post(at(topic, "/questions"), { categoryId, request }),
+    writeMore: (topic, more) => post(at(topic, "/more"), more),
     exportCards: (topic) => download(at(topic, "/cards.csv")),
     exportNotes: (topic) => download(at(topic, "/notes.pdf")),
 

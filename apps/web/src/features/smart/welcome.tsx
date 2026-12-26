@@ -6,17 +6,19 @@ import { useSettings } from "../../app/settings.tsx";
 import { useAction, useLoad } from "../../app/use-load.ts";
 import { Await, Button, Notice, Page } from "../../ui/index.tsx";
 import { attemptsOf, marks, MissingAi, outOf, PastSessions, ProblemNotice, Result, when } from "../../ui/question/index.tsx";
+import { MoreButton, MoreNews } from "../more/index.tsx";
+import type { TabProps } from "../tabs.ts";
 import { roundName, stepName } from "./plan.ts";
 import { SessionMap } from "./session-map.tsx";
 import type { usePlay } from "./use-play.ts";
 
-interface WelcomeProps { topic: TopicDetail; questions: readonly OpenQuestion[]; cards: readonly Card[]; smart: ReturnType<typeof usePlay> }
+interface WelcomeProps extends TabProps { questions: readonly OpenQuestion[]; cards: readonly Card[]; smart: ReturnType<typeof usePlay> }
 
 /** What the tab shows until the student starts or carries on. */
-export function Welcome({ topic, questions, cards, smart }: WelcomeProps) {
+export function Welcome({ topic, reload, questions, cards, smart }: WelcomeProps) {
   const api = useApi();
   const load = useLoad(() => Promise.all([api.currentSession(topic.id, "smart"), api.sessions(topic.id), api.attempts(topic.id)]), topic.id);
-  return <Page title="Smart questions"><Await load={load}>{([current, sessions, attempts]) => current
+  return <Page title="Smart questions" actions={<MoreButton topic={topic} reload={reload} what="questions" />}><MoreNews topic={topic} reload={reload} /><Await load={load}>{([current, sessions, attempts]) => current
     ? <CarryOn session={current} questions={questions} attempts={attempts} onOpen={() => smart.show({ session: current })} />
     : <><Start topic={topic} questions={questions} cards={cards} onStart={smart.begin} />
         <LastSession sessions={sessions} attempts={attempts} onOpen={(session) => smart.show({ session, marked: attemptsOf(session, attempts) })} /></>}</Await></Page>;

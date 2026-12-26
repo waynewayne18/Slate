@@ -5,6 +5,7 @@ import { saveFile } from "../../app/save-file.ts";
 import { useKept } from "../../app/use-kept.ts";
 import { useAction, useLoad } from "../../app/use-load.ts";
 import { Await, Button, Choice, Notice, Page } from "../../ui/index.tsx";
+import { MoreButton, MoreNews } from "../more/index.tsx";
 import { NotReady } from "../not-ready.tsx";
 import type { TabProps } from "../tabs.ts";
 import { AllCards } from "./all-cards.tsx";
@@ -21,13 +22,14 @@ const START: Place = { view: "deck", category: "", card: "" };
 
 export function Flashcards({ topic, reload }: TabProps) {
   const api = useApi();
-  const load = useLoad(() => api.cards(topic.id), topic.id, topic.build.done);
+  const load = useLoad(() => api.cards(topic.id), topic.id, topic.made.cards);
   const [{ view, category, order, card }, setPlace] = useKept(`flashcards/${topic.id}`, START);
   const change = (patch: Partial<Place>) => setPlace((place) => ({ ...place, ...patch }));
   const [saved, setSaved] = useState(false);
   const download = useAction(async () => { saveFile(await api.exportCards(topic.id)); setSaved(true); });
 
-  return <div {...useMouse()}><Page title="Flashcards" actions={load.data?.length ? <Button icon="download" disabled={download.busy} onClick={download.run}>Download for Anki, Quizlet or Excel</Button> : null}>
+  return <div {...useMouse()}><Page title="Flashcards" actions={load.data?.length ? <><MoreButton key={category} topic={topic} reload={reload} what="cards" category={category} /><Button icon="download" title="For Anki, Quizlet or Excel" disabled={download.busy} onClick={download.run}>Download</Button></> : null}>
+    <MoreNews topic={topic} reload={reload} here="cards" />
     {download.error && <Notice role="alert">{download.error}</Notice>}
     {saved && <Notice><div className="row"><span className="grow">Saved. In Anki, open it with File, then Import. For Quizlet, open it in Excel and copy both columns into Import.</span><Button look="quiet" icon="close" aria-label="Close this message" onClick={() => setSaved(false)} /></div></Notice>}
     <Await load={load}>{(cards) => {

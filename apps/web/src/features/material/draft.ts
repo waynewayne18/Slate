@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { SlateError, type Api, type ErrorKind } from "@slate/shared";
+import { SlateError, type Api, type Doubt, type ErrorKind } from "@slate/shared";
 import type { Problem } from "../../app/problem.ts";
 import { headingOf, nameFromFile, nameFromText } from "./names.ts";
 import { readFile, whyNot } from "./read-file.ts";
@@ -15,8 +15,13 @@ export interface DraftState {
   /** The topic it goes into. A new one is made only once, however often adding is tried. */
   topic?: string;
   busy: boolean;
+  /** Everything is in, and the AI is finding out what it is. */
+  reading?: boolean;
   problem?: Problem;
 }
+
+/** An AI that takes longer than this to say whether it knows what the material is isn't waited for. */
+const LONGEST_READ_MS = 30_000;
 
 /** Material that is being put together. What went in stays marked as added, so trying again after a failure sends only the rest. */
 export class Draft {
@@ -40,8 +45,11 @@ export class Draft {
   addFiles(files: readonly File[]) { this.set({ parts: [...this.state.parts, ...files.map((file) => this.part(file.name, file, whyNot(file)))] }); }
   remove(id: number) { this.set({ parts: this.state.parts.filter((p) => p.id !== id) }); }
 
-  /** Adds everything and starts preparing it. Returns the topic's id, or nothing if some of it needs the student first. */
-  async send(api: Api): Promise<string | undefined> {
+  /**
+   * Adds everything and starts preparing it. When the AI can't tell what the material is for, `ask` puts that to the student, who may leave the answer empty.
+   * Returns the topic's id, or nothing if some of it needs the student first.
+   */
+  async send(api: Api, ask: (doubt: Doubt) => Promise<string>): Promise<string | undefined> {
     const { busy, text, parts } = this.state;
     if (busy) return undefined;
     const typed = text.trim() ? [this.part(nameFromText(text), text)] : [];
@@ -50,6 +58,7 @@ export class Draft {
       const topic = await this.openTopic(api);
       const problem = await this.sendParts(api, topic);
       if (problem) { this.set({ problem }); return undefined; }
+      await this.explain(api, topic, ask);
       // Everything is saved by now. If this fails, the topic's own page says so and offers it again.
       await api.build(topic).catch(() => undefined);
       // What was typed or dropped in the meantime stays for the next go.
@@ -58,14 +67,22 @@ export class Draft {
     } catch (error) {
       this.set({ problem: { message: (error as Error).message, kind: kindOf(error) } });
       return undefined;
-    } finally { this.set({ busy: false }); }
+    } finally { this.set({ busy: false, reading: false }); }
+  }
+
+  /** The topic can do without an answer, so nothing that goes wrong here stops it. */
+  private async explain(api: Api, topic: string, ask: (doubt: Doubt) => Promise<string>): Promise<void> {
+    this.set({ reading: true });
+    const doubt = await Promise.race([api.doubt(topic).catch(() => null), new Promise<null>((done) => { setTimeout(done, LONGEST_READ_MS, null); })]);
+    const purpose = doubt && (await ask(doubt)).trim();
+    if (purpose) await api.changeTopic(topic, { purpose }).catch(() => undefined);
   }
 
   private async openTopic(api: Api): Promise<string> {
     if (this.into) return this.into;
     const name = topicName(this.state).trim();
     if (this.state.topic) {
-      try { return (await api.renameTopic(this.state.topic, name)).id; } catch (error) {
+      try { return (await api.changeTopic(this.state.topic, { name })).id; } catch (error) {
         if (kindOf(error) !== "missing") throw error;
         // It was deleted since the last try, and what had been added went with it.
         this.set({ parts: this.state.parts.map((p): Part => ({ ...p, state: "waiting" })) });

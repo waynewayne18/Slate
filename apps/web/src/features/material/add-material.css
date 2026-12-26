@@ -36,6 +36,8 @@
 /* The stepped corners would cut off a ring round the outside. */
 .adder-go:focus-visible { outline-color: var(--on-color); outline-offset: -12px; } .adder-part .btn:focus-visible { outline-offset: -3px; }
 
+.adder-guesses { display: flex; flex-wrap: wrap; gap: 6px; } .adder-guesses .btn { text-align: start; } .adder-guesses .btn[aria-pressed="true"] { --fill: var(--ahead); --edge-below: var(--ahead-deep); color: var(--on-color); }
+
 .adder-drop { position: absolute; inset: 0; display: grid; place-items: center; background: var(--ahead); color: var(--on-color); font: 400 var(--title-large)/1.2 var(--pixel); }
 
 @media (max-width: 560px) {

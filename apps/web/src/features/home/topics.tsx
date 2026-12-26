@@ -1,37 +1,51 @@
-import type { TopicSummary } from "@slate/shared";
+import { useState } from "react";
+import type { Folder, TopicSummary } from "@slate/shared";
 import { useApi } from "../../app/api-context.tsx";
+import { byFolder } from "../../app/by-folder.ts";
 import { colorNames } from "../../app/color-names.ts";
-import { Link } from "../../app/router.tsx";
 import { useSettings } from "../../app/settings.tsx";
-import { useLoad, useRepeat } from "../../app/use-load.ts";
-import { Await, Blocks, Button, Creature } from "../../ui/index.tsx";
+import { useAction, useLoad, useRepeat } from "../../app/use-load.ts";
+import { Await, Button, Notice } from "../../ui/index.tsx";
 import { draftFor, topicName, useDraft } from "../material/draft.ts";
+import { DropPlace } from "./drag.tsx";
+import { EditFolder, FolderHead, NewFolder } from "./folders.tsx";
+import { OnItsProgress, Tile } from "./tile.tsx";
 
 const POLL_MS = 5000;
 
-/** Every topic, as a grid or a list. */
+/** Every topic, as a grid or a list, with the folders first. */
 export function Topics() {
-  const api = useApi(), { settings: { topicView }, change } = useSettings();
-  const load = useLoad(api.topics, "topics");
-  useRepeat(load.reload, POLL_MS, Boolean(load.data?.some((t) => t.state === "running")));
+  const api = useApi(), { settings: { topicView, closedFolders }, change } = useSettings();
+  const load = useLoad(() => Promise.all([api.topics(), api.folders()]), "topics"), { data, reload } = load;
+  useRepeat(reload, POLL_MS, Boolean(data?.[0].some((t) => t.state === "running")));
+  const [asking, setAsking] = useState<"new" | Folder>(), done = () => { setAsking(undefined); reload(); };
+  const move = useAction(async (topic: string, folder: string) => { await api.changeTopic(topic, { folder }); reload(); });
+  const toggle = (id: string) => change({ closedFolders: closedFolders.includes(id) ? closedFolders.filter((other) => other !== id) : [...closedFolders, id] });
   const other = topicView === "grid" ? "list" : "grid";
+
   return <section className="home-topics">
-    <header className="row"><h2>Your topics</h2>{Boolean(load.data?.length) && <Button className="push" look="quiet" icon={other === "grid" ? "topics" : "list"} onClick={() => change({ topicView: other })}>Show as a {other}</Button>}</header>
-    <Await load={load}>{(topics) => topics.length ? <ul className={`home-${topicView}`}>{topics.map((topic) => <li key={topic.id}><Topic topic={topic} size={topicView === "grid" ? 96 : 48} /></li>)}</ul> : <None />}</Await>
+    <header className="row"><h2>Your topics</h2>{Boolean(data?.[0].length || data?.[1].length) && <div className="row push"><Button look="quiet" icon="folder" onClick={() => setAsking("new")}>New folder</Button><Button look="quiet" icon={other === "grid" ? "topics" : "list"} onClick={() => change({ topicView: other })}>Show as a {other}</Button></div>}</header>
+    {move.error && <Notice role="alert">{move.error}</Notice>}
+    <Await load={load}>{([topics, folders]) => {
+      if (!topics.length && !folders.length) return <None />;
+      const { filled, loose } = byFolder(topics, folders);
+      const tiles = (inside: TopicSummary[]) => <ul className={`home-${topicView}`}>{inside.map((topic) => <li key={topic.id}><Tile topic={topic} folders={folders} size={topicView === "grid" ? 96 : 48} onMove={(folder) => void move.run(topic.id, folder)} /></li>)}</ul>;
+      if (!folders.length) return tiles(loose);
+      return <>
+        {filled.map(({ folder, topics: inside }) => {
+          const open = !closedFolders.includes(folder.id);
+          return <DropPlace key={folder.id} onDrop={(topic) => void move.run(topic, folder.id)}>
+            <FolderHead folder={folder} count={inside.length} open={open} onToggle={() => toggle(folder.id)} onEdit={() => setAsking(folder)} />
+            {open && (inside.length ? tiles(inside) : <p className="soft">Nothing in here yet. Drag a topic onto this folder, or use the folder button beside a topic.</p>)}
+          </DropPlace>;
+        })}
+        {loose.length > 0 && <DropPlace onDrop={(topic) => void move.run(topic, "")}><h3>Not in a folder</h3>{tiles(loose)}</DropPlace>}
+      </>;
+    }}</Await>
+    {asking === "new" && <NewFolder onDone={done} />}
+    {asking && asking !== "new" && <EditFolder folder={asking} onDone={done} />}
   </section>;
 }
-
-function Topic({ topic: { id, name, state, sources, coverage: { covered, total } }, size }: { topic: TopicSummary; size: number }) {
-  const status = state === "running" ? "Still being prepared" : state === "failed" ? "Preparing stopped" : total ? `${covered} of ${total} concepts covered` : sources ? "Not prepared yet" : "No material yet";
-  return <Link className="home-topic" to={{ screen: "topic", topic: id, tab: "" }}>
-    <OnItsProgress name={name} covered={covered} total={total} size={size} />
-    <strong title={name}><bdi>{name}</bdi></strong>
-    <span className="home-status">{status}</span>
-  </Link>;
-}
-
-/** A creature standing on the blocks that show how much of its topic is covered. The words beside it say the same. */
-const OnItsProgress = ({ name, covered, total, size }: { name: string; covered: number; total: number; size: number }) => <><Creature name={name} fill={total ? covered / total : 0} size={size} /><span className="home-blocks" aria-hidden="true"><Blocks value={covered} max={total} label="" /></span></>;
 
 /** Nothing to list yet, so this shows what will be here, with the creature of the topic that is being named above. */
 function None() {

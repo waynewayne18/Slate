@@ -78,9 +78,13 @@ async function toFigure(v: Variant, findImage: FindImage): Promise<Figure | unde
   return found ? { kind: "image", alt, ...found } : "missing";
 }
 
-export function toCards(category: Category, reply: z.infer<typeof CardsReply>): Card[] {
+/** Leaves out a card that asks the same as one before it. */
+export function toCards(category: Category, reply: z.infer<typeof CardsReply>, existing: readonly Card[]): Card[] {
+  const asked = new Set(existing.map((c) => nameKey(c.front)));
   return reply.cards.flatMap((c) => {
-    const concept = byName(category.concepts, c.concept);
+    const concept = byName(category.concepts, c.concept), key = nameKey(c.front);
+    if (asked.has(key)) return [];
+    asked.add(key);
     return concept ? [{ id: crypto.randomUUID(), conceptId: concept.id, front: c.front, back: c.back }] : [];
   });
 }

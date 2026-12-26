@@ -303,7 +303,7 @@ it("renames and removes a topic without touching the others", async () => {
   const other = await store.createTopic("Computer networks");
   expect(other.id).toBe("computer-networks-2");
   expect(await store.cards(other.id)).toEqual([]);
-  await store.renameTopic((await store.topic(T))!, "Networks");
+  await store.changeTopic(T, { name: "Networks" });
   expect((await store.topics()).map((t) => t.name)).toEqual(["Computer networks", "Networks"]);
   await store.removeTopic(T);
   expect((await store.topics()).map((t) => t.id)).toEqual([other.id]);

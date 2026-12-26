@@ -1,10 +1,12 @@
 import { SlateError, type Api, type OpenQuestion, type Question, type Source, type Topic } from "@slate/shared";
 import { reviewedConcepts, type Random } from "@slate/engine";
 import { ContentBuilder } from "./content/builder.ts";
+import { findDoubt } from "./content/material.ts";
 import { cardsToCsv } from "./content/cards-csv.ts";
 import { findGaps } from "./content/normalise.ts";
 import { isNewer } from "./newer.ts";
 import type { Connections, Files, FindImage, FindRelease, GetProvider, MakePdf, ReadUpload } from "./ports.ts";
+import { FolderStore } from "./storage/folder-store.ts";
 import { SettingsStore } from "./storage/settings-store.ts";
 import { TopicStore } from "./storage/topic-store.ts";
 import { StudyService } from "./study/study-service.ts";
@@ -22,7 +24,7 @@ export interface SlateDeps {
 /** The whole app without its screens. Give it adapters for the outside world and it answers everything in `Api`. */
 export function createSlate({ files, connections, readUpload, makePdf, findImage, findRelease, version, random = Math.random, now = Date.now, onBug = console.error }: SlateDeps): Api {
   const settings = new SettingsStore(files);
-  const store = new TopicStore(files, now);
+  const store = new TopicStore(files, now), folders = new FolderStore(files);
   const getProvider: GetProvider = async () => {
     const { connection, models } = await settings.get();
     // A program that was already signed in works without being picked first.
@@ -44,6 +46,10 @@ export function createSlate({ files, connections, readUpload, makePdf, findImage
     if (!source) throw new SlateError("That material isn't in this topic.", "missing");
     return source;
   };
+  const knownFolder = async (id: string): Promise<string> => {
+    if (!(await folders.all()).some((f) => f.id === id)) throw new SlateError("That folder doesn't exist.", "missing");
+    return id;
+  };
   /** Every call on a topic checks that the topic exists first. */
   const on = <A extends unknown[], R>(work: (topic: string, ...rest: A) => Promise<R>) => async (id: string, ...rest: A): Promise<R> => work((await known(id)).id, ...rest);
 
@@ -55,15 +61,27 @@ export function createSlate({ files, connections, readUpload, makePdf, findImage
     })),
     topic: async (id) => {
       const topic = await known(id);
-      const [sources, outline, build, questions] = await Promise.all([store.sources(id), store.outline(id), builder.status(id), store.questions(id)]);
-      return { ...topic, sources, outline, build, gaps: outline.categories.flatMap((c) => findGaps(c, questions).map((idea) => ({ categoryId: c.id, idea }))) };
+      const [sources, outline, build, questions, cards, notes] = await Promise.all([store.sources(id), store.outline(id), builder.status(id), store.questions(id), store.cards(id), store.notes(id)]);
+      return { ...topic, sources, outline, build, made: { questions: questions.length, cards: cards.length, notes: notes.length }, gaps: outline.categories.flatMap((c) => findGaps(c, questions).map((idea) => ({ categoryId: c.id, idea }))) };
     },
     createTopic: (name) => store.createTopic(name),
-    renameTopic: async (id, name) => store.renameTopic(await known(id), name),
+    changeTopic: on(async (topic, change) => {
+      if (change.folder) await knownFolder(change.folder);
+      return store.changeTopic(topic, change);
+    }),
     removeTopic: on(async (topic) => {
       if (builder.busy(topic)) throw new SlateError("Slate is still writing for this topic. Delete it when that has finished.", "conflict");
       await store.removeTopic(topic);
     }),
+
+    folders: () => folders.all(),
+    createFolder: (name) => folders.create(name),
+    renameFolder: async (id, name) => folders.rename(await knownFolder(id), name),
+    removeFolder: async (id) => {
+      await knownFolder(id);
+      for (const topic of await store.topics()) if (topic.folder === id) await store.changeTopic(topic.id, { folder: "" });
+      await folders.remove(id);
+    },
 
     addText: on((topic, text, name = "Pasted text") => store.addSource(topic, name, text)),
     addFile: on(async (topic, file) => {
@@ -82,6 +100,7 @@ export function createSlate({ files, connections, readUpload, makePdf, findImage
       if (withoutSpace(text) !== withoutSpace((await store.sourceText(topic, source)) ?? "")) throw differs;
       return store.keepFile(topic, source, { ...file, type });
     }),
+    doubt: on(async (topic) => findDoubt(await getProvider(), store, topic)),
     build: on(async (topic) => {
       if (!(await store.sources(topic)).length) throw new SlateError("Add some material first.", "conflict");
       if (builder.busy(topic)) throw new SlateError("Slate is still writing for this topic. Try again when that has finished.", "conflict");
@@ -93,11 +112,7 @@ export function createSlate({ files, connections, readUpload, makePdf, findImage
     cards: on((topic) => store.cards(topic)),
     notes: on((topic) => store.notes(topic)),
     questions: on(async (topic) => (await store.questions(topic)).map(withoutAnswer)),
-    moreQuestions: on(async (topic, categoryId, request) => {
-      const category = (await store.outline(topic)).categories.find((c) => c.id === categoryId);
-      if (!category) throw new SlateError("That category doesn't exist.", "missing");
-      return builder.moreQuestions(topic, category, request);
-    }),
+    writeMore: on((topic, more) => builder.writeMore(topic, more)),
     exportCards: async (id) => ({ name: `${(await known(id)).name} flashcards.csv`, type: "text/csv", data: new TextEncoder().encode(cardsToCsv(await store.cards(id))) }),
     exportNotes: async (id) => { const { name } = await known(id); return { name: `${name} notes.pdf`, type: "application/pdf", data: await makePdf(name, await store.notes(id)) }; },
 

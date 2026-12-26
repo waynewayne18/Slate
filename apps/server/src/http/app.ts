@@ -7,7 +7,7 @@ import { guard } from "./guard.ts";
 import { Refusal, toProblem } from "./problems.ts";
 import { settingsRoutes } from "./settings.ts";
 import { studyRoutes } from "./study.ts";
-import { topicRoutes } from "./topics.ts";
+import { folderRoutes, topicRoutes } from "./topics.ts";
 
 /** `Api` over HTTP, and the built screens that use it. With a `key`, only for a window that knows it. */
 export function createApp(slate: Api, web: string, key?: string): FastifyInstance {
@@ -19,6 +19,7 @@ export function createApp(slate: Api, web: string, key?: string): FastifyInstanc
   guard(app, key);
 
   app.addHook("onSend", async (request, reply) => { if (request.url.startsWith("/api/")) reply.header("cache-control", "no-store"); });
+  folderRoutes(app, slate);
   topicRoutes(app, slate);
   studyRoutes(app, slate);
   settingsRoutes(app, slate);

@@ -1,9 +1,10 @@
-import { SlateError, type BuildStatus, type Category, type Outline } from "@slate/shared";
+import { SlateError, type BuildStatus, type Category, type More, type Outline, type Question } from "@slate/shared";
 import type { Random } from "@slate/engine";
 import { runPool } from "../pool.ts";
 import type { AiProvider, FindImage, GetProvider } from "../ports.ts";
 import type { TopicStore } from "../storage/topic-store.ts";
 import { Forecast } from "./forecast.ts";
+import { readMaterial } from "./material.ts";
 import * as prompts from "./prompts.ts";
 import { findGaps, mergeOutline, toCards, toNotes, toQuestions } from "./normalise.ts";
 import { CardsReply, NotesReply, OutlineReply, QuestionsReply } from "./schemas.ts";
@@ -48,15 +49,19 @@ export class ContentBuilder {
     return this.exclusive(topic, () => this.build(topic));
   }
 
-  /** More questions for one category, steered by what the student asked for. Without a request, the ideas with too few variations come first. */
-  moreQuestions(topic: string, category: Category, request?: string): Promise<number> {
+  /** Adds to what a finished topic has. Returns how many cards or questions were added. */
+  writeMore(topic: string, { what, categoryId, request }: More): Promise<number> {
     const { store, getProvider } = this.deps;
     return this.exclusive(topic, async () => {
-      const ai = await getProvider(), material = prompts.asMaterial(await store.material(topic)), bank = await store.questions(topic);
-      const thin = category.concepts.filter((concept) => findGaps({ ...category, concepts: [concept] }, bank).length);
-      if (request || !thin.length) return this.questions(ai, topic, material, category, request);
-      const wanted = { ...category, concepts: thin };
-      return this.questions(ai, topic, material, wanted, prompts.variationsOf(findGaps(wanted, bank)));
+      const { categories } = await store.outline(topic), wanted = categories.filter((c) => !categoryId || c.id === categoryId);
+      if (!wanted.length) throw categoryId ? new SlateError("That category doesn't exist.", "missing") : new SlateError("Prepare this topic first. Then Slate can write more for it.", "conflict");
+      const ai = await getProvider(), material = await readMaterial(store, topic), asked = request && prompts.onlyWhatFits(request);
+      const bank = what === "questions" ? await store.questions(topic) : [];
+      const jobs = wanted.flatMap((category) => what === "cards" ? [() => this.cards(ai, topic, material, category, asked)]
+        : questionJobs(category, bank, asked).map((job) => () => this.questions(ai, topic, material, job.category, job.request)));
+      let added = 0;
+      await runPool(jobs.map((job) => async () => { const count = await job(); added += count; }), ai.atOnce ?? JOBS_AT_ONCE);
+      return added;
     });
   }
 
@@ -100,7 +105,7 @@ export class ContentBuilder {
   private async jobs(ai: AiProvider, topic: string): Promise<Job[]> {
     const { store } = this.deps;
     const { categories } = await this.outline(ai, topic);
-    const material = prompts.asMaterial(await store.material(topic));
+    const material = await readMaterial(store, topic);
     const have = {
       questions: new Set((await store.questions(topic)).map((q) => q.conceptId)),
       cards: new Set((await store.cards(topic)).map((c) => c.conceptId)),
@@ -110,7 +115,7 @@ export class ContentBuilder {
     const toRead = categories.flatMap((category): Job[] => {
       const uncarded = { ...category, concepts: missing(category, have.cards) };
       return [
-        ...(uncarded.concepts.length ? [{ seconds: SECONDS.cards, run: async () => store.addCards(topic, category.id, toCards(uncarded, await ai.generate({ ...prompts.cards(uncarded), material, schema: CardsReply }))) }] : []),
+        ...(uncarded.concepts.length ? [{ seconds: SECONDS.cards, run: () => this.cards(ai, topic, material, uncarded) }] : []),
         // Notes read as one piece, so a category that gained concepts is written again in full.
         ...(missing(category, have.notes).length ? [{ seconds: SECONDS.notes, run: () => this.notes(ai, topic, material, category) }] : []),
       ];
@@ -127,7 +132,7 @@ export class ContentBuilder {
     const sources = (await store.sources(topic)).map((s) => s.id);
     const added = new Set(sources.filter((id) => !known.sourceIds.includes(id)));
     if (!added.size) return known;
-    const material = prompts.asMaterial(await store.material(topic, added));
+    const material = await readMaterial(store, topic, added);
     const outline = mergeOutline(known, await ai.generate({ ...prompts.outline(known.categories), material, schema: OutlineReply, effort: "high" }), sources);
     if (!outline.categories.length) throw new SlateError("No concepts were found in this material. Add some notes with more in them.", "output");
     await store.saveOutline(topic, outline);
@@ -139,6 +144,14 @@ export class ContentBuilder {
     const findings = await ai.text({ ...prompts.research(category), material, web: true }).catch(() => "");
     const reply = await ai.generate({ ...prompts.notes(category, findings), material, schema: NotesReply });
     await this.deps.store.saveNotes(topic, toNotes(category, reply, findings));
+  }
+
+  private async cards(ai: AiProvider, topic: string, material: string, category: Category, request?: string): Promise<number> {
+    const { store } = this.deps, concepts = new Set(category.concepts.map((c) => c.id));
+    const existing = (await store.cards(topic)).filter((c) => concepts.has(c.conceptId));
+    const added = toCards(category, await ai.generate({ ...prompts.cards(category, existing.map((c) => c.front), request), material, schema: CardsReply }), existing);
+    await store.addCards(topic, category.id, added);
+    return added.length;
   }
 
   /** Ideas that come back with too few variations are asked for once more. Returns how many questions were added. */
@@ -156,6 +169,14 @@ export class ContentBuilder {
     const first = await ask(request);
     return first.gaps.length ? first.added + (await ask(prompts.variationsOf(first.gaps))).added : first.added;
   }
+}
+
+/** What to ask for when a student wants more questions. The model finds the concepts a request is about. Without one, ideas with too few variations come first, and then something new on every concept. */
+function questionJobs(category: Category, bank: readonly Question[], request?: string): { category: Category; request: string }[] {
+  if (request) return [{ category, request }];
+  const thin = { ...category, concepts: category.concepts.filter((concept) => findGaps({ ...category, concepts: [concept] }, bank).length) };
+  if (thin.concepts.length) return [{ category: thin, request: prompts.variationsOf(findGaps(thin, bank)) }];
+  return chunk(category.concepts, CONCEPTS_PER_REPLY).map((concepts) => ({ category: { ...category, concepts }, request: prompts.NEW_ONES }));
 }
 
 const chunk = <T>(items: readonly T[], size: number): T[][] => Array.from({ length: Math.ceil(items.length / size) }, (_, i) => items.slice(i * size, (i + 1) * size));

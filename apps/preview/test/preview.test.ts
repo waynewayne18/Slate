@@ -62,7 +62,18 @@ describe("the pretend AI", () => {
     expect(await api.ask(id, "Give me more questions on Subnets")).toMatch(/^I've added \d questions? on Network layer/);
     const known = new Set(before.map((q) => q.id)), added = (await api.questions(id)).filter((q) => !known.has(q.id));
     expect(new Set(added.map((q) => q.conceptId))).toEqual(new Set(["subnets"]));
-    await expect(api.ask(id, "Give me more questions on Subnets")).rejects.toThrow("The preview has no more questions on Subnets");
+    await expect(api.ask(id, "Give me more questions on Subnets")).rejects.toThrow("The preview has nothing more on Subnets");
+  });
+  it("adds flashcards made from the questions, once", async () => {
+    const before = (await api.cards(id)).length, added = await api.writeMore(id, { what: "cards" });
+    expect(added).toBeGreaterThan(0);
+    expect(await api.cards(id)).toHaveLength(before + added);
+    expect(await api.writeMore(id, { what: "cards" })).toBe(0);
+  });
+  it("asks what new material is for", async () => {
+    const topic = await api.createTopic("Week 1");
+    await api.addText(topic.id, "a b c");
+    expect(await api.doubt(topic.id)).toMatchObject({ question: expect.stringContaining("The preview has no AI") });
   });
   it("keeps material it can't read, makes nothing up and says why", async () => {
     const topic = await api.createTopic("My notes");

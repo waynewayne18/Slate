@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useRef, type ButtonHTMLAttributes, type ReactNode } from "react";
+import { useEffect, useEffectEvent, useId, useRef, type ButtonHTMLAttributes, type ReactNode } from "react";
 import type { Loaded } from "../app/use-load.ts";
 import { Creature, Icon, type IconName } from "./art.tsx";
 import "./ui.css";
@@ -28,6 +28,17 @@ export const Panel = ({ title, className = "", children }: { title?: string; cla
 export const Notice = ({ children, role = "status" }: { children: ReactNode; role?: "status" | "alert" }) => <div className="notice notched" role={role}>{children}</div>;
 /** Says why there is nothing here and what to do about it. */
 export const Empty = ({ creature, title, children }: { creature: string; title: string; children: ReactNode }) => <div className="empty"><Creature name={creature} size={96} motion="idle" /><h2>{title}</h2>{children}</div>;
+
+interface DialogProps { title: ReactNode; /** Called however it was closed: by `close`, or with the Escape key. */ onClose: () => void; /** Puts the focus on the heading, for when a key that is still held down could press the first button. */ focusTitle?: boolean; children: (close: () => void) => ReactNode }
+/** A question over the page. It is open for as long as it is on screen, and the first thing in it gets the focus. */
+export function Dialog({ title, onClose, focusTitle, children }: DialogProps) {
+  const dialog = useRef<HTMLDialogElement>(null), heading = useRef<HTMLHeadingElement>(null), id = useId();
+  const open = useEffectEvent(() => { dialog.current!.showModal(); if (focusTitle) heading.current!.focus(); });
+  useEffect(() => { open(); }, []);
+  // Closed the browser's own way, which gives the focus back to what opened it.
+  return <dialog ref={dialog} className="dialog" aria-labelledby={id} onClose={onClose}><h2 id={id} ref={heading} tabIndex={focusTitle ? -1 : undefined}>{title}</h2><Inside close={() => dialog.current?.close()}>{children}</Inside></dialog>;
+}
+const Inside = ({ close, children }: { close: () => void; children: DialogProps["children"] }) => children(close);
 
 /** Progress as a row of blocks. The label is read aloud, so put the real numbers in it. */
 export function Blocks({ value, max, count = 12, label }: { value: number; max: number; count?: number; label: string }) {

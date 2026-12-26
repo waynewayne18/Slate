@@ -72,10 +72,30 @@ describe("every part of Api, through the real server", () => {
   it("makes, renames and deletes topics in any alphabet", async () => {
     const long = "网络".repeat(100);
     const { id } = await api.createTopic(long);
-    expect(await api.renameTopic(id, "Réseaux")).toMatchObject({ id, name: "Réseaux" });
+    expect(await api.changeTopic(id, { name: "Réseaux" })).toMatchObject({ id, name: "Réseaux" });
     expect(await api.topics()).toContainEqual(expect.objectContaining({ id, name: "Réseaux", sources: 0, state: "idle" }));
     await api.removeTopic(id);
     await expect(api.topic(id)).rejects.toMatchObject({ kind: "missing", message: "That topic doesn't exist." });
+  });
+
+  it("makes folders and puts topics in them", async () => {
+    const { id } = await api.createTopic("Sorting"), folder = await api.createFolder("第二年");
+    expect(await api.renameFolder(folder.id, "Year 2")).toEqual({ id: folder.id, name: "Year 2" });
+    expect(await api.folders()).toEqual([{ id: folder.id, name: "Year 2" }]);
+    expect(await api.changeTopic(id, { folder: folder.id, purpose: "The exam" })).toMatchObject({ folder: folder.id, purpose: "The exam", name: "Sorting" });
+    expect(await api.changeTopic(id, { folder: "" })).not.toHaveProperty("folder");
+    await api.removeFolder(folder.id);
+    expect(await api.folders()).toEqual([]);
+    await expect(api.createFolder(" ")).rejects.toMatchObject({ kind: "invalid", message: "Give the folder a name." });
+  });
+
+  it("asks what material is for when the AI can't tell", async () => {
+    await api.connect("fake", "a key");
+    const { id } = await api.createTopic("Week 1");
+    await api.addText(id, "a b c");
+    expect(await api.doubt(id)).toBeNull();
+    ai.doubt = { unsure: true, question: "Which module?", guesses: ["Networks"] };
+    expect(await api.doubt(id)).toEqual({ question: "Which module?", guesses: ["Networks"] });
   });
 
   it("takes text and files, and turns them into cards, notes and questions", async () => {
@@ -95,7 +115,7 @@ describe("every part of Api, through the real server", () => {
     expect(questions).toHaveLength(4);
     expect(JSON.stringify(questions)).not.toMatch(/answerIndex|modelAnswer|markScheme/);
     // This AI only repeats itself, so nothing new comes of it.
-    expect(await api.moreQuestions(id, detail.outline.categories[0]!.id, "harder ones")).toBe(0);
+    expect(await api.writeMore(id, { what: "questions", categoryId: detail.outline.categories[0]!.id, request: "harder ones" })).toBe(0);
     expect(ai.calls.some((call) => call.prompt.includes("harder ones"))).toBe(true);
   });
 

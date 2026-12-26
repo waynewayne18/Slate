@@ -1,7 +1,8 @@
 import { useEffect, useEffectEvent, useRef, type FocusEvent, type ReactNode, type RefObject } from "react";
-import type { TopicSummary } from "@slate/shared";
+import type { Folder, TopicSummary } from "@slate/shared";
 import { tabs } from "../features/tabs.ts";
 import { Button, Creature, Icon, type IconName } from "../ui/index.tsx";
+import { byFolder } from "./by-folder.ts";
 import { Link, useRouter, type Place } from "./router.tsx";
 import { useSettings } from "./settings.tsx";
 import type { useEdge } from "./use-edge.ts";
@@ -10,6 +11,7 @@ interface SidebarProps {
   topic: string;
   tab: string;
   topics: TopicSummary[];
+  folders: Folder[];
   edge: ReturnType<typeof useEdge>;
   /** What brings the sidebar out by hand. It gets the focus back. */
   opener: RefObject<HTMLButtonElement | null>;
@@ -18,7 +20,7 @@ interface SidebarProps {
 }
 
 /** The topic's tabs. It lies over the page while the mouse is at the left edge or the menu button was pressed, and beside it when locked. */
-export function Sidebar({ topic, tab, topics, edge: { open, change, edge }, opener, onChoose, children }: SidebarProps) {
+export function Sidebar({ topic, tab, topics, folders, edge: { open, change, edge }, opener, onChoose, children }: SidebarProps) {
   const { settings: { sidebarLocked: locked }, change: changeSettings } = useSettings();
   const nav = useRef<HTMLElement>(null);
   const press = useEffectEvent((e: KeyboardEvent) => {
@@ -38,7 +40,7 @@ export function Sidebar({ topic, tab, topics, edge: { open, change, edge }, open
   const row = (label: string, icon: IconName, to: Place, current: boolean) => <Link key={label} className="tab" to={to} aria-current={current ? "page" : undefined} onClick={onChoose}><Icon name={icon} />{label}</Link>;
   return <div className={open ? "edge open" : "edge"} {...edge}>
     <nav ref={nav} id="sidebar" className="sidebar" aria-label="Topic and tabs" onBlur={leave}>
-      <div className="sidebar-top"><Switcher topic={topic} topics={topics} tab={tab} /><Button look="quiet" icon={locked ? "locked" : "unlocked"} aria-pressed={locked} aria-label="Keep the sidebar open" onClick={lock} /></div>
+      <div className="sidebar-top"><Switcher topic={topic} topics={topics} folders={folders} tab={tab} /><Button look="quiet" icon={locked ? "locked" : "unlocked"} aria-pressed={locked} aria-label="Keep the sidebar open" onClick={lock} /></div>
       {tabs.map((t) => row(t.label, t.icon, { screen: "topic", topic, tab: t.id }, t.id === tab))}
       <div className="sidebar-end">{children}{row("All topics", "topics", { screen: "home" }, false)}{row("Settings", "settings", { screen: "topic", topic, tab: "settings" }, tab === "settings")}</div>
     </nav>
@@ -46,11 +48,14 @@ export function Sidebar({ topic, tab, topics, edge: { open, change, edge }, open
 }
 
 /** A real select, so the keyboard, typing to find and screen readers work as everywhere. Newer browsers draw the creatures in its list too. */
-function Switcher({ topic, topics, tab }: { topic: string; topics: TopicSummary[]; tab: string }) {
+function Switcher({ topic, topics, folders, tab }: Pick<SidebarProps, "topic" | "topics" | "folders" | "tab">) {
   const router = useRouter(), current = topics.find((t) => t.id === topic);
+  const { filled, loose } = byFolder(topics, folders);
+  const groups = [...filled.map(({ folder, topics: inside }) => ({ id: folder.id, name: folder.name, inside })), { id: "", name: "Not in a folder", inside: loose }].filter((group) => group.inside.length);
+  const option = (t: TopicSummary) => <option key={t.id} value={t.id}><TopicCreature topic={t} size={32} /><bdi>{t.name}</bdi></option>;
   return <label className="switcher">
     <TopicCreature topic={current} size={40} /><strong><bdi>{current?.name}</bdi></strong><Icon name="down" /><span className="sr">Switch topic</span>
-    <select value={topic} onChange={(e) => router.go({ screen: "topic", topic: e.target.value, tab })}>{topics.map((t) => <option key={t.id} value={t.id}><TopicCreature topic={t} size={32} /><bdi>{t.name}</bdi></option>)}</select>
+    <select value={topic} onChange={(e) => router.go({ screen: "topic", topic: e.target.value, tab })}>{folders.length ? groups.map(({ id, name, inside }) => <optgroup key={id} label={name}>{inside.map(option)}</optgroup>) : loose.map(option)}</select>
   </label>;
 }
 

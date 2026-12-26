@@ -15,7 +15,7 @@ import "./test.css";
 export function TestTab({ topic, reload }: TabProps) {
   const api = useApi(), { sitting, test } = useSitting(topic.id);
   // A paper can use questions that were written since this list was loaded, so a new one asks again.
-  const load = useLoad(() => Promise.all([api.questions(topic.id), sitting ? null : api.currentSession(topic.id, "test")]), topic.id, `${topic.build.done}/${sitting?.session.id}`);
+  const load = useLoad(() => Promise.all([api.questions(topic.id), sitting ? null : api.currentSession(topic.id, "test")]), topic.id, `${topic.made.questions}/${sitting?.session.id}`);
   const unfinished = sitting ? null : load.data?.[1];
   useEffect(() => { if (unfinished) test.open(unfinished); }, [test, unfinished]);
   if (!load.data) return <Page title="Test"><Await load={load}>{() => null}</Await></Page>;

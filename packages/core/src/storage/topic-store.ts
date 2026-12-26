@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { Attempt, BuildStatus, Card, ChatMessage, NoteSection, Outline, Question, Session, Source, Topic, type FileData } from "@slate/shared";
+import { Attempt, BuildStatus, Card, ChatMessage, NoteSection, Outline, Question, Session, SlateError, Source, Topic, type FileData, type TopicChange } from "@slate/shared";
 import { InOrder } from "../in-order.ts";
 import { nameKey, uniqueId } from "../names.ts";
 import type { Files } from "../ports.ts";
@@ -31,7 +31,13 @@ export class TopicStore {
       return this.saveTopic({ id, name, createdAt: new Date(this.now()).toISOString() });
     });
   }
-  async renameTopic(topic: Topic, name: string): Promise<Topic> { return this.saveTopic({ ...topic, name }); }
+  changeTopic(id: string, change: TopicChange): Promise<Topic> {
+    return this.json.change(Topic, `topics/${id}/topic.json`, (old) => {
+      if (!old) throw new SlateError("That topic doesn't exist.", "missing");
+      const { purpose, folder, ...rest } = { ...old, ...change };
+      return { ...rest, ...(purpose ? { purpose } : {}), ...(folder ? { folder } : {}) };
+    });
+  }
   private async saveTopic(topic: Topic): Promise<Topic> { await this.json.put(`topics/${topic.id}/topic.json`, topic); return topic; }
   async removeTopic(id: string): Promise<void> {
     this.gone.add(id);
@@ -56,11 +62,11 @@ export class TopicStore {
     await this.json.change(z.array(Source), `topics/${topic}/sources.json`, (old = []) => old.map((s) => (s.id === source.id ? kept : s)));
     return kept;
   }
-  /** The text of a topic's sources, or of `only` those with the given ids. */
-  async material(topic: string, only?: ReadonlySet<string>): Promise<string> {
+  /** The text of a topic's sources, or of `only` those with the given ids. With `most`, just the beginning of each. */
+  async material(topic: string, only?: ReadonlySet<string>, most?: number): Promise<string> {
     const wanted = (await this.sources(topic)).filter((s) => !only || only.has(s.id));
     const parts = await Promise.all(wanted.map(async (s) =>
-      `<source name=${JSON.stringify(s.name)}>\n${(await this.sourceText(topic, s)) ?? ""}\n</source>`));
+      `<source name=${JSON.stringify(s.name)}>\n${((await this.sourceText(topic, s)) ?? "").slice(0, most)}\n</source>`));
     return parts.join("\n\n");
   }
 

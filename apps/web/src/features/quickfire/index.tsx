@@ -23,7 +23,7 @@ export function Quickfire({ topic, reload }: TabProps) {
 
 function Locked({ topic, reload }: TabProps) {
   const api = useApi();
-  const questions = useLoad(() => api.questions(topic.id), topic.id, topic.build.done);
+  const questions = useLoad(() => api.questions(topic.id), topic.id, topic.made.questions);
   return <Page title="Quickfire"><Await load={questions}>{(ready) => ready.length === 0 ? <NotReady topic={topic} reload={reload} what="questions" />
     : <Empty creature={topic.name} title="Nothing to go over yet"><p>Quickfire asks about what you've covered in smart questions, so answer a few there first.</p><Link className="btn primary" to={{ screen: "topic", topic: topic.id, tab: "smart" }}>Go to smart questions</Link></Empty>}</Await></Page>;
 }
