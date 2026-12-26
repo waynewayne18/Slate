@@ -2,5 +2,5 @@
 .quickfire-run strong { font-weight: 400; font-size: var(--title-small); margin-right: 8px; }
 .quickfire-blocks { display: flex; flex-wrap: wrap; gap: var(--px); }
 /* Filled from the bottom in whole pixels, so none, some and full marks differ in shape as well as colour. */
-.quickfire-blocks i.full { border-color: var(--pink); }
-.quickfire-blocks i { width: 12px; height: 24px; border: var(--px) solid var(--blue); background: linear-gradient(to top, var(--pink) round(down, calc(var(--share) * 100%), var(--px)), transparent 0) border-box; }
+.quickfire-blocks i.full { border-color: var(--learned); }
+.quickfire-blocks i { width: 12px; height: 24px; border: var(--px) solid var(--ahead); background: linear-gradient(to top, var(--learned) round(down, calc(var(--share) * 100%), var(--px)), transparent 0) border-box; }

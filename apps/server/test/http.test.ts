@@ -12,7 +12,7 @@ let web: string, app: ReturnType<typeof createApp>, slate: { [K in keyof Api]?: 
 beforeEach(async () => {
   web = await mkdtemp(join(tmpdir(), "slate-web-"));
   await mkdir(join(web, "assets"));
-  await Promise.all([["index.html", '<html data-theme="dark">'], ["assets/index-abc.js", "1"], [".env", "secret"]].map(([name, text]) => writeFile(join(web, name!), text!)));
+  await Promise.all([["index.html", '<html data-theme="dark" data-colors="pink-blue">'], ["assets/index-abc.js", "1"], [".env", "secret"]].map(([name, text]) => writeFile(join(web, name!), text!)));
   slate = { settings: async () => defaultSettings, topics: async () => [], createTopic: async (name) => ({ id: "x", name, createdAt: "" }) };
   app = createApp(slate as Api, web);
 });
@@ -52,11 +52,11 @@ describe("what it answers", () => {
     expect([script.statusCode, script.headers["cache-control"]]).toEqual([200, "public, max-age=31536000, immutable"]);
     for (const path of ["/.env", "/../package.json", "/%2e%2e/%2e%2e/etc/passwd", "/nothing.js"]) expect((await app.inject(path)).statusCode).toBe(404);
   });
-  it("opens the page in the student's own theme, and still opens it when the settings can't be read", async () => {
-    slate.settings = async () => ({ ...defaultSettings, theme: "light" });
-    expect((await app.inject("/")).body).toBe('<html data-theme="light">');
+  it("opens the page in the student's own theme and colours, and still opens it when the settings can't be read", async () => {
+    slate.settings = async () => ({ ...defaultSettings, theme: "light", colors: "mint-indigo" });
+    expect((await app.inject("/")).body).toBe('<html data-theme="light" data-colors="mint-indigo">');
     slate.settings = async () => { throw new SlateError("The settings can't be read.", "unavailable"); };
-    expect((await app.inject("/")).body).toBe('<html data-theme="dark">');
+    expect((await app.inject("/")).body).toBe('<html data-theme="dark" data-colors="pink-blue">');
   });
   it("lets a page load nothing from outside except pictures from Wikimedia", async () => {
     const { headers } = await app.inject("/"), rules = String(headers["content-security-policy"]);

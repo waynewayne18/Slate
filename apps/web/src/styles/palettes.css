@@ -1,0 +1,32 @@
+/*
+ * The pairs of colours a student can choose from, each for light and for dark mode.
+ * "learned" is what the student knows, and "ahead" is what is still to come. Each has a fill, a darker edge for it, text and a wash for backgrounds.
+ * test/palettes.test.ts holds every pair to the contrast that text and shapes need, and checks that colour-blind students can tell the two apart.
+ */
+@property --learned { syntax: "<color>"; inherits: true; initial-value: #ff4fa0; }
+@property --ahead { syntax: "<color>"; inherits: true; initial-value: #3d8bff; }
+
+[data-colors="pink-blue"] {
+  --learned: #ff4fa0; --learned-deep: #c81e6c; --learned-text: light-dark(#c8106a, #ff6fb1); --learned-wash: light-dark(#ffe6f1, #220916);
+  --ahead: #3d8bff; --ahead-deep: #1d5fd8; --ahead-text: light-dark(#1558d6, #6ea8ff); --ahead-wash: light-dark(#e3eeff, #07152c);
+}
+[data-colors="orange-violet"] {
+  --learned: light-dark(#e97204, #ff9044); --learned-deep: light-dark(#a75001, #c05e05); --learned-text: light-dark(#9a4901, #fb924c); --learned-wash: light-dark(#ffeade, #240c00);
+  --ahead: light-dark(#8c67f2, #9874ff); --ahead-deep: light-dark(#6335be, #683cc5); --ahead-text: light-dark(#6b40c9, #ad98ff); --ahead-wash: light-dark(#eeecfe, #150f28);
+}
+[data-colors="green-purple"] {
+  --learned: light-dark(#4ca803, #a3e70e); --learned-deep: light-dark(#337503, #78ab08); --learned-text: light-dark(#337503, #ace359); --learned-wash: light-dark(#e5f4e0, #0d1800);
+  --ahead: light-dark(#a753f2, #b461ff); --ahead-deep: light-dark(#7a16be, #8021c5); --ahead-text: light-dark(#8326c9, #c48cff); --ahead-wash: light-dark(#f3eafe, #190d25);
+}
+[data-colors="mint-indigo"] {
+  --learned: light-dark(#08a775, #2fe9a7); --learned-deep: light-dark(#037450, #04ac79); --learned-text: light-dark(#007651, #66e3ae); --learned-wash: light-dark(#ddf5e9, #01190e);
+  --ahead: light-dark(#6a62f3, #7673fe); --ahead-deep: light-dark(#452fbf, #4a38c8); --ahead-text: light-dark(#5446d5, #9ba0ff); --ahead-wash: light-dark(#ebedff, #101029);
+}
+[data-colors="coral-teal"] {
+  --learned: light-dark(#f45249, #ff6b60); --learned-deep: light-dark(#be1219, #c92324); --learned-text: light-dark(#bb0916, #ff7f73); --learned-wash: light-dark(#fee9e6, #260907);
+  --ahead: light-dark(#0a999f, #28d6df); --ahead-deep: light-dark(#08686c, #089ca2); --ahead-text: light-dark(#057176, #5fd2d8); --ahead-wash: light-dark(#d8f5f6, #001819);
+}
+[data-colors="gold-blue"] {
+  --learned: light-dark(#c78709, #ffce32); --learned-deep: light-dark(#8e5f00, #c19906); --learned-text: light-dark(#855904, #f9d057); --learned-wash: light-dark(#fbecd9, #1a1300);
+  --ahead: light-dark(#0278e7, #268bfc); --ahead-deep: light-dark(#024e9a, #0159ae); --ahead-text: light-dark(#0161bd, #6dadff); --ahead-wash: light-dark(#e4f0ff, #041429);
+}

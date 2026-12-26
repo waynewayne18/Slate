@@ -8,16 +8,16 @@
 .tutor-turn, .tutor-hello { padding: 12px 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-content: start; overflow-wrap: anywhere; }
 /* As tall as the window, so the newest question can sit at the top of it before its reply is long enough. */
 .tutor-turn.held { min-height: 100cqh; }
-.tutor-question { justify-self: end; max-width: 88%; padding: 10px 14px; background: var(--blue); color: var(--on-color); font-weight: 500; white-space: pre-wrap; }
-.tutor-question blockquote { margin: 0; font-size: var(--text-small); font-weight: 400; } .tutor-question blockquote + p { margin-top: 8px; padding-top: 8px; border-top: var(--px) solid var(--blue-deep); }
-.tutor-question ::selection { background: var(--on-color); color: var(--blue); }
+.tutor-question { justify-self: end; max-width: 88%; padding: 10px 14px; background: var(--ahead); color: var(--on-color); font-weight: 500; white-space: pre-wrap; }
+.tutor-question blockquote { margin: 0; font-size: var(--text-small); font-weight: 400; } .tutor-question blockquote + p { margin-top: 8px; padding-top: 8px; border-top: var(--px) solid var(--ahead-deep); }
+.tutor-question ::selection { background: var(--on-color); color: var(--ahead); }
 .tutor-down { --fill: var(--line); position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); }
 .tutor-down:active { transform: translate(-50%, var(--px)); }
 
 .tutor-reply { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75em; } .tutor-reply :is(p, li, h1, h2, h3, h4, td, th), .tutor-question p { unicode-bidi: plaintext; }
 .tutor-reply :is(h1, h2, h3, h4) { font: 650 var(--text)/1.4 var(--read); }
 .tutor-reply :is(ul, ol) { display: grid; gap: 0.35em; padding-left: 1.3em; } .tutor-reply ul { list-style: square; } .tutor-reply ol { list-style: decimal; }
-.tutor-reply li::marker { color: var(--blue-text); } .tutor-reply .task-list-item { list-style: none; margin-left: -1.3em; }
+.tutor-reply li::marker { color: var(--ahead-text); } .tutor-reply .task-list-item { list-style: none; margin-left: -1.3em; }
 .tutor-reply blockquote { margin: 0; padding: 10px 14px; background: var(--raise); }
 .tutor-reply hr { width: 100%; margin: 0; border: 0; border-top: var(--px) solid var(--line); }
 .tutor-reply pre { overflow-wrap: normal; }
@@ -28,10 +28,10 @@
 /* A menu as in an old game: the arrow lights up on the line you are about to pick. */
 .tutor-starters { display: grid; margin: 0 -10px; }
 .tutor-starters button { display: grid; grid-template-columns: 12px minmax(0, 1fr); align-items: baseline; gap: 10px; width: 100%; padding: 7px 10px; border: 0; background: none; text-align: left; cursor: pointer; }
-.tutor-starters .icon { color: var(--soft); } .tutor-starters button:hover { background: var(--raise); } .tutor-starters button:is(:hover, :focus-visible) .icon { color: var(--pink-text); }
+.tutor-starters .icon { color: var(--soft); } .tutor-starters button:hover { background: var(--raise); } .tutor-starters button:is(:hover, :focus-visible) .icon { color: var(--learned-text); }
 
 .tutor-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; padding: 12px 20px 20px; border-top: var(--px) solid var(--line); }
 .tutor-form > :has(.notice), .tutor-quote { grid-column: 1 / -1; }
-.tutor-quote { display: flex; align-items: start; gap: 4px; padding: 4px 4px 4px 12px; background: var(--blue-wash); font-size: var(--text-small); } .tutor-quote blockquote { flex: 1; margin: 7px 0; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.tutor-quote { display: flex; align-items: start; gap: 4px; padding: 4px 4px 4px 12px; background: var(--ahead-wash); font-size: var(--text-small); } .tutor-quote blockquote { flex: 1; margin: 7px 0; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
 .tutor-form .field { field-sizing: content; min-height: 64px; max-height: 220px; resize: none; }
 .tutor-form > .btn { align-self: end; }

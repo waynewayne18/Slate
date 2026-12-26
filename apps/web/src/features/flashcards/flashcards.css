@@ -2,7 +2,7 @@
 .flashcards-choices .field { flex: 1 1 260px; max-width: 420px; }
 .flashcards-choices .choice { margin-left: auto; }
 .flashcards-choices .choice legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.flashcards-choices .btn[aria-pressed="true"] { --fill: var(--blue); --edge-below: var(--blue-deep); color: var(--on-color); }
+.flashcards-choices .btn[aria-pressed="true"] { --fill: var(--ahead); --edge-below: var(--ahead-deep); color: var(--on-color); }
 
 .flashcards-deck { display: grid; gap: 16px; }
 .flashcards-place { display: flex; align-items: center; gap: 16px; } .flashcards-place strong { font: 400 var(--title-small)/1 var(--pixel); white-space: nowrap; } .flashcards-place .blocks { flex: 1; }
@@ -10,7 +10,7 @@
 .flashcards-moves { position: sticky; bottom: 0; z-index: 1; display: grid; grid-template-columns: auto 1fr auto; gap: 12px; margin-block: -8px; padding-block: 8px; background: var(--ground); }
 .flashcards-moves .btn { min-height: 48px; }
 /* The button has the colour of the side it turns to. */
-.flashcards-moves .btn.to-question { --fill: var(--blue); --edge-below: var(--blue-deep); } .flashcards-moves .btn.to-question:hover { --fill: var(--blue-text); }
+.flashcards-moves .btn.to-question { --fill: var(--ahead); --edge-below: var(--ahead-deep); } .flashcards-moves .btn.to-question:hover { --fill: var(--ahead-text); }
 @media (hover: none) { .flashcards-keys { display: none; } }
 
 .flashcards-all, .flashcards-group { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; overflow-wrap: anywhere; } .flashcards-all { gap: 40px; }

@@ -13,8 +13,8 @@ export function Button({ look, icon, className = "", children, ...rest }: Button
 }
 
 /** One choice from a few, all visible. */
-export function Choice<T extends string | number>({ legend, options, value, onChange }: { legend: string; options: readonly { value: T; label: string }[]; value: T; onChange: (value: T) => void }) {
-  return <fieldset className="choice"><legend>{legend}</legend>{options.map((o) => <label key={o.value}><input type="radio" name={legend} checked={o.value === value} onChange={() => onChange(o.value)} />{o.label}</label>)}</fieldset>;
+export function Choice<T extends string | number>({ legend, options, value, onChange }: { legend: string; options: readonly { value: T; label: string; picture?: ReactNode }[]; value: T; onChange: (value: T) => void }) {
+  return <fieldset className="choice"><legend>{legend}</legend>{options.map((o) => <label key={o.value}><input type="radio" name={legend} checked={o.value === value} onChange={() => onChange(o.value)} />{o.picture}{o.label}</label>)}</fieldset>;
 }
 
 interface PageProps { title: string; actions?: ReactNode; wide?: boolean; /** For a page that replaces what the student was just using: it opens at the top, with the focus on its heading. */ focus?: boolean; children: ReactNode }

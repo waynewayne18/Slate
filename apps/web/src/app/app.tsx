@@ -9,6 +9,7 @@ import { SettingsProvider } from "./settings.tsx";
 import { Workspace } from "./workspace.tsx";
 import "../styles/fonts.css";
 import "../styles/tokens.css";
+import "../styles/palettes.css";
 import "../styles/base.css";
 
 /** All of Slate's screens. Give it something that answers `Api` and somewhere to keep the current place. */

@@ -129,7 +129,8 @@ flowchart LR
 | Read another kind of file | `apps/server/src/uploads`, and the list in `packages/shared/src/uploads.ts` |
 | What the AI is told | `packages/core/src/content/prompts.ts`, and `marker.ts` and `tutor.ts` in `packages/core/src/study` |
 | How a session, quickfire or a test is put together | `packages/engine/src` |
-| Colours, type and spacing | `apps/web/src/styles/tokens.css` |
+| Type, spacing, black and white | `apps/web/src/styles/tokens.css` |
+| The pairs of colours | `apps/web/src/styles/palettes.css`, and `Colors` in `packages/shared/src/domain.ts` |
 | Creatures and icons | `apps/web/src/art` |
 
 The reasons behind the main choices are in [docs/adr](docs/adr).

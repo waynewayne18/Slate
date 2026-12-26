@@ -121,12 +121,17 @@ export const BuildStatus = z.object({
 });
 export type BuildStatus = z.infer<typeof BuildStatus>;
 
+/** A pair of colours: what is learned, then what is still ahead. Slate's screens have the tones of each in palettes.css. */
+export const Colors = z.enum(["pink-blue", "orange-violet", "green-purple", "mint-indigo", "coral-teal", "gold-blue"]);
+export type Colors = z.infer<typeof Colors>;
+
 export const Settings = z.object({
   /** The id of a connection from `ConnectionInfo`. Empty until the student picks one. */
   connection: z.string(),
   /** The chosen model for each connection id. */
   models: z.record(z.string(), z.string()),
   theme: z.enum(["light", "dark"]),
+  colors: Colors,
   showMarks: z.enum(["immediately", "at-end"]),
   sidebarLocked: z.boolean(),
   topicView: z.enum(["grid", "list"]),
@@ -134,7 +139,7 @@ export const Settings = z.object({
   dismissed: z.array(z.string()),
 });
 export type Settings = z.infer<typeof Settings>;
-export const defaultSettings: Settings = { connection: "", models: {}, theme: "dark", showMarks: "immediately", sidebarLocked: false, topicView: "grid", dismissed: [] };
+export const defaultSettings: Settings = { connection: "", models: {}, theme: "dark", colors: "pink-blue", showMarks: "immediately", sidebarLocked: false, topicView: "grid", dismissed: [] };
 
 /** One way of reaching an AI, as the Settings page shows it. */
 export const ConnectionInfo = z.object({

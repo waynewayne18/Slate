@@ -21,14 +21,14 @@
 
 .options { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
 .option { --edge: var(--raise); position: relative; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; padding: 11px 16px; background: var(--raise); }
-.option > b { font: 400 var(--title-small)/1 var(--pixel); color: var(--blue-text); } .option > .prose { flex: 1; min-width: 0; }
-label.option { cursor: pointer; } label.option:hover { --edge: var(--blue); }
+.option > b { font: 400 var(--title-small)/1 var(--pixel); color: var(--ahead-text); } .option > .prose { flex: 1; min-width: 0; }
+label.option { cursor: pointer; } label.option:hover { --edge: var(--ahead); }
 .option input { position: absolute; opacity: 0; pointer-events: none; }
-.option:has(:checked), label.option:has(:checked):hover { --edge: var(--blue); background: var(--blue); color: var(--on-color); font-weight: 500; }
+.option:has(:checked), label.option:has(:checked):hover { --edge: var(--ahead); background: var(--ahead); color: var(--on-color); font-weight: 500; }
 .option:has(:focus-visible) { outline: 3px solid var(--ink); outline-offset: 5px; }
 .option:has(:disabled) { cursor: default; }
 .option.marked { --edge: var(--line); background: none; } .option.wrong { --edge: var(--ink); }
-.option.right { --edge: var(--pink); background: var(--pink); color: var(--on-color); font-weight: 500; }
+.option.right { --edge: var(--learned); background: var(--learned); color: var(--on-color); font-weight: 500; }
 .option:has(:checked) > b, .option.right > b { color: inherit; }
 .option pre { padding: 2px 0; background: none; } .option:is(:has(:checked), .right) :not(pre) > code { background: var(--on-color); color: #fff; }
 .option-mark { display: inline-flex; align-items: center; gap: 6px; align-self: center; font-weight: 550; }
@@ -43,7 +43,7 @@ html:has(.question-actions) { scroll-padding: 72px 0 96px; }
 .question-actions::before { content: ""; position: absolute; inset: 0 0 auto; height: var(--px); } @container scroll-state(stuck: bottom) { .question-actions::before { background: var(--line); } }
 .question-hint { margin-left: auto; } @media (hover: none), (max-width: 600px) { .question-hint { display: none; } }
 .sending { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; animation: arrive 0s 300ms both; } .sending-slow { animation: arrive 0s 8s both; }
-.sending-blocks { display: inline-flex; gap: 4px; } .sending-blocks i { width: 9px; height: 9px; background: var(--blue); animation: blink 0.9s steps(1) infinite; } .sending-blocks i:nth-child(2) { background: var(--pink); animation-delay: 0.3s; } .sending-blocks i:nth-child(3) { animation-delay: 0.6s; }
+.sending-blocks { display: inline-flex; gap: 4px; } .sending-blocks i { width: 9px; height: 9px; background: var(--ahead); animation: blink 0.9s steps(1) infinite; } .sending-blocks i:nth-child(2) { background: var(--learned); animation-delay: 0.3s; } .sending-blocks i:nth-child(3) { animation-delay: 0.6s; }
 @keyframes arrive { from { visibility: hidden; } }
 
 .result .question-answer { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
@@ -51,7 +51,7 @@ html:has(.question-actions) { scroll-padding: 72px 0 96px; }
 .result-marks { display: flex; justify-content: space-between; align-items: end; gap: 20px; scroll-margin-top: 28vh; } .result-marks:focus { outline: 0; }
 .result-total { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-bottom: 6px; } .result-total strong { font-weight: 400; font-size: var(--title); line-height: 1.2; }
 .result-section > :is(h2, h3) { margin-bottom: 8px; font-size: var(--title-small); } .your-answer { white-space: pre-wrap; overflow-wrap: anywhere; } .model-answer { max-width: 72ch; }
-.point { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: 0 12px; padding: 12px 0; border-top: var(--px) solid var(--line); } .point .icon { color: var(--soft); } .point.earned .icon { color: var(--pink); }
+.point { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: 0 12px; padding: 12px 0; border-top: var(--px) solid var(--line); } .point .icon { color: var(--soft); } .point.earned .icon { color: var(--learned); }
 @media (prefers-reduced-motion: reduce) { .sending-blocks i { animation: none; } }
 
 .outcome-total { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; } .outcome-total strong { font-weight: 400; font-size: clamp(2.25rem, 1.5rem + 3.5vw, 3.75rem); line-height: 1; } .outcome-total span { font-size: var(--text-large); }
@@ -59,7 +59,7 @@ html:has(.question-actions) { scroll-padding: 72px 0 96px; }
 @media (max-width: 600px) { .outcome-categories li { grid-template-columns: minmax(0, 1fr) auto; } .outcome-categories .blocks { grid-area: 2 / 1 / auto / span 2; } }
 .outcome-categories, .results summary { overflow-wrap: anywhere; }
 .results { display: grid; grid-template-columns: minmax(0, 1fr); } .results > details { border-top: var(--px) solid var(--line); }
-.results summary { display: flex; align-items: center; gap: 12px; padding: 12px 0; cursor: pointer; list-style: none; } .results summary::-webkit-details-marker { display: none; } .results summary > .pixel { margin-left: auto; white-space: nowrap; } .results summary:hover { color: var(--blue-text); }
+.results summary { display: flex; align-items: center; gap: 12px; padding: 12px 0; cursor: pointer; list-style: none; } .results summary::-webkit-details-marker { display: none; } .results summary > .pixel { margin-left: auto; white-space: nowrap; } .results summary:hover { color: var(--ahead-text); }
 .results details > .result { padding: 8px 0 32px; }
 /* The line above has the marks already. */
 .results .question-top { display: none; }

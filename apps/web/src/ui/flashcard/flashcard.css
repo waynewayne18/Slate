@@ -4,14 +4,14 @@
 .flashcard-sides { display: grid; transform-style: preserve-3d; transition: transform var(--move); transition-timing-function: steps(5); }
 .flashcard-sides.flipped, .flashcard-side.back { transform: rotateY(180deg); }
 .flashcard-side {
-  --face: var(--blue); --edge: var(--blue-deep); --far: calc(100% - var(--step)); --farther: calc(100% - var(--step) * 2);
+  --face: var(--ahead); --edge: var(--ahead-deep); --far: calc(100% - var(--step)); --farther: calc(100% - var(--step) * 2);
   grid-area: 1 / 1; min-width: 0; min-height: clamp(280px, 44vh, 400px); display: grid; grid-template: auto 1fr / minmax(0, 1fr); gap: 20px;
   padding: clamp(20px, 4vw, 36px); background: var(--face); color: var(--on-color); backface-visibility: hidden;
   box-shadow: inset 0 calc(var(--step) * -1) var(--edge);
   /* Corners cut in two steps, like a rounded card drawn in large pixels. */
   clip-path: polygon(0 calc(var(--step) * 2), var(--step) calc(var(--step) * 2), var(--step) var(--step), calc(var(--step) * 2) var(--step), calc(var(--step) * 2) 0, var(--farther) 0, var(--farther) var(--step), var(--far) var(--step), var(--far) calc(var(--step) * 2), 100% calc(var(--step) * 2), 100% var(--farther), var(--far) var(--farther), var(--far) var(--far), var(--farther) var(--far), var(--farther) 100%, calc(var(--step) * 2) 100%, calc(var(--step) * 2) var(--far), var(--step) var(--far), var(--step) var(--farther), 0 var(--farther));
 }
-.flashcard-side.back { --face: var(--pink); --edge: var(--pink-deep); }
+.flashcard-side.back { --face: var(--learned); --edge: var(--learned-deep); }
 .flashcard-top { display: flex; justify-content: space-between; gap: 24px; font: 400 var(--text)/1.3 var(--pixel); overflow-wrap: anywhere; }
 .flashcard-top span:first-child { flex: none; } .flashcard-top span:last-child { text-align: right; }
 .flashcard-text { display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; }

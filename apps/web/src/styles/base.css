@@ -4,10 +4,10 @@ body { margin: 0; min-height: 100dvh; background: var(--ground); color: var(--in
 h1, h2, h3 { margin: 0; font-family: var(--pixel); font-weight: 400; line-height: 1.15; text-wrap: balance; }
 h1 { font-size: var(--title-large); } h2 { font-size: var(--title); } h3 { font-size: var(--title-small); }
 p, ul, ol, dl, dd, figure { margin: 0; } ul, ol { padding: 0; list-style: none; }
-a { color: var(--blue-text); text-underline-offset: 0.2em; } a:hover { color: var(--pink-text); }
+a { color: var(--ahead-text); text-underline-offset: 0.2em; } a:hover { color: var(--learned-text); }
 button, input, select, textarea { font: inherit; color: inherit; }
-::selection { background: var(--pink); color: var(--on-color); }
-:focus-visible { outline: 3px solid var(--blue); outline-offset: 5px; }
+::selection { background: var(--learned); color: var(--on-color); }
+:focus-visible { outline: 3px solid var(--ahead); outline-offset: 5px; }
 [hidden] { display: none !important; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .soft { color: var(--soft); } .small { font-size: var(--text-small); }

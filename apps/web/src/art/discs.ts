@@ -15,16 +15,16 @@ export interface DiscsShape {
 }
 
 /** Calls `cell` for every lit cell. The discs are solid where they meet and thin out towards their far sides. */
-export function drawDiscs(columns: number, rows: number, { radius, distance, solid = false }: DiscsShape, cell: (x: number, y: number, color: "pink" | "blue") => void): void {
+export function drawDiscs(columns: number, rows: number, { radius, distance, solid = false }: DiscsShape, cell: (x: number, y: number, color: "learned" | "ahead") => void): void {
   const middle = (columns - 1) / 2, cy = (rows - 1) / 2;
   const left = middle - distance / 2, right = middle + distance / 2;
   const inside = (x: number, y: number, cx: number) => (x - cx) ** 2 + (y - cy) ** 2 <= radius ** 2;
   for (let y = 0; y < rows; y++) for (let x = 0; x < columns; x++) {
-    const pink = inside(x, y, left), blue = inside(x, y, right);
+    const learned = inside(x, y, left), ahead = inside(x, y, right);
     const t = threshold(x, y);
-    if (pink && blue) cell(x, y, t < 0.5 ? "pink" : "blue");
-    else if (pink && (solid || t < fade((x - (left - radius)) / (2 * radius)))) cell(x, y, "pink");
-    else if (blue && (solid || t < fade((right + radius - x) / (2 * radius)))) cell(x, y, "blue");
+    if (learned && ahead) cell(x, y, t < 0.5 ? "learned" : "ahead");
+    else if (learned && (solid || t < fade((x - (left - radius)) / (2 * radius)))) cell(x, y, "learned");
+    else if (ahead && (solid || t < fade((right + radius - x) / (2 * radius)))) cell(x, y, "ahead");
   }
 }
 /** Density from the far side (0) to the near side (1). */

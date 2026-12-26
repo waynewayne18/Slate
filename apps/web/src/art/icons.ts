@@ -33,7 +33,7 @@ export const icons = {
 } satisfies Record<string, string[]>;
 export type IconName = keyof typeof icons;
 
-/** Two discs, sharing the middle. "p" pink, "b" blue. */
+/** Two discs, sharing the middle. "p" is what is learned, "b" what is ahead. */
 export const logo = [
   "....pppppp......bbbbbb....",
   "..pppppppppp..bbbbbbbbbb..",

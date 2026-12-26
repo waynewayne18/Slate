@@ -46,7 +46,7 @@ function tileIcon(size: number): Picture {
 
 function discs(picture: Picture, { grid, disc, distance }: Drawing): void {
   const cell = picture.size / grid;
-  drawDiscs(grid, grid, { radius: disc / 2, distance, solid: true }, (x, y, colour) => picture.square(x * cell, y * cell, cell, colour === "pink" ? PINK : BLUE));
+  drawDiscs(grid, grid, { radius: disc / 2, distance, solid: true }, (x, y, colour) => picture.square(x * cell, y * cell, cell, colour === "learned" ? PINK : BLUE));
 }
 
 /** Apple's corners flatten out sooner than a quarter circle does, hence the power above 2. */

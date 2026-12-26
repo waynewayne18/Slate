@@ -13,8 +13,8 @@
 }
 .btn:hover { --fill: var(--line); color: var(--ink); }
 .btn:active { transform: translateY(var(--px)); --edge-below: transparent; }
-.btn.primary { --fill: var(--pink); --edge-below: var(--pink-deep); color: var(--on-color); }
-.btn.primary:hover { --fill: #ff78b6; }
+.btn.primary { --fill: var(--learned); --edge-below: var(--learned-deep); color: var(--on-color); }
+.btn.primary:hover { --fill: color-mix(in oklab, var(--learned), white 20%); }
 .btn.quiet { --fill: transparent; --edge-below: transparent; color: var(--soft); }
 .btn.quiet:hover { --fill: var(--raise); color: var(--ink); }
 .btn.icon-only { padding: 7px 10px; }
@@ -23,7 +23,7 @@
 .field { display: block; width: calc(100% - var(--px) * 2); padding: 9px 12px; background: var(--ground); color: var(--ink); }
 .field::placeholder { color: var(--soft); opacity: 1; }
 .field:hover { --edge: var(--soft); }
-.field:focus { outline: 0; --edge: var(--blue); }
+.field:focus { outline: 0; --edge: var(--ahead); }
 textarea.field { resize: vertical; min-height: 96px; }
 .labelled { display: grid; gap: 6px; font-weight: 550; } .labelled > .field { font-weight: 400; }
 
@@ -31,8 +31,10 @@ textarea.field { resize: vertical; min-height: 96px; }
 .choice legend { padding: 0; margin-bottom: 8px; font-weight: 550; }
 .choice label { --edge: var(--raise); padding: 7px 14px; background: var(--raise); cursor: pointer; }
 .choice label:hover { --edge: var(--line); background: var(--line); }
-.choice label:has(:checked) { --edge: var(--blue); background: var(--blue); color: var(--on-color); font-weight: 550; }
-.choice label:has(:focus-visible) { outline: 3px solid var(--blue); outline-offset: 5px; }
+.choice label:has(:checked) { --edge: var(--ahead); background: var(--ahead); color: var(--on-color); font-weight: 550; }
+.choice label:has(:focus-visible) { outline: 3px solid var(--ahead); outline-offset: 5px; }
+/* An option that shows a picture keeps its own background, so that the picture's colours are seen as they are. */
+.choice label:has(.creature) { display: flex; align-items: center; gap: 10px; padding: 6px 14px 6px 10px; } .choice label:has(.creature):has(:checked) { --edge: var(--ink); background: var(--raise); color: var(--ink); }
 .choice input { position: absolute; opacity: 0; pointer-events: none; }
 
 .icon { display: block; flex: none; fill: currentColor; }
@@ -43,10 +45,10 @@ textarea.field { resize: vertical; min-height: 96px; }
 .discs { display: block; image-rendering: pixelated; }
 
 .blocks { display: flex; gap: 3px; } .blocks i { flex: 1; height: 12px; min-width: 3px; background: var(--line); }
-.blocks i.on { background: var(--pink); }
-.blocks i.half { background: conic-gradient(var(--pink) 25%, var(--line) 0 50%, var(--pink) 0 75%, var(--line) 0) 0 0 / 6px 6px; }
+.blocks i.on { background: var(--learned); }
+.blocks i.half { background: conic-gradient(var(--learned) 25%, var(--line) 0 50%, var(--learned) 0 75%, var(--line) 0) 0 0 / 6px 6px; }
 
-.hearts { display: inline-flex; flex-wrap: wrap; gap: 4px; vertical-align: middle; color: var(--line); } .hearts .on { color: var(--pink); }
+.hearts { display: inline-flex; flex-wrap: wrap; gap: 4px; vertical-align: middle; color: var(--line); } .hearts .on { color: var(--learned); }
 
 .prose { overflow-wrap: anywhere; } .prose p { white-space: pre-wrap; } .prose > * + * { margin-top: 0.75em; }
 code { font: 0.9em/1.5 var(--code); background: var(--raise); padding: 0.1em 0.35em; }
@@ -56,8 +58,8 @@ pre { margin: 0; padding: 14px 16px; overflow-x: auto; background: var(--raise);
 .page.wide { width: min(100%, 1280px); }
 .page-head { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; } .page-head h1 { margin-right: auto; } .page-head h1:focus { outline: 0; }
 
-.notice { --edge: var(--blue); background: var(--blue-wash); padding: 12px 16px; }
+.notice { --edge: var(--ahead); background: var(--ahead-wash); padding: 12px 16px; }
 .empty { display: grid; justify-items: center; gap: 16px; padding: clamp(24px, 8vw, 72px) 16px; text-align: center; } .empty p { max-width: 46ch; color: var(--soft); }
-.loading { display: flex; gap: 6px; padding: 48px 0; justify-content: center; } .loading i { width: 12px; height: 12px; background: var(--blue); animation: blink 0.9s steps(1) infinite; } .loading i:nth-child(2) { background: var(--pink); animation-delay: 0.3s; } .loading i:nth-child(3) { animation-delay: 0.6s; }
+.loading { display: flex; gap: 6px; padding: 48px 0; justify-content: center; } .loading i { width: 12px; height: 12px; background: var(--ahead); animation: blink 0.9s steps(1) infinite; } .loading i:nth-child(2) { background: var(--learned); animation-delay: 0.3s; } .loading i:nth-child(3) { animation-delay: 0.6s; }
 @keyframes blink { 50% { opacity: 0.15; } }
 @media (prefers-reduced-motion: reduce) { .creature, .loading i { animation: none !important; } }

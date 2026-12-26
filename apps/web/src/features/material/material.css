@@ -7,4 +7,4 @@
 .material-name { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; } .material-name .labelled { flex: 1 1 200px; max-width: 480px; min-width: 0; } .material-name .btn { min-height: 44px; }
 .material-delete { width: min(480px, 100vw - 32px); padding: 28px; border: var(--px) solid var(--line); background: var(--panel); color: var(--ink); }
 .material-delete[open] { display: grid; gap: 16px; } .material-delete::backdrop { background: conic-gradient(var(--ground) 25%, transparent 0 50%, var(--ground) 0 75%, transparent 0) 0 0 / 4px 4px; }
-.material-gaps { display: grid; gap: 6px; padding-left: 20px; list-style: square; overflow-wrap: anywhere; } .material-gaps li::marker { color: var(--blue); } .material-gaps li:last-child.soft { list-style: none; }
+.material-gaps { display: grid; gap: 6px; padding-left: 20px; list-style: square; overflow-wrap: anywhere; } .material-gaps li::marker { color: var(--ahead); } .material-gaps li:last-child.soft { list-style: none; }

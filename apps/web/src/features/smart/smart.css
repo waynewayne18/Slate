@@ -1,11 +1,11 @@
-/* One block for each step: cards low, questions tall. Pink is done, white is now, and blue outlines are still to come. */
+/* One block for each step: cards low, questions tall. Filled is done, white is now, and outlines are still to come. */
 .smart-map { --w: 9px; --gap: 3px; --line-width: 2px; --tall: 24px; --low: 9px; display: flex; flex-wrap: wrap; gap: 10px 18px; }
 .smart-map.large { --w: 12px; --line-width: 3px; }
 .smart-map.small { --w: 6px; --gap: 2px; --tall: 18px; --low: 8px; gap: 8px 12px; }
 .smart-cycle { display: flex; flex-wrap: wrap; align-items: end; gap: var(--gap); min-height: var(--tall); }
 .smart-cycle > .pixel { margin-right: 3px; color: var(--soft); font-size: var(--text-small); line-height: 1; }
-.smart-cycle i { width: var(--w); height: var(--tall); border: var(--line-width) solid var(--blue); } .smart-cycle i.card { height: var(--low); }
-.smart-cycle i.done { border-color: var(--pink); background: var(--pink); }
+.smart-cycle i { width: var(--w); height: var(--tall); border: var(--line-width) solid var(--ahead); } .smart-cycle i.card { height: var(--low); }
+.smart-cycle i.done { border-color: var(--learned); background: var(--learned); }
 /* It blinks when it moves, then keeps still so that it doesn't distract from the question. */
 .smart-cycle i.now { border-color: var(--ink); background: var(--ink); animation: blink 0.8s steps(1) 5; }
 

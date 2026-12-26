@@ -4,7 +4,7 @@ import type { ConceptProgress } from "./standing.ts";
 
 const MOST = 5;
 
-/** The weakest concepts with the way to practise them. Quickfire only asks about what smart questions have covered, so the rest go there first. The page already has a pink button to smart questions, at the top. */
+/** The weakest concepts with the way to practise them. Quickfire only asks about what smart questions have covered, so the rest go there first. The page already has a main button to smart questions, at the top. */
 export function ToWorkOn({ topic, weakest }: { topic: string; weakest: ConceptProgress[] }) {
   const shown = weakest.slice(0, MOST), covered = shown.some((c) => c.reviewed), uncovered = shown.some((c) => !c.reviewed);
   const go = (tab: string) => ({ screen: "topic" as const, topic, tab });

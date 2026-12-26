@@ -2,8 +2,8 @@
 
 .test-paper { container-type: inline-size; } .test-columns { display: grid; gap: 32px 48px; }
 .test-navigator { display: flex; flex-wrap: wrap; gap: 6px; align-content: start; }
-.test-navigator button { position: relative; width: 36px; height: 36px; padding: 0; border: var(--px) solid var(--blue); background: none; font: 400 var(--text)/1 var(--pixel); cursor: pointer; }
-.test-navigator button.answered { border-color: var(--pink); background: var(--pink); color: var(--on-color); } .test-navigator button:hover { border-color: var(--ink); } .test-navigator button:focus-visible { outline: var(--px) solid var(--ink); outline-offset: 0; }
+.test-navigator button { position: relative; width: 36px; height: 36px; padding: 0; border: var(--px) solid var(--ahead); background: none; font: 400 var(--text)/1 var(--pixel); cursor: pointer; }
+.test-navigator button.answered { border-color: var(--learned); background: var(--learned); color: var(--on-color); } .test-navigator button:hover { border-color: var(--ink); } .test-navigator button:focus-visible { outline: var(--px) solid var(--ink); outline-offset: 0; }
 .test-navigator .icon { position: absolute; top: -6px; right: -6px; padding: 1px; box-sizing: content-box; background: var(--ground); color: var(--ink); }
 @container (min-width: 860px) {
   .test-columns { grid-template-columns: minmax(0, 1fr) 204px; }

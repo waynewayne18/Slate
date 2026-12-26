@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { join, sep } from "node:path";
 import fastifyStatic from "@fastify/static";
-import type { Api } from "@slate/shared";
+import { defaultSettings, type Api } from "@slate/shared";
 import Fastify, { type FastifyInstance } from "fastify";
 import { guard } from "./guard.ts";
 import { Refusal, toProblem } from "./problems.ts";
@@ -23,10 +23,11 @@ export function createApp(slate: Api, web: string, key?: string): FastifyInstanc
   studyRoutes(app, slate);
   settingsRoutes(app, slate);
 
-  // The page asks for the settings itself, but only once it is open. In light mode it would be black until they came.
+  // The page asks for the settings itself, but only once it is open. Until they came, it would be black in light mode and have the first pair of colours.
   app.get("/", async (_request, reply) => {
-    const page = await readFile(join(web, "index.html"), "utf8"), theme = await slate.settings().then((settings) => settings.theme, () => "dark");
-    return reply.type("text/html; charset=utf-8").header("cache-control", "no-cache").send(page.replace('data-theme="dark"', `data-theme="${theme}"`));
+    const page = await readFile(join(web, "index.html"), "utf8"), { theme, colors } = await slate.settings().catch(() => defaultSettings);
+    return reply.type("text/html; charset=utf-8").header("cache-control", "no-cache")
+      .send(page.replace('data-theme="dark"', `data-theme="${theme}"`).replace('data-colors="pink-blue"', `data-colors="${colors}"`));
   });
   app.register(fastifyStatic, {
     root: web, cacheControl: false,

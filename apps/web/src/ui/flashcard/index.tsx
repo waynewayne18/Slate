@@ -11,7 +11,7 @@ interface FlashcardProps {
   label?: string | undefined;
 }
 
-/** One flashcard: blue on the front, pink for the answer. It is as tall as its longer side, so turning it moves nothing around it. */
+/** One flashcard, with one colour for the front and the other for the answer. It is as tall as its longer side, so turning it moves nothing around it. */
 export function Flashcard({ card, flipped, onFlip, label }: FlashcardProps) {
   // Dragging over text to select it ends in a click too, and that shouldn't turn the card.
   const click = () => { if (!getSelection()?.toString()) onFlip(); };

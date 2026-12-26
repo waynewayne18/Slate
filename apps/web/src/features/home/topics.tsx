@@ -1,5 +1,6 @@
 import type { TopicSummary } from "@slate/shared";
 import { useApi } from "../../app/api-context.tsx";
+import { colorNames } from "../../app/color-names.ts";
 import { Link } from "../../app/router.tsx";
 import { useSettings } from "../../app/settings.tsx";
 import { useLoad, useRepeat } from "../../app/use-load.ts";
@@ -34,9 +35,9 @@ const OnItsProgress = ({ name, covered, total, size }: { name: string; covered: 
 
 /** Nothing to list yet, so this shows what will be here, with the creature of the topic that is being named above. */
 function None() {
-  const name = topicName(useDraft(draftFor())).trim() || "New topic";
+  const name = topicName(useDraft(draftFor())).trim() || "New topic", { learned, ahead } = colorNames(useSettings().settings.colors);
   return <div className="home-none">
-    <p>Each topic gets a creature of its own. It turns from blue to pink as you cover what is in the topic.</p>
+    <p>Each topic gets a creature of its own. It turns from {ahead} to {learned} as you cover what is in the topic.</p>
     <div className="home-none-stages">{[0, 4, 8, 12].map((covered) => <div key={covered}><OnItsProgress name={name} covered={covered} total={12} size={96} /></div>)}</div>
   </div>;
 }
