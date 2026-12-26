@@ -1,10 +1,13 @@
+import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { startServer } from "./start.ts";
 
 /** What `npm start` runs. */
 const root = resolve(import.meta.dirname, "../../.."), { SLATE_DATA = "data", SLATE_CLAUDE_CODE, PORT } = process.env, port = Number(PORT || 4310);
+/** Every copy goes by the version of the app that people download. */
+const { version } = JSON.parse(readFileSync(resolve(root, "apps/desktop/package.json"), "utf8")) as { version: string };
 
-const server = await startServer({ data: resolve(root, SLATE_DATA), web: resolve(root, "apps/web/dist"), port, claudeCode: SLATE_CLAUDE_CODE === "1" }).catch((error: NodeJS.ErrnoException) => {
+const server = await startServer({ data: resolve(root, SLATE_DATA), web: resolve(root, "apps/web/dist"), version, port, claudeCode: SLATE_CLAUDE_CODE === "1" }).catch((error: NodeJS.ErrnoException) => {
   if (error.code !== "EADDRINUSE") throw error;
   console.error(`Something is already using port ${port}. If that is Slate, open http://127.0.0.1:${port}. If not, set PORT to another number and start Slate again.`);
   process.exit(1);

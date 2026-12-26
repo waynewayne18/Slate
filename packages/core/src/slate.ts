@@ -3,21 +3,24 @@ import { reviewedConcepts, type Random } from "@slate/engine";
 import { ContentBuilder } from "./content/builder.ts";
 import { cardsToCsv } from "./content/cards-csv.ts";
 import { findGaps } from "./content/normalise.ts";
-import type { Connections, Files, FindImage, GetProvider, MakePdf, ReadUpload } from "./ports.ts";
+import { isNewer } from "./newer.ts";
+import type { Connections, Files, FindImage, FindRelease, GetProvider, MakePdf, ReadUpload } from "./ports.ts";
 import { SettingsStore } from "./storage/settings-store.ts";
 import { TopicStore } from "./storage/topic-store.ts";
 import { StudyService } from "./study/study-service.ts";
 import { Tutor } from "./study/tutor.ts";
 
 export interface SlateDeps {
-  files: Files; connections: Connections; readUpload: ReadUpload; makePdf: MakePdf; findImage: FindImage;
+  files: Files; connections: Connections; readUpload: ReadUpload; makePdf: MakePdf; findImage: FindImage; findRelease: FindRelease;
+  /** Of this copy of Slate, such as 0.1.0. */
+  version: string;
   random?: Random; now?: () => number;
   /** Is told of a mistake in Slate itself that happened in work nobody is waiting for. */
   onBug?: (error: unknown) => void;
 }
 
 /** The whole app without its screens. Give it adapters for the outside world and it answers everything in `Api`. */
-export function createSlate({ files, connections, readUpload, makePdf, findImage, random = Math.random, now = Date.now, onBug = console.error }: SlateDeps): Api {
+export function createSlate({ files, connections, readUpload, makePdf, findImage, findRelease, version, random = Math.random, now = Date.now, onBug = console.error }: SlateDeps): Api {
   const settings = new SettingsStore(files);
   const store = new TopicStore(files, now);
   const getProvider: GetProvider = async () => {
@@ -123,6 +126,10 @@ export function createSlate({ files, connections, readUpload, makePdf, findImage
       return result;
     },
     disconnect: (id) => connections.disconnect(id),
+    lookForUpdate: async () => {
+      const newest = await findRelease();
+      return { version, ...(newest && isNewer(newest.version, version) ? { newer: newest } : {}) };
+    },
   };
 }
 

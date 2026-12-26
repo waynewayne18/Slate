@@ -139,11 +139,13 @@ export const Settings = z.object({
   showMarks: z.enum(["immediately", "at-end"]),
   sidebarLocked: z.boolean(),
   topicView: z.enum(["grid", "list"]),
+  /** Whether Slate may go online by itself, when it opens, to look for a new version. */
+  lookForUpdates: z.boolean(),
   /** Messages that are shown once and have been read. */
   dismissed: z.array(z.string()),
 });
 export type Settings = z.infer<typeof Settings>;
-export const defaultSettings: Settings = { connection: "", models: {}, theme: "dark", colors: "pink-blue", showMarks: "immediately", sidebarLocked: false, topicView: "grid", dismissed: [] };
+export const defaultSettings: Settings = { connection: "", models: {}, theme: "dark", colors: "pink-blue", showMarks: "immediately", sidebarLocked: false, topicView: "grid", lookForUpdates: false, dismissed: [] };
 
 /** One way of reaching an AI, as the Settings page shows it. */
 export const ConnectionInfo = z.object({

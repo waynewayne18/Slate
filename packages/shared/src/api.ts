@@ -62,6 +62,9 @@ export interface Api {
   /** With a `key`, saves it. For a sign-in, returns the page to open; `connections` says when it has worked. */
   connect(connectionId: string, key?: string): Promise<{ url?: string }>;
   disconnect(connectionId: string): Promise<void>;
+
+  /** Goes online to see whether there is a newer version of Slate. */
+  lookForUpdate(): Promise<Update>;
 }
 
 export type SessionMode = Exclude<Mode, "quickfire">;
@@ -72,6 +75,15 @@ export interface TopicDetail extends Topic {
   /** Ideas that the question bank has too few variations of, and concepts that it doesn't test at all. */
   gaps: { categoryId: string; idea: string }[];
 }
+/** A version of Slate that has been published. */
+export interface Release {
+  version: string;
+  /** Says what is new in it. */
+  page: string;
+  /** The zip that can take the place of this copy, if there is one. */
+  download?: string;
+}
+export interface Update { /** Of this copy. */ version: string; newer?: Release }
 export interface FileData { name: string; type: string; data: Uint8Array }
 export interface AskEvents { onText?: (chunk: string) => void; onStatus?: (text: string) => void }
 

@@ -31,7 +31,7 @@ async function bundlePrograms(claudeCode: boolean): Promise<Licence[]> {
     outdir: appFolder, absWorkingDir: repository,
     bundle: true, platform: "node", format: "esm", target: "node24", external: ["electron"],
     minifyWhitespace: true, minifySyntax: true, legalComments: "none", metafile: true, logLevel: "warning",
-    define: { CLAUDE_CODE: String(claudeCode), "process.env.NODE_ENV": '"production"' },
+    define: { CLAUDE_CODE: String(claudeCode), VERSION: JSON.stringify(version), "process.env.NODE_ENV": '"production"' },
     // Older packages still call require, which a module doesn't have.
     banner: { js: 'import { createRequire as requireFrom } from "node:module"; const require = requireFrom(import.meta.url);' },
     plugins: [

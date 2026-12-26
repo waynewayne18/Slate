@@ -36,6 +36,8 @@ The pictures show sample topics.
 2. Unzip it and open Slate. There is nothing else to install. Your computer warns you the first time, because Slate has no paid certificate from Apple or Microsoft. `README.txt` in the zip says what to press.
 3. Choose your AI in Settings.
 
+To get a new version later, press Look now under Updates in Settings. Put the new app where the old one is. Your topics are kept in another folder, so they stay.
+
 ## Choose an AI
 
 | | What you need | What it costs |
@@ -60,10 +62,12 @@ secrets.json, copilot/                          your keys and sign-ins: never sh
 trash/                                          topics you deleted, until you remove them yourself
 ```
 
-Only two things leave your computer:
+Only two things leave your computer by themselves:
 
 - Your material, your answers and what you ask Perry go to the AI you chose, under that company's terms.
 - When a question needs a photo, a short search phrase goes to Wikimedia Commons, and the photo comes from there.
+
+Slate can also ask GitHub for the number of its newest version. It does that when you press Look now in Settings, or each time it opens if you turn that on there.
 
 Slate has no accounts, no server of its own and no tracking.
 

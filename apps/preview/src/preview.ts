@@ -21,7 +21,7 @@ export async function createPreview({ samples, preparing = [], pace, connections
   let past: number | undefined;
   const now = () => past ?? Date.now(), random = seeded(25);
   const pretend = new PreviewAi([...samples, ...preparing]), wired = connections(pretend), files = new MemoryFiles();
-  const api = createSlate({ files, findImage, random, now, readUpload, connections: wired, makePdf: async () => inApp("PDF") });
+  const api = createSlate({ files, findImage, random, now, readUpload, connections: wired, makePdf: async () => inApp("PDF"), findRelease: async () => undefined, version: "0.1.0" });
   await api.saveSettings({ connection: PREVIEW });
 
   const builder = new ContentBuilder({ store: new TopicStore(files, now), getProvider: () => wired.open(PREVIEW), findImage, random, now });

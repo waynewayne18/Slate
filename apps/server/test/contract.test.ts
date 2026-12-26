@@ -30,7 +30,7 @@ const used = new Set<string>();
 
 beforeAll(async () => {
   folder = await mkdtemp(join(tmpdir(), "slate-contract-"));
-  const server = await startServer({ data: join(folder, "data"), web: folder, port: 0 }, { connections, findImage: async () => undefined });
+  const server = await startServer({ data: join(folder, "data"), web: folder, version: "0.1.0", port: 0 }, { connections, findImage: async () => undefined, findRelease: async () => ({ version: "0.2.0", page: "https://example.org/new" }) });
   stop = server.close;
   api = new Proxy(httpApi(server.url), { get: (all, name: keyof Api) => { used.add(name); return all[name]; } });
 });
@@ -66,6 +66,7 @@ describe("every part of Api, through the real server", () => {
     expect((await api.connections())[0]!.ready).toBe(true);
     expect(await api.disconnect("fake")).toBeNull();
     expect((await api.connections())[0]!.ready).toBe(false);
+    expect(await api.lookForUpdate()).toEqual({ version: "0.1.0", newer: { version: "0.2.0", page: "https://example.org/new" } });
   });
 
   it("makes, renames and deletes topics in any alphabet", async () => {

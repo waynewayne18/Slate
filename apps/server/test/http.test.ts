@@ -134,6 +134,6 @@ describe("a slow reply", () => {
 it("leaves nothing running when its port is taken", async () => {
   await app.listen({ host: "127.0.0.1", port: 0 });
   const { port } = app.server.address() as AddressInfo;
-  await expect(startServer({ data: join(web, "data"), web, port })).rejects.toMatchObject({ code: "EADDRINUSE" });
+  await expect(startServer({ data: join(web, "data"), web, version: "0.1.0", port })).rejects.toMatchObject({ code: "EADDRINUSE" });
   expect(await readdir(join(web, "data"))).toEqual([]);
 });

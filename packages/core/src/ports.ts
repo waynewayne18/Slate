@@ -1,4 +1,4 @@
-import type { ConnectionInfo, Figure, FileData, NoteSection } from "@slate/shared";
+import type { ConnectionInfo, Figure, FileData, NoteSection, Release } from "@slate/shared";
 import type { z } from "zod";
 
 /** What the core needs from outside. Each app supplies its own, so nothing in here knows about disks, networks or AI companies. */
@@ -54,4 +54,6 @@ export type FindImage = (phrase: string) => Promise<FoundImage | undefined>;
 
 /** Turns an uploaded file into text, and says what kind of file it is, going by what is in it. Pictures need an AI. */
 export type ReadUpload = (file: FileData, getProvider: GetProvider) => Promise<{ text: string; type: string }>;
+/** The version of Slate that was published last. */
+export type FindRelease = () => Promise<Release | undefined>;
 export type MakePdf = (title: string, notes: NoteSection[]) => Promise<Uint8Array>;

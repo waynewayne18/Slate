@@ -34,7 +34,7 @@ const WAYS: { name: string; answer(question: WrittenQuestion): string }[] = [
 const began = Date.now(), folder = await mkdtemp(join(tmpdir(), "slate-try-")), data = join(folder, "data"), web = join(folder, "web");
 await mkdir(web);
 const connections = createConnections({ secrets: new SecretsFile(data), data, claudeCode: true });
-const server = await startServer({ data, web, port: 0 }, { connections: timed(connections) });
+const server = await startServer({ data, web, version: "0.0.0", port: 0 }, { connections: timed(connections) });
 try {
   await chooseClaudeCode();
   const { id } = await call<Topic>("POST", "/topics", { name: "A try" });

@@ -2,6 +2,7 @@ import { Colors, TUTOR } from "@slate/shared";
 import { capital, colorNames } from "../../app/color-names.ts";
 import { useSettings } from "../../app/settings.tsx";
 import { Choice, Creature, Notice, Page } from "../../ui/index.tsx";
+import { Updates } from "./updates.tsx";
 import { YourAi } from "./your-ai.tsx";
 import "./settings.css";
 
@@ -22,6 +23,7 @@ export function Settings() {
         <Choice legend="Colours" value={settings.colors} onChange={(colors) => change({ colors })} options={pairs} />
         <Choice legend="Show marks" value={settings.showMarks} onChange={(showMarks) => change({ showMarks })} options={[{ value: "immediately", label: "Straight away" }, { value: "at-end", label: "At the end" }]} />
         <Choice legend="Sidebar" value={settings.sidebarLocked ? "stay" : "hide"} onChange={(sidebar) => change({ sidebarLocked: sidebar === "stay" })} options={[{ value: "hide", label: "Hide until needed" }, { value: "stay", label: "Always show" }]} />
+        <Updates />
       </section>
     </div>
   </Page>;
