@@ -1,0 +1,11 @@
+.corner { flex: none; display: flex; align-items: center; background: var(--raise); }
+.corner-time { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 4px 4px 4px 10px; color: var(--ink); text-decoration: none; font: 400 var(--text-large)/1 var(--pixel); font-variant-numeric: tabular-nums; } .corner-time:hover { color: var(--ink); }
+.corner-time strong { font-weight: 400; }
+.corner .btn { margin: 0; box-shadow: none; }
+.corner-word { font: 550 var(--text-small)/1 var(--read); }
+/* Turned inside out, so that a clock that has stopped isn't missed. */
+.corner.paused { background: var(--ink); } .corner.paused :is(.corner-time, .btn) { --fill: transparent; color: var(--ground); }
+.corner.up { background: var(--learned); } .corner.up :is(.corner-time, .btn) { --fill: transparent; color: var(--on-color); }
+.corner.up strong { animation: blink 1s steps(1) 6; }
+.corner:is(.paused, .up) :focus-visible { outline-offset: -4px; outline-color: currentColor; }
+@media (max-width: 480px) { .corner-word { display: none; } .corner-time { gap: 6px; padding-left: 6px; } }

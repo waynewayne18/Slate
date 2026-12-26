@@ -36,6 +36,12 @@ export const stored = {
     inBrowser((storage) => value === initial ? storage.removeItem(PREFIX + key) : storage.setItem(PREFIX + key, JSON.stringify(value)));
     write(key, value);
   },
+  /** Reads it again after another window has written it. `changed` is what that window's message named. */
+  refresh(key: string, changed: string | null): void {
+    if (changed !== PREFIX + key) return;
+    values.delete(key);
+    listeners.forEach((told) => told());
+  },
 };
 
 /** Some places block storage, such as a preview inside another page. Then it lasts as long as the page does. */

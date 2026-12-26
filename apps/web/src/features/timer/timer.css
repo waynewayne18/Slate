@@ -1,0 +1,9 @@
+.timer-face, .timer-form { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 20px; text-align: center; } .timer-face { margin-bottom: 32px; }
+.timer-face :is(.choice, .row, .timer-own) { justify-content: center; } .timer-face .notice { text-align: left; }
+.timer-digits { font: 400 clamp(4rem, 2rem + 9vw, 8rem)/1 var(--pixel); font-variant-numeric: tabular-nums; }
+/* The two choices say it already. */
+.timer-form > :first-child legend { position: absolute; clip-path: inset(50%); }
+.timer-own { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-weight: 550; } .timer-own .field { width: 112px; font-weight: 400; }
+.timer-day { display: grid; gap: 8px; margin-top: 8px; }
+.timer-day li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 12px; padding: 6px 0; border-top: var(--px) solid var(--raise); }
+.timer-day li > .icon { color: var(--soft); } .timer-day strong { font: 400 var(--text)/1.4 var(--pixel); }

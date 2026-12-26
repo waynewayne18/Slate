@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { toPaths } from "../art/bitmap.ts";
 import { useSettings } from "../app/settings.tsx";
 import { drawCreature, SIZE } from "../art/creature.ts";
 import { drawDiscs } from "../art/discs.ts";
+import { drawHourglass, HEIGHT, WIDTH } from "../art/hourglass.ts";
 import { icons, logo, type IconName } from "../art/icons.ts";
 
 export type { IconName };
@@ -31,6 +32,22 @@ export function Creature({ name, fill = 0, size = 64, motion }: { name: string; 
     return Object.entries(INKS).map(([key, ink]) => ({ ink, d: paths[letters[key] ?? key] })).filter((p) => p.d);
   }, [name, fill]);
   return <svg className={motion ? `creature ${motion}` : "creature"} viewBox={`0 0 ${SIZE} ${SIZE}`} width={size} height={size} shapeRendering="crispEdges" aria-hidden="true">{parts.map(({ ink, d }) => <path key={ink} d={d} fill={ink} />)}</svg>;
+}
+
+const SAND_MS = 150;
+/** Sand that is ahead at the top, and learned once it has fallen. `share` goes from 0 to 1, and while it is running it turns over when that starts again. */
+export function Hourglass({ share, running, cell }: { share: number; running: boolean; cell: number }) {
+  const [frame, setFrame] = useState(0);
+  useEffect(() => {
+    if (!running || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = setInterval(() => setFrame((n) => n + 1), SAND_MS);
+    return () => clearInterval(timer);
+  }, [running]);
+  const [before, setBefore] = useState(share), [turns, setTurns] = useState(0);
+  if (share !== before) { setBefore(share); if (running && share < before) setTurns((n) => n + 1); }
+  const { f, a, p } = toPaths(drawHourglass(share, running ? frame : undefined));
+  // A new key plays the turn again.
+  return <svg key={turns} className={turns ? "hourglass turned" : "hourglass"} viewBox={`0 0 ${WIDTH} ${HEIGHT}`} width={WIDTH * cell} height={HEIGHT * cell} shapeRendering="crispEdges" aria-hidden="true"><path d={f} fill="var(--glass)" /><path d={a} fill="var(--ahead)" /><path d={p} fill="var(--learned)" /></svg>;
 }
 
 const FRAME_MS = 50;

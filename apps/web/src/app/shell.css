@@ -4,8 +4,8 @@
 /* It only takes the focus when a place opens, and a ring round the whole page would say nothing. */
 main:focus { outline: 0; }
 
-.topbar { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; justify-content: space-between; gap: 16px; height: var(--topbar); padding: 0 16px; background: var(--ground); }
-.topbar-menu { display: flex; align-items: center; gap: 12px; min-width: 0; height: 44px; padding: 0 12px 0 8px; border: 0; background: none; cursor: pointer; }
+.topbar { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 16px; height: var(--topbar); padding: 0 16px; background: var(--ground); }
+.topbar-menu { margin-right: auto; display: flex; align-items: center; gap: 12px; min-width: 0; height: 44px; padding: 0 12px 0 8px; border: 0; background: none; cursor: pointer; }
 .topbar-menu:hover { background: var(--raise); }
 .topbar-menu strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 var(--text)/1.4 var(--pixel); }
 .underway { flex: none; display: grid; gap: 6px; width: 176px; } .underway .small { line-height: 1.2; }
@@ -41,9 +41,13 @@ main:focus { outline: 0; }
 
 @media (min-width: 900px) {
   .workspace.locked { --topbar: 0px; display: grid; grid-template-columns: var(--sidebar) minmax(0, 1fr); }
-  .workspace.locked .topbar, .workspace.locked .edge::before { display: none; }
+  .workspace.locked :is(.topbar > :not(.corner), .edge::before) { display: none; } .workspace.locked .topbar { justify-content: flex-end; }
+  /* With the sidebar beside the page, the top row is only there for a clock. */
+  .workspace.locked:has(.corner) { --topbar: 56px; } .workspace.locked:not(:has(.corner)) .topbar { display: none; }
   .workspace.locked .edge { position: sticky; top: 0; width: auto; height: 100dvh; }
   .workspace.locked .sidebar { width: 100%; transform: none; visibility: visible; transition: none; }
 }
+/* The sidebar has it too. */
+@media (max-width: 640px) { .topbar:has(.corner) .underway { display: none; } }
 /* With no room beside it, the page behind is shaded with a dither. */
 @media (max-width: 899px) { .edge.open { width: 100%; background: conic-gradient(var(--ground) 25%, transparent 0 50%, var(--ground) 0 75%, transparent 0) 0 0 / 4px 4px; } }

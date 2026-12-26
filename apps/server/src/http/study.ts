@@ -1,7 +1,7 @@
-import type { Api } from "@slate/shared";
+import { StudyTime, type Api } from "@slate/shared";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
-import { check, Id, sessionOf, topicOf } from "./inputs.ts";
+import { check, Id, sessionOf, studyTimeOf, topicOf } from "./inputs.ts";
 import { slowly } from "./slowly.ts";
 
 const Mode = z.enum(["smart", "test"]);
@@ -10,9 +10,10 @@ const Start = z.object({ mode: Mode, minutes: z.number().positive().max(24 * 60)
 const Written = z.string().max(50_000, "That answer is too long to mark. Shorten it, then try again.");
 const Step = z.object({ position: z.number().int().nonnegative(), answer: Written.optional() });
 const Answer = z.object({ questionId: Id, answer: Written });
+const Studied = StudyTime.omit({ id: true }).extend({ startedAt: z.iso.datetime() });
 const Message = z.object({ text: z.string().trim().min(1, "Write something to ask first.").max(50_000, "That message is too long. Shorten it, then send it again.") });
 
-/** Sessions, quickfire, results and the chat with Perry. */
+/** Sessions, quickfire, results, study time and the chat with Perry. */
 export function studyRoutes(app: FastifyInstance, slate: Api): void {
   app.get("/api/topics/:topic/sessions", (request) => slate.sessions(topicOf(request)));
   app.post("/api/topics/:topic/sessions", (request) => { const { mode, minutes } = check(Start, request.body); return slate.startSession(topicOf(request), mode, minutes); });
@@ -39,6 +40,14 @@ export function studyRoutes(app: FastifyInstance, slate: Api): void {
   });
   app.get("/api/topics/:topic/attempts", (request) => slate.attempts(topicOf(request)));
   app.get("/api/topics/:topic/progress", (request) => slate.progress(topicOf(request)));
+
+  app.get("/api/topics/:topic/study-times", (request) => slate.studyTimes(topicOf(request)));
+  app.put("/api/topics/:topic/study-times/:time", async (request, reply) => {
+    const { topic, time } = studyTimeOf(request);
+    await slate.saveStudyTime(topic, { id: time, ...check(Studied, request.body) });
+    return reply.send();
+  });
+  app.delete("/api/topics/:topic/study-times/:time", async (request, reply) => { const { topic, time } = studyTimeOf(request); await slate.removeStudyTime(topic, time); return reply.send(); });
 
   app.get("/api/topics/:topic/chat", (request) => slate.chat(topicOf(request)));
   app.post("/api/topics/:topic/chat", (request, reply) => {

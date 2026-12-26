@@ -6,6 +6,7 @@ import { Settings } from "../features/settings/settings.tsx";
 import { tabs, type TabProps } from "../features/tabs.ts";
 import { Await, Blocks, Icon, Notice } from "../ui/index.tsx";
 import { useApi } from "./api-context.tsx";
+import { Corner } from "./clock/corner.tsx";
 import { ErrorBoundary } from "./error-boundary.tsx";
 import { Sidebar, TopicCreature } from "./sidebar.tsx";
 import { useSettings } from "./settings.tsx";
@@ -43,6 +44,7 @@ export function Workspace({ topic, tab: tabId }: { topic: string; tab: string })
       <div className="topbar">
         <button ref={opener} className="topbar-menu" aria-label={`${detail?.name ?? ""} Open the sidebar`} aria-expanded={edge.open} aria-controls="sidebar" onClick={openByHand}><Icon name="menu" />{detail && <><TopicCreature topic={topics.find((t) => t.id === topic)} size={32} /><strong><bdi>{detail.name}</bdi></strong></>}</button>
         {progress}
+        <Corner />
       </div>
       <Await load={load}>{(data) => <>
         <Unprepared topic={data} reload={load.reload} on={inSettings ? tabId : tab.id} />
@@ -57,7 +59,7 @@ const Underway = ({ build: { step, done, total, secondsLeft } }: { build: BuildS
 
 /** Offers to prepare what isn't yet. When nothing is, the tab says so in its middle (see `NotReady`), except on the pages that work without any. */
 function Unprepared({ on, ...props }: TabProps & { on: string }) {
-  const { build, outline } = props.topic, works = on === "material" || on === "settings";
+  const { build, outline } = props.topic, works = ["material", "timer", "settings"].includes(on);
   if (build.state !== "failed" && (build.state === "running" || !isWaiting(props.topic))) return null;
   return (works || outline.categories.length > 0) && <Strip {...props} on={on} />;
 }

@@ -25,7 +25,7 @@ export async function createPreview({ samples, preparing = [], pace, connections
   await api.saveSettings({ connection: PREVIEW });
 
   const builder = new ContentBuilder({ store: new TopicStore(files, now), getProvider: () => wired.open(PREVIEW), findImage, random, now });
-  const clock = { set: (time: number) => { past = time; }, pass: (ms: number) => { past = now() + ms; } };
+  const clock = { now, set: (time: number) => { past = time; }, pass: (ms: number) => { past = now() + ms; } };
   const addSources = async (topic: string, { categories }: Sample, names = categories.map((c) => c.name)) => {
     for (const category of categories.filter((c) => names.includes(c.name))) await api.addText(topic, sourceText(category), category.source);
   };

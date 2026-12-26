@@ -1,11 +1,11 @@
-import type { Api, OpenQuestion, Session } from "@slate/shared";
+import type { Api, OpenQuestion, Session, StudyTime } from "@slate/shared";
 import type { Random } from "@slate/engine";
 import type { Sample, SampleQuestion } from "./sample.ts";
 
 /** What a student did with a topic on one day. `smart` is how many steps they got through, and a number after `test` puts a clock on it. */
 export type Entry = { daysAgo: number; time: string } & ({ add: string[] } | { smart: "all" | number } | { quickfire: number } | { test: "untimed" | number } | { ask: string[] });
 
-interface Clock { set(time: number): void; pass(ms: number): void }
+interface Clock { now(): number; set(time: number): void; pass(ms: number): void }
 interface Player { api: Api; clock: Clock; random: Random; /** Adds the material for these categories and waits until it is prepared. */ add(categories: string[]): Promise<void> }
 
 /** Plays a diary through the real app, so sessions, marks and progress are all its own work. Only the clock and the answers are ours. */
@@ -24,6 +24,11 @@ export async function playDiary({ api, clock, random, add }: Player, topic: stri
       await api.advance(topic, session.id, position, step.kind === "question" ? answer(open.get(step.questionId)!) : undefined);
     }
   };
+  /** The student had a clock on: a timer for so many minutes, or the stopwatch. */
+  const timed = async (kind: StudyTime["kind"], started: number, minutes?: number) => {
+    const seconds = Math.round((clock.now() - started) / 1000), length = minutes && minutes * 60;
+    await api.saveStudyTime(topic, { id: `diary-${started}`, kind, startedAt: new Date(started).toISOString(), seconds: Math.min(seconds, length ?? Infinity), ...(length ? { length } : {}) });
+  };
 
   for (const entry of diary) {
     // Two weeks of work take the student from 0.5 to 0.9.
@@ -32,14 +37,17 @@ export async function playDiary({ api, clock, random, add }: Player, topic: stri
     if ("add" in entry) { await add(entry.add); continue; }
     if ("ask" in entry) { for (const text of entry.ask) { clock.pass(60_000); await api.ask(topic, text); } continue; }
     if ("quickfire" in entry) {
+      const started = clock.now();
       for (let i = 0; i < entry.quickfire; i++) { const question = (await api.quickfire(topic))!; await api.answerQuickfire(topic, question.id, answer(question)); }
+      await timed("timer", started, 30);
       continue;
     }
     const open = new Map((await api.questions(topic)).map((q) => [q.id, q]));
     if ("smart" in entry) {
-      const session = await api.startSession(topic, "smart");
+      const started = clock.now(), session = await api.startSession(topic, "smart");
       await run(session, open, entry.smart === "all" ? Infinity : entry.smart);
       if (entry.smart === "all") await api.finishSession(topic, session.id);
+      await timed("stopwatch", started);
       continue;
     }
     const session = await api.startSession(topic, "test", entry.test === "untimed" ? undefined : entry.test);

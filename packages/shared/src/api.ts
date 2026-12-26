@@ -1,4 +1,4 @@
-import type { Attempt, BuildStatus, Card, ChatMessage, ConnectionInfo, Folder, Mode, NoteSection, Outline, Question, Session, Settings, Source, Topic } from "./domain.ts";
+import type { Attempt, BuildStatus, Card, ChatMessage, ConnectionInfo, Folder, Mode, NoteSection, Outline, Question, Session, Settings, Source, StudyTime, Topic } from "./domain.ts";
 
 /**
  * Everything the screens can ask for. It is described once and offered twice:
@@ -60,6 +60,12 @@ export interface Api {
   attempts(topic: string): Promise<Attempt[]>;
   sessions(topic: string): Promise<Session[]>;
   progress(topic: string): Promise<Progress>;
+
+  /** In the order they were started. */
+  studyTimes(topic: string): Promise<StudyTime[]>;
+  /** Saving one with the same id again takes the place of the first. */
+  saveStudyTime(topic: string, time: StudyTime): Promise<void>;
+  removeStudyTime(topic: string, id: string): Promise<void>;
 
   chat(topic: string): Promise<ChatMessage[]>;
   /** Asks Perry, the tutor. The full reply is returned at the end, and `onText` gets it piece by piece. */

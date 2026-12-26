@@ -190,6 +190,18 @@ describe("every part of Api, through the real server", () => {
     expect(progress.coverage).toEqual({ covered: 2, total: 2 });
   });
 
+  it("keeps study time, once for each go", async () => {
+    const { id } = await api.createTopic("Timed"), first = { id: "a", kind: "timer" as const, startedAt: "2026-12-26T10:00:00.000Z", seconds: 60, length: 1800 };
+    const second = { id: "b", kind: "stopwatch" as const, startedAt: "2026-12-26T09:00:00.000Z", seconds: 5 };
+    await api.saveStudyTime(id, first);
+    await api.saveStudyTime(id, second);
+    await api.saveStudyTime(id, { ...first, seconds: 1800 });
+    expect(await api.studyTimes(id)).toEqual([second, { ...first, seconds: 1800 }]);
+    await api.removeStudyTime(id, "b");
+    expect(await api.studyTimes(id)).toHaveLength(1);
+    await expect(api.saveStudyTime(id, { ...second, seconds: 0 })).rejects.toMatchObject({ kind: "invalid" });
+  });
+
   it("streams the tutor's reply and remembers it", async () => {
     const id = await prepared(), pieces: string[] = [];
     expect(await api.ask(id, "Why?", { onText: (piece) => pieces.push(piece) })).toBe("Hello there");

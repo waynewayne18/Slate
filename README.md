@@ -20,6 +20,7 @@ The pictures show sample topics.
 - **Flashcards.** Turn them, search them, or download them for Anki, Quizlet or Excel. Press Make new flashcards or Make new questions whenever you want more, on the whole topic or one part of it.
 - **Revise.** The whole topic explained in plain words, to read in Slate or download as a PDF. Anything that isn't from your own material is labelled, with a link to its source where there is one. Perry, the tutor beside the notes, explains things and writes more questions and flashcards if you ask.
 - **Test.** A university-style paper on the whole topic. The timer is optional.
+- **Timer.** Set 30 minutes, an hour or any length, or use the stopwatch. A small clock stays at the top right of every page, and the time you study is kept with the topic. The stopwatch pauses when you've been away for five minutes, unless you turn that off.
 - **Progress.** What you've covered, your marks, and what to work on first.
 
 ## Get it
@@ -55,7 +56,7 @@ Slate isn't made or endorsed by OpenAI, GitHub or Anthropic.
 Everything Slate makes stays in one folder on your computer. In the app, choose File, then Open Slate's data folder. Copy the folder to back it up.
 
 ```
-topics/<topic>/                                 material, flashcards, notes, sessions, answers and chat
+topics/<topic>/                                 material, flashcards, notes, sessions, answers, study time and chat
 questions/<topic>/<category>/<concept>.json     the question bank
 folders.json                                    the names of your folders
 settings.json

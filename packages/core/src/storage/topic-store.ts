@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { Attempt, BuildStatus, Card, ChatMessage, NoteSection, Outline, Question, Session, SlateError, Source, Topic, type FileData, type TopicChange } from "@slate/shared";
+import { Attempt, BuildStatus, Card, ChatMessage, NoteSection, Outline, Question, Session, SlateError, Source, StudyTime, Topic, type FileData, type TopicChange } from "@slate/shared";
 import { InOrder } from "../in-order.ts";
 import { nameKey, uniqueId } from "../names.ts";
 import type { Files } from "../ports.ts";
@@ -107,6 +107,13 @@ export class TopicStore {
   sessions(topic: string) { return this.json.all(Session, `topics/${topic}/sessions`); }
   session(topic: string, id: string) { return this.json.get(Session, `topics/${topic}/sessions/${id}.json`); }
   saveSession(topic: string, session: Session) { return this.json.put(`topics/${topic}/sessions/${session.id}.json`, session); }
+
+  async studyTimes(topic: string): Promise<StudyTime[]> { return ((await this.json.get(z.array(StudyTime), `topics/${topic}/study-times.json`)) ?? []).sort((a, b) => a.startedAt.localeCompare(b.startedAt)); }
+  async saveStudyTime(topic: string, time: StudyTime): Promise<void> { await this.changeStudyTimes(topic, time.id, [time]); }
+  async removeStudyTime(topic: string, id: string): Promise<void> { await this.changeStudyTimes(topic, id, []); }
+  private changeStudyTimes(topic: string, id: string, instead: StudyTime[]) {
+    return this.json.change(z.array(StudyTime), `topics/${topic}/study-times.json`, (old = []) => [...old.filter((time) => time.id !== id), ...instead]);
+  }
 
   async build(topic: string): Promise<BuildStatus> { return (await this.json.get(BuildStatus, `topics/${topic}/build.json`)) ?? { state: "idle", step: "", done: 0, total: 0 }; }
   saveBuild(topic: string, status: BuildStatus) { return this.json.put(`topics/${topic}/build.json`, status); }

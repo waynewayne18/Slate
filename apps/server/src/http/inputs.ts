@@ -7,6 +7,7 @@ export const Id = z.string().regex(/^[\p{L}\p{M}\p{N}-]+$/u).max(200);
 const TopicPath = z.object({ topic: Id });
 const FolderPath = z.object({ folder: Id });
 const SourcePath = z.object({ topic: Id, source: Id });
+const StudyTimePath = z.object({ topic: Id, time: Id });
 const SessionPath = z.object({ topic: Id, session: Id });
 
 /** A schema's own messages are for the student. Anything else that fails is a mistake in the screens, so it gets a general one. */
@@ -18,4 +19,5 @@ export function check<T extends z.ZodType>(schema: T, value: unknown): z.infer<T
 export const topicOf = (request: FastifyRequest) => check(TopicPath, request.params).topic;
 export const folderOf = (request: FastifyRequest) => check(FolderPath, request.params).folder;
 export const sourceOf = (request: FastifyRequest) => check(SourcePath, request.params);
+export const studyTimeOf = (request: FastifyRequest) => check(StudyTimePath, request.params);
 export const sessionOf = (request: FastifyRequest) => check(SessionPath, request.params);

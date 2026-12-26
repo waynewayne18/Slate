@@ -8,6 +8,7 @@ import { Quickfire } from "./quickfire/index.tsx";
 import { Revise } from "./revise/index.tsx";
 import { SmartQuestions } from "./smart/index.tsx";
 import { TestTab } from "./test/index.tsx";
+import { TimerTab } from "./timer/index.tsx";
 
 /** What every tab is given. It loads anything else it needs with `useApi`. */
 export interface TabProps { topic: TopicDetail; /** Call after changing the topic's material or name. */ reload: () => void }
@@ -19,6 +20,7 @@ export const tabs: { id: string; label: string; icon: IconName; Screen: Componen
   { id: "flashcards", label: "Flashcards", icon: "flashcards", Screen: Flashcards },
   { id: "revise", label: "Revise", icon: "revise", Screen: Revise },
   { id: "test", label: "Test", icon: "test", Screen: TestTab },
+  { id: "timer", label: "Timer", icon: "timer", Screen: TimerTab },
   { id: "progress", label: "Progress", icon: "progress", Screen: ProgressTab },
   { id: "material", label: "Material", icon: "material", Screen: MaterialTab },
 ];

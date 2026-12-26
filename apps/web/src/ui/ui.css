@@ -43,6 +43,8 @@ textarea.field { resize: vertical; min-height: 96px; }
 @keyframes hop { 40% { transform: translateY(-22%); } }
 @keyframes idle { to { transform: translateY(-4%); } }
 .discs { display: block; image-rendering: pixelated; }
+.hourglass { --glass: var(--soft); display: block; flex: none; } .hourglass.turned { animation: turn 0.4s steps(8); }
+@keyframes turn { from { transform: rotate(-180deg); } }
 
 .blocks { display: flex; gap: 3px; } .blocks i { flex: 1; height: 12px; min-width: 3px; background: var(--line); }
 .blocks i.on { background: var(--learned); }
@@ -66,4 +68,4 @@ pre { margin: 0; padding: 14px 16px; overflow-x: auto; background: var(--raise);
 .empty { display: grid; justify-items: center; gap: 16px; padding: clamp(24px, 8vw, 72px) 16px; text-align: center; } .empty p { max-width: 46ch; color: var(--soft); }
 .loading { display: flex; gap: 6px; padding: 48px 0; justify-content: center; } .loading i { width: 12px; height: 12px; background: var(--ahead); animation: blink 0.9s steps(1) infinite; } .loading i:nth-child(2) { background: var(--learned); animation-delay: 0.3s; } .loading i:nth-child(3) { animation-delay: 0.6s; }
 @keyframes blink { 50% { opacity: 0.15; } }
-@media (prefers-reduced-motion: reduce) { .creature, .loading i { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .creature, .hourglass, .loading i { animation: none !important; } }

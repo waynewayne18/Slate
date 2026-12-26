@@ -28,6 +28,8 @@ export function openWindow({ url: home, headers }: Pick<Server, "url" | "headers
     webPreferences: {
       contextIsolation: true, sandbox: true, nodeIntegration: false, webSecurity: true, devTools: !app.isPackaged,
       zoomFactor: state.zoom,
+      // Otherwise a timer in a window that is out of sight could ring up to a minute late.
+      backgroundThrottling: false,
     },
   });
   const { webContents: contents } = window;

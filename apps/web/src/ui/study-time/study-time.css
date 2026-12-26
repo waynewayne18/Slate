@@ -1,0 +1,9 @@
+.study-time { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.8fr); align-items: end; gap: 24px 40px; }
+.study-time dl { display: grid; gap: 12px; } .study-time dt { color: var(--soft); font-size: var(--text-small); }
+.study-time dd { font: 400 var(--title-small)/1.2 var(--pixel); } .study-time dl > :first-child dd { font-size: var(--title-large); }
+.study-time ol { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+/* The bar's own row has a set height, so that its share of the most can be a percentage. */
+.study-time li { display: grid; grid-template-rows: 2.6em 112px auto; justify-items: center; gap: 6px; text-align: center; }
+.study-time-value { align-self: end; font: 400 var(--text-small)/1.2 var(--pixel); }
+.study-time i { align-self: end; width: 100%; max-width: 44px; min-height: var(--px); background: var(--learned); } .study-time i[style="height: 0%;"] { background: var(--line); }
+@media (max-width: 640px) { .study-time { grid-template-columns: minmax(0, 1fr); } .study-time dl { grid-template-columns: repeat(3, auto); align-items: end; } .study-time li { grid-template-rows: 3.6em 88px auto; } }

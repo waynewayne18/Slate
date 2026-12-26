@@ -128,6 +128,9 @@ export function createSlate({ files, connections, readUpload, makePdf, findImage
     attempts: on((topic) => store.attempts(topic)),
     sessions: on((topic) => store.sessions(topic)),
     progress: on((topic) => study.progress(topic)),
+    studyTimes: on((topic) => store.studyTimes(topic)),
+    saveStudyTime: on((topic, time) => store.saveStudyTime(topic, time)),
+    removeStudyTime: on((topic, id) => store.removeStudyTime(topic, id)),
     chat: on((topic) => store.chat(topic)),
     ask: on((topic, text, events = {}) => tutor.reply(topic, text, events)),
 

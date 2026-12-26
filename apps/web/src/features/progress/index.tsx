@@ -1,6 +1,8 @@
 import { useApi } from "../../app/api-context.tsx";
+import { useClock } from "../../app/clock/provider.tsx";
 import { Link } from "../../app/router.tsx";
 import { useLoad } from "../../app/use-load.ts";
+import { StudyTimes } from "../../ui/study-time/index.tsx";
 import { Await, Page } from "../../ui/index.tsx";
 import { percent } from "../../ui/question/marks.ts";
 import { NotReady } from "../not-ready.tsx";
@@ -14,12 +16,12 @@ import "./progress.css";
 
 /** What has been covered, how it went, and what to do next. */
 export function ProgressTab({ topic, reload }: TabProps) {
-  const api = useApi();
+  const api = useApi(), { saves } = useClock();
   const load = useLoad(async () => {
-    const [progress, attempts, sessions] = await Promise.all([api.progress(topic.id), api.attempts(topic.id), api.sessions(topic.id)]);
-    return { progress, attempts, sessions };
-  }, topic.id, topic.build.done);
-  return <Page title="Progress"><Await load={load}>{({ progress, attempts, sessions }) => {
+    const [progress, attempts, sessions, times] = await Promise.all([api.progress(topic.id), api.attempts(topic.id), api.sessions(topic.id), api.studyTimes(topic.id)]);
+    return { progress, attempts, sessions, times };
+  }, topic.id, `${topic.build.done}/${saves}`);
+  return <Page title="Progress"><Await load={load}>{({ progress, attempts, sessions, times }) => {
     if (!progress.coverage.total) return <NotReady topic={topic} reload={reload} what="questions" />;
     const weakest = toWorkOn(progress), tests = pastTests(sessions);
     return <div className="progress">
@@ -33,6 +35,11 @@ export function ProgressTab({ topic, reload }: TabProps) {
         </table>
       </section>}
       {tests.length > 0 && <section><h2>Past tests</h2><Tests tests={tests} attempts={attempts} /><p><Link to={{ screen: "topic", topic: topic.id, tab: "test" }}>Look through a past paper</Link></p></section>}
+      <section>
+        <h2>Time studied</h2>
+        {times.length > 0 && <StudyTimes times={times} />}
+        <p>{times.length ? "" : "Nothing timed yet. "}<Link to={{ screen: "topic", topic: topic.id, tab: "timer" }}>{times.length ? "See every session in Timer" : "Start a timer or the stopwatch"}</Link></p>
+      </section>
       <section>
         <h2>Every concept</h2>
         {progress.categories.map((category) => <div key={category.id} className="progress-category"><h3>{category.name}</h3><Concepts concepts={category.concepts} /></div>)}

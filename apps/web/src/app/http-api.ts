@@ -24,6 +24,7 @@ export function httpApi(base = ""): Api {
   const folder = (id: string) => `/folders/${encodeURIComponent(id)}`;
   const source = (topic: string, id: string, rest: string) => at(topic, `/sources/${encodeURIComponent(id)}/${rest}`);
   const session = (topic: string, id: string, rest: string) => at(topic, `/sessions/${encodeURIComponent(id)}/${rest}`);
+  const studyTime = (topic: string, id: string) => at(topic, `/study-times/${encodeURIComponent(id)}`);
 
   return {
     topics: () => get("/topics"),
@@ -65,6 +66,9 @@ export function httpApi(base = ""): Api {
     attempts: (topic) => get(at(topic, "/attempts")),
     sessions: (topic) => get(at(topic, "/sessions")),
     progress: (topic) => get(at(topic, "/progress")),
+    studyTimes: (topic) => get(at(topic, "/study-times")),
+    saveStudyTime: (topic, { id, ...time }) => call("PUT", studyTime(topic, id), time),
+    removeStudyTime: (topic, id) => call("DELETE", studyTime(topic, id), {}),
     chat: (topic) => get(at(topic, "/chat")),
     ask: (topic, text, events) => post(at(topic, "/chat"), { text }, events),
 

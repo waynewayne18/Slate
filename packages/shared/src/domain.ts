@@ -118,6 +118,16 @@ export const NoteSection = z.object({
 });
 export type NoteSection = z.infer<typeof NoteSection>;
 
+/** One go with the timer or the stopwatch. */
+export const StudyTime = z.object({
+  id: z.string(), kind: z.enum(["timer", "stopwatch"]), startedAt: z.string(),
+  /** How long was studied, without the pauses. */
+  seconds: z.number().int().positive(),
+  /** How many seconds the timer was set for. */
+  length: z.number().int().positive().optional(),
+});
+export type StudyTime = z.infer<typeof StudyTime>;
+
 /** What the tutor in the Revise tab is called. */
 export const TUTOR = "Perry";
 
@@ -150,13 +160,17 @@ export const Settings = z.object({
   topicView: z.enum(["grid", "list"]),
   /** The ids of folders whose topics are hidden. */
   closedFolders: z.array(z.string()),
+  /** Whether the stopwatch stops by itself once nothing has been touched in Slate for a while. */
+  stopWhenAway: z.boolean(),
+  /** Whether the timer plays a sound at its end. */
+  timerSound: z.boolean(),
   /** Whether Slate may go online by itself, when it opens, to look for a new version. */
   lookForUpdates: z.boolean(),
   /** Messages that are shown once and have been read. */
   dismissed: z.array(z.string()),
 });
 export type Settings = z.infer<typeof Settings>;
-export const defaultSettings: Settings = { connection: "", models: {}, theme: "dark", colors: "pink-blue", showMarks: "immediately", sidebarLocked: false, topicView: "grid", closedFolders: [], lookForUpdates: false, dismissed: [] };
+export const defaultSettings: Settings = { connection: "", models: {}, theme: "dark", colors: "pink-blue", showMarks: "immediately", sidebarLocked: false, topicView: "grid", closedFolders: [], stopWhenAway: true, timerSound: true, lookForUpdates: false, dismissed: [] };
 
 /** One way of reaching an AI, as the Settings page shows it. */
 export const ConnectionInfo = z.object({
