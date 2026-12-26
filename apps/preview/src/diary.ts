@@ -38,19 +38,19 @@ export async function playDiary({ api, clock, random, add }: Player, topic: stri
     if ("ask" in entry) { for (const text of entry.ask) { clock.pass(60_000); await api.ask(topic, text); } continue; }
     if ("quickfire" in entry) {
       const started = clock.now();
-      for (let i = 0; i < entry.quickfire; i++) { const question = (await api.quickfire(topic))!; await api.answerQuickfire(topic, question.id, answer(question)); }
+      for (let i = 0; i < entry.quickfire; i++) { const question = (await api.quickfire(topic, "covered"))!; await api.answerQuickfire(topic, question.id, answer(question)); }
       await timed("timer", started, 30);
       continue;
     }
     const open = new Map((await api.questions(topic)).map((q) => [q.id, q]));
     if ("smart" in entry) {
-      const started = clock.now(), session = await api.startSession(topic, "smart");
+      const started = clock.now(), session = await api.startSession(topic, "smart", { questions: 40 });
       await run(session, open, entry.smart === "all" ? Infinity : entry.smart);
       if (entry.smart === "all") await api.finishSession(topic, session.id);
       await timed("stopwatch", started);
       continue;
     }
-    const session = await api.startSession(topic, "test", entry.test === "untimed" ? undefined : entry.test);
+    const session = await api.startSession(topic, "test", entry.test === "untimed" ? {} : { minutes: entry.test });
     for (const step of session.steps) if (step.kind === "question") await api.saveAnswer(topic, session.id, step.questionId, answer(open.get(step.questionId)!));
     await api.finishSession(topic, session.id);
   }

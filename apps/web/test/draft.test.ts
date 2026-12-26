@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { maxUploadBytes, SlateError, type Api, type Doubt, type FileData, type TopicChange } from "@slate/shared";
-import { Draft, topicName } from "../src/features/material/draft.ts";
+import { Draft, topicName, type Asking } from "../src/features/material/draft.ts";
 
 const file = (name: string, type = "application/pdf") => new File([`text of ${name}`], name, { type });
 // Node has no pictures, so here every one is sent as it is.
@@ -19,14 +19,14 @@ function fakeApi(refuse: (call: string) => SlateError | undefined = () => undefi
       return { id, name, createdAt: "" };
     },
     doubt: async () => { attempt("doubt"); return doubt; },
-    addText: async (topic: string, _text: string, name = "") => { attempt("addText"); sources.push(`${topic}: ${name}`); },
-    addFile: async (topic: string, { name }: FileData) => { attempt(name); sources.push(`${topic}: ${name}`); },
+    addText: async (topic: string, text: string, name = "") => { attempt("addText"); sources.push(`${topic}: ${name}`); return { characters: text.length }; },
+    addFile: async (topic: string, { name }: FileData) => { attempt(name); sources.push(`${topic}: ${name}`); return { characters: 1000 }; },
     build: async (topic: string) => { attempt("build"); built.push(topic); },
   } as unknown as Api;
   return { api, topics, sources, built, purposes };
 }
-/** For material that the AI is sure about. */
-const unasked = async () => { throw new Error("There was nothing to ask."); };
+/** For a student who lets the AI read it, and material that it is sure about. */
+const unasked: Asking = { go: async () => true, purpose: async () => { throw new Error("There was nothing to ask."); } };
 const states = (draft: Draft) => draft.get().parts.map(({ name, state }) => `${name} ${state}`);
 
 describe("making a topic", () => {
@@ -131,7 +131,7 @@ describe("when the AI can't tell what the material is for", () => {
   const send = async (answer: string, refuse?: (call: string) => SlateError | undefined) => {
     const fake = fakeApi(refuse, doubt), draft = new Draft(), asked: Doubt[] = [];
     draft.write("a b c"); draft.rename("Week 1");
-    const topic = await draft.send(fake.api, async (question) => { asked.push(question); expect([fake.sources.length, fake.built.length, draft.get().reading]).toEqual([1, 0, true]); return answer; });
+    const topic = await draft.send(fake.api, { ...unasked, purpose: async (question) => { asked.push(question); expect([fake.sources.length, fake.built.length, draft.get().reading]).toEqual([1, 0, true]); return answer; } });
     expect(draft.get()).toMatchObject({ busy: false });
     return { ...fake, topic, asked };
   };
@@ -158,6 +158,14 @@ describe("when the AI can't tell what the material is for", () => {
     expect(built).toEqual(["topic-1"]);
     vi.useRealTimers();
   });
+});
+
+it("tells the student how much there is before the AI reads any of it, and only saves it if they would rather wait", async () => {
+  const { api, sources, built } = fakeApi((call) => (call === "doubt" ? new SlateError("Nothing may be read yet.", "limit") : undefined)), draft = new Draft(), told: number[] = [];
+  draft.write("a b c"); draft.addFiles([file("a.pdf")]);
+  expect(await draft.send(api, { ...unasked, go: async (characters) => { told.push(characters); return false; } })).toBe("topic-1");
+  expect([told, sources.length, built]).toEqual([[1005], 2, []]);
+  expect(draft.get()).toMatchObject({ text: "", parts: [], busy: false });
 });
 
 it("adds to an existing topic without renaming it", async () => {

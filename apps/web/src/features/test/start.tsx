@@ -5,7 +5,7 @@ import { useApi } from "../../app/api-context.tsx";
 import { formatCount } from "../../app/format.ts";
 import { useAction, useLoad } from "../../app/use-load.ts";
 import { Await, Button, Choice, Notice, Page, Panel } from "../../ui/index.tsx";
-import { attemptsOf, MissingAi, PastSessions, ProblemNotice } from "../../ui/question/index.tsx";
+import { attemptsOf, MissingAi, pastOf, PastSessions, ProblemNotice } from "../../ui/question/index.tsx";
 import type { SittingActions } from "./use-sitting.ts";
 
 const TIMES = [{ value: 0, label: "No timer" }, ...[30, 60, 90, 120].map((value) => ({ value, label: `${value} minutes` }))];
@@ -37,7 +37,7 @@ function Past({ topic, onOpen }: { topic: string; onOpen: SittingActions["showMa
   const api = useApi();
   const load = useLoad(() => Promise.all([api.sessions(topic), api.attempts(topic)]), topic);
   return <Await load={load}>{([sessions, attempts]) => {
-    const tests = sessions.filter((s) => s.mode === "test" && s.finishedAt);
+    const tests = pastOf(sessions, "test");
     return tests.length > 0 && <section className="stack"><h2>Past tests</h2><PastSessions sessions={tests} attempts={attempts} onOpen={(session) => onOpen(session, attemptsOf(session, attempts))} /></section>;
   }}</Await>;
 }

@@ -21,5 +21,5 @@ export function SmartQuestions({ topic, reload }: TabProps) {
   if (!play) return <Welcome topic={topic} reload={reload} questions={questions} cards={cards} smart={smart} />;
   if (play.marked) return <End topic={topic} questions={questions} attempts={play.marked} onAgain={smart.begin} />;
   if (play.session.position === play.session.steps.length && !play.result) return <MarkingSession topic={topic} session={play.session} problem={play.problem} onAgain={() => smart.finish(play.session)} />;
-  return <StepOnScreen topic={topic} questions={questions} cards={cards} play={play} smart={smart} />;
+  return <StepOnScreen topic={topic} reload={reload} questions={questions} cards={cards} play={play} smart={smart} />;
 }

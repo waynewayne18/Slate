@@ -77,7 +77,16 @@ function actionsFor(api: Api, topic: string, setSitting: Change<Sitting | undefi
 
   return {
     open, showMarks, handIn,
-    begin: async (minutes?: number) => open(await api.startSession(topic, "test", minutes)),
+    begin: async (minutes?: number) => open(await api.startSession(topic, "test", minutes ? { minutes } : {})),
+    /** Leaves this paper for another, with as much time as it had. */
+    restart: async (session: Session) => {
+      const { startedAt, endsAt } = session, minutes = endsAt && (Date.parse(endsAt) - Date.parse(startedAt)) / 60_000;
+      // Nothing may be saved to the old one any more.
+      await saverFor(session).flush();
+      const next = await api.startSession(topic, "test", { restart: true, ...(minutes ? { minutes } : {}) });
+      forget(session);
+      open(next);
+    },
     answer: (session: Session, questionId: string, answer: string) => {
       setSitting((now) => now && { ...now, answers: { ...now.answers, [questionId]: answer } });
       keepDraft(draftOf(session, questionId), answer);

@@ -145,8 +145,15 @@ export const BuildStatus = z.object({
 export type BuildStatus = z.infer<typeof BuildStatus>;
 
 /** A pair of colours: what is learned, then what is still ahead. Slate's screens have the tones of each in palettes.css. */
-export const Colors = z.enum(["pink-blue", "orange-violet", "green-purple", "mint-indigo", "coral-teal", "gold-blue"]);
+export const Colors = z.enum(["pink-blue", "orange-violet", "green-purple", "mint-indigo", "coral-teal", "gold-blue", "cherry-darkred", "cherry-sky", "darkred-gold"]);
 export type Colors = z.infer<typeof Colors>;
+
+/** A number of questions, or all there are. */
+export const Amount = z.union([z.literal("all"), z.number().int().positive().max(1000)]);
+export type Amount = z.infer<typeof Amount>;
+
+export const QuickfireFrom = z.enum(["covered", "all"]);
+export type QuickfireFrom = z.infer<typeof QuickfireFrom>;
 
 export const Settings = z.object({
   /** The id of a connection from `ConnectionInfo`. Empty until the student picks one. */
@@ -157,6 +164,14 @@ export const Settings = z.object({
   colors: Colors,
   showMarks: z.enum(["immediately", "at-end"]),
   sidebarLocked: z.boolean(),
+  /** The bar on the right, with the questions or cards of a tab. */
+  listLocked: z.boolean(),
+  /** How many questions a smart session has. */
+  smartQuestions: Amount,
+  /** What quickfire asks about: what smart sessions have covered, or everything. */
+  quickfireFrom: QuickfireFrom,
+  /** Whether Slate says how long new material is before the AI reads it. */
+  tokenWarning: z.boolean(),
   topicView: z.enum(["grid", "list"]),
   /** The ids of folders whose topics are hidden. */
   closedFolders: z.array(z.string()),
@@ -170,7 +185,7 @@ export const Settings = z.object({
   dismissed: z.array(z.string()),
 });
 export type Settings = z.infer<typeof Settings>;
-export const defaultSettings: Settings = { connection: "", models: {}, theme: "dark", colors: "pink-blue", showMarks: "immediately", sidebarLocked: false, topicView: "grid", closedFolders: [], stopWhenAway: true, timerSound: true, lookForUpdates: false, dismissed: [] };
+export const defaultSettings: Settings = { connection: "", models: {}, theme: "dark", colors: "pink-blue", showMarks: "immediately", sidebarLocked: false, listLocked: false, smartQuestions: 20, quickfireFrom: "covered", tokenWarning: true, topicView: "grid", closedFolders: [], stopWhenAway: true, timerSound: true, lookForUpdates: false, dismissed: [] };
 
 /** One way of reaching an AI, as the Settings page shows it. */
 export const ConnectionInfo = z.object({

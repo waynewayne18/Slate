@@ -22,7 +22,7 @@ export function TestTab({ topic, reload }: TabProps) {
   const [questions] = load.data;
   if (sitting?.marked) return <Marked topic={topic} questions={questions} marked={sitting.marked} onClose={test.close} />;
   if (sitting?.handedIn) return <MarkingSession topic={topic} session={sitting.session} problem={sitting.problem} onAgain={() => test.handIn(sitting.session)} />;
-  if (sitting) return <Paper questions={questions} sitting={sitting} test={test} />;
+  if (sitting) return <Paper key={sitting.session.id} topic={topic} reload={reload} questions={questions} sitting={sitting} test={test} />;
   if (!questions.length) return <Page title="Test"><NotReady topic={topic} reload={reload} what="questions" /></Page>;
   return unfinished ? null : <Start topic={topic} questions={questions} test={test} />;
 }

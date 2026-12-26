@@ -1,4 +1,4 @@
-import { StudyTime, type Api } from "@slate/shared";
+import { Amount, QuickfireFrom, StudyTime, type Api } from "@slate/shared";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { check, Id, sessionOf, studyTimeOf, topicOf } from "./inputs.ts";
@@ -6,7 +6,8 @@ import { slowly } from "./slowly.ts";
 
 const Mode = z.enum(["smart", "test"]);
 const Which = z.object({ mode: Mode });
-const Start = z.object({ mode: Mode, minutes: z.number().positive().max(24 * 60).optional() });
+const Start = z.object({ mode: Mode, minutes: z.number().positive().max(24 * 60).optional(), questions: Amount.optional(), restart: z.boolean().optional() });
+const Range = z.object({ from: QuickfireFrom });
 const Written = z.string().max(50_000, "That answer is too long to mark. Shorten it, then try again.");
 const Step = z.object({ position: z.number().int().nonnegative(), answer: Written.optional() });
 const Answer = z.object({ questionId: Id, answer: Written });
@@ -16,15 +17,15 @@ const Message = z.object({ text: z.string().trim().min(1, "Write something to as
 /** Sessions, quickfire, results, study time and the chat with Perry. */
 export function studyRoutes(app: FastifyInstance, slate: Api): void {
   app.get("/api/topics/:topic/sessions", (request) => slate.sessions(topicOf(request)));
-  app.post("/api/topics/:topic/sessions", (request) => { const { mode, minutes } = check(Start, request.body); return slate.startSession(topicOf(request), mode, minutes); });
+  app.post("/api/topics/:topic/sessions", (request) => { const { mode, ...options } = check(Start, request.body); return slate.startSession(topicOf(request), mode, options); });
   app.get("/api/topics/:topic/sessions/current", (request) => slate.currentSession(topicOf(request), check(Which, request.query).mode));
   app.post("/api/topics/:topic/sessions/:session/advance", (request, reply) => {
     const { topic, session } = sessionOf(request), { position, answer } = check(Step, request.body);
     return slowly(reply, () => slate.advance(topic, session, position, answer));
   });
-  app.post("/api/topics/:topic/sessions/:session/skip-cards", (request) => {
+  app.post("/api/topics/:topic/sessions/:session/go-to", (request) => {
     const { topic, session } = sessionOf(request), { position } = check(Step, request.body);
-    return slate.skipCards(topic, session, position);
+    return slate.goToStep(topic, session, position);
   });
   app.put("/api/topics/:topic/sessions/:session/answers", async (request, reply) => {
     const { topic, session } = sessionOf(request), { questionId, answer } = check(Answer, request.body);
@@ -33,7 +34,7 @@ export function studyRoutes(app: FastifyInstance, slate: Api): void {
   });
   app.post("/api/topics/:topic/sessions/:session/finish", (request, reply) => { const { topic, session } = sessionOf(request); return slowly(reply, () => slate.finishSession(topic, session)); });
 
-  app.get("/api/topics/:topic/quickfire", (request) => slate.quickfire(topicOf(request)));
+  app.get("/api/topics/:topic/quickfire", (request) => slate.quickfire(topicOf(request), check(Range, request.query).from));
   app.post("/api/topics/:topic/quickfire", (request, reply) => {
     const topic = topicOf(request), { questionId, answer } = check(Answer, request.body);
     return slowly(reply, () => slate.answerQuickfire(topic, questionId, answer));

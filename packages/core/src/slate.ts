@@ -117,12 +117,12 @@ export function createSlate({ files, connections, readUpload, makePdf, findImage
     exportNotes: async (id) => { const { name } = await known(id); return { name: `${name} notes.pdf`, type: "application/pdf", data: await makePdf(name, await store.notes(id)) }; },
 
     currentSession: on(async (topic, mode) => (await study.current(topic, mode)) ?? null),
-    startSession: on((topic, mode, minutes) => study.start(topic, mode, minutes)),
+    startSession: on((topic, mode, options) => study.start(topic, mode, options)),
     advance: on(async (topic, sessionId, position, answer) => study.advance(topic, sessionId, position, answer, (await settings.get()).showMarks === "immediately")),
-    skipCards: on((topic, sessionId, position) => study.skipCards(topic, sessionId, position)),
+    goToStep: on((topic, sessionId, position) => study.goTo(topic, sessionId, position)),
     saveAnswer: on((topic, sessionId, questionId, answer) => study.saveAnswer(topic, sessionId, questionId, answer)),
     finishSession: on((topic, sessionId) => study.finish(topic, sessionId)),
-    quickfire: on(async (topic) => { const question = await study.quickfire(topic); return question ? withoutAnswer(question) : null; }),
+    quickfire: on(async (topic, from) => { const question = await study.quickfire(topic, from); return question ? withoutAnswer(question) : null; }),
     answerQuickfire: on((topic, questionId, answer) => study.answer(topic, questionId, answer, "quickfire")),
 
     attempts: on((topic) => store.attempts(topic)),

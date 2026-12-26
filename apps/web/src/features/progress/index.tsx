@@ -4,13 +4,13 @@ import { Link } from "../../app/router.tsx";
 import { useLoad } from "../../app/use-load.ts";
 import { StudyTimes } from "../../ui/study-time/index.tsx";
 import { Await, Page } from "../../ui/index.tsx";
-import { percent } from "../../ui/question/marks.ts";
+import { pastOf, percent } from "../../ui/question/marks.ts";
 import { NotReady } from "../not-ready.tsx";
 import type { TabProps } from "../tabs.ts";
 import { Concepts } from "./concepts.tsx";
 import { Covered } from "./covered.tsx";
 import { tally, toWorkOn } from "./standing.ts";
-import { pastTests, Tests } from "./tests.tsx";
+import { Tests } from "./tests.tsx";
 import { ToWorkOn } from "./to-work-on.tsx";
 import "./progress.css";
 
@@ -23,7 +23,7 @@ export function ProgressTab({ topic, reload }: TabProps) {
   }, topic.id, `${topic.build.done}/${saves}`);
   return <Page title="Progress"><Await load={load}>{({ progress, attempts, sessions, times }) => {
     if (!progress.coverage.total) return <NotReady topic={topic} reload={reload} what="questions" />;
-    const weakest = toWorkOn(progress), tests = pastTests(sessions);
+    const weakest = toWorkOn(progress), tests = pastOf(sessions, "test");
     return <div className="progress">
       <Covered topic={topic.id} coverage={progress.coverage} />
       {weakest.length > 0 && <ToWorkOn topic={topic.id} weakest={weakest} />}

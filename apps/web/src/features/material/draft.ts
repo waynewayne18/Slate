@@ -5,7 +5,7 @@ import { headingOf, nameFromFile, nameFromText } from "./names.ts";
 import { readFile, whyNot } from "./read-file.ts";
 
 /** One piece of material on its way into a topic. Notes that were typed or pasted are a string. */
-export interface Part { id: number; name: string; content: File | string; state: "waiting" | "adding" | "added" | "failed"; why?: string }
+export interface Part { id: number; name: string; content: File | string; state: "waiting" | "adding" | "added" | "failed"; why?: string | undefined; /** How long its words are, once it is in. */ characters?: number }
 
 export interface DraftState {
   /** What the student called the topic. Until they do, `suggestedName` stands in. */
@@ -18,6 +18,14 @@ export interface DraftState {
   /** Everything is in, and the AI is finding out what it is. */
   reading?: boolean;
   problem?: Problem;
+}
+
+/** What only the student can say while material goes in. */
+export interface Asking {
+  /** Whether the AI may read this much new material. */
+  go: (characters: number) => Promise<boolean>;
+  /** What the material is for, when the AI can't tell. The answer may be empty. */
+  purpose: (doubt: Doubt) => Promise<string>;
 }
 
 /** An AI that takes longer than this to say whether it knows what the material is isn't waited for. */
@@ -46,10 +54,10 @@ export class Draft {
   remove(id: number) { this.set({ parts: this.state.parts.filter((p) => p.id !== id) }); }
 
   /**
-   * Adds everything and starts preparing it. When the AI can't tell what the material is for, `ask` puts that to the student, who may leave the answer empty.
+   * Adds everything and, if the student agrees, starts preparing it. Without that it is only saved, and the topic's page offers to prepare it.
    * Returns the topic's id, or nothing if some of it needs the student first.
    */
-  async send(api: Api, ask: (doubt: Doubt) => Promise<string>): Promise<string | undefined> {
+  async send(api: Api, ask: Asking): Promise<string | undefined> {
     const { busy, text, parts } = this.state;
     if (busy) return undefined;
     const typed = text.trim() ? [this.part(nameFromText(text), text)] : [];
@@ -58,9 +66,11 @@ export class Draft {
       const topic = await this.openTopic(api);
       const problem = await this.sendParts(api, topic);
       if (problem) { this.set({ problem }); return undefined; }
-      await this.explain(api, topic, ask);
-      // Everything is saved by now. If this fails, the topic's own page says so and offers it again.
-      await api.build(topic).catch(() => undefined);
+      if (await ask.go(this.state.parts.reduce((n, part) => n + (part.characters ?? 0), 0))) {
+        await this.explain(api, topic, ask.purpose);
+        // Everything is saved by now. If this fails, the topic's own page says so and offers it again.
+        await api.build(topic).catch(() => undefined);
+      }
       // What was typed or dropped in the meantime stays for the next go.
       this.state = { ...this.empty(), text: this.state.text, parts: this.state.parts.filter((p) => p.state !== "added") };
       return topic;
@@ -100,8 +110,8 @@ export class Draft {
       const { id, name, content } = part;
       this.update(id, { state: "adding" });
       try {
-        await (typeof content === "string" ? api.addText(topic, content, name) : api.addFile(topic, await readFile(content)));
-        this.update(id, { state: "added" });
+        const { characters } = await (typeof content === "string" ? api.addText(topic, content, name) : api.addFile(topic, await readFile(content)));
+        this.update(id, { state: "added", characters });
       } catch (error) {
         failures.push(kindOf(error));
         this.update(id, { state: "failed", why: error instanceof SlateError ? error.message : "It couldn't be read. If it's a folder, add the files inside it." });

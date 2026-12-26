@@ -14,7 +14,7 @@
 .revise-contents { position: sticky; top: calc(var(--top) + 40px); align-self: start; justify-self: end; width: min(100%, 300px); max-height: calc(100dvh - var(--top) - 80px); overflow-y: auto; padding-left: var(--space); }
 .revise-contents button { display: grid; grid-template-columns: 1.2em 1fr; gap: 10px; width: 100%; padding: 7px 8px; border: 0; background: none; color: var(--soft); text-align: left; line-height: 1.4; cursor: pointer; }
 .revise-contents button:hover:enabled { background: var(--raise); color: var(--ink); } .revise-contents button:disabled { cursor: default; }
-.revise-contents [aria-current] { background: var(--ahead); color: var(--on-color); }
+.revise-contents [aria-current] { background: var(--ahead); color: var(--on-ahead); }
 
 .revise-bar { position: sticky; top: var(--top); z-index: 5; display: flex; align-items: center; gap: 12px; padding: 8px 0; background: var(--ground); border-bottom: var(--px) solid var(--line); }
 .revise-bar .btn { flex: none; padding-block: 3px; }
@@ -45,8 +45,8 @@
 
 /* A name plate on a tinted box, like the ones in an old adventure game. */
 .revise-box { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; margin: 6px 0; padding: 0 20px 16px; background: var(--wash); }
-.revise-box strong { justify-self: start; margin: 0 0 6px -20px; padding: 4px 12px; background: var(--plate); color: var(--on-color); font: 400 var(--text-small)/1.4 var(--pixel); }
-.revise-box.example { --plate: var(--ahead); --wash: var(--ahead-wash); } .revise-box.added { --plate: var(--learned); --wash: var(--learned-wash); }
+.revise-box strong { justify-self: start; margin: 0 0 6px -20px; padding: 4px 12px; background: var(--plate); color: var(--on); font: 400 var(--text-small)/1.4 var(--pixel); }
+.revise-box.example { --plate: var(--ahead); --on: var(--on-ahead); --wash: var(--ahead-wash); } .revise-box.added { --plate: var(--learned); --on: var(--on-learned); --wash: var(--learned-wash); }
 
 /* Below the tear-off line is what the material doesn't cover. */
 .revise-related { display: grid; gap: 14px; margin-top: 12px; padding-top: 24px; border-top: var(--px) dashed var(--line); font-size: var(--text); }

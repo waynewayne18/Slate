@@ -5,7 +5,7 @@
 .corner-word { font: 550 var(--text-small)/1 var(--read); }
 /* Turned inside out, so that a clock that has stopped isn't missed. */
 .corner.paused { background: var(--ink); } .corner.paused :is(.corner-time, .btn) { --fill: transparent; color: var(--ground); }
-.corner.up { background: var(--learned); } .corner.up :is(.corner-time, .btn) { --fill: transparent; color: var(--on-color); }
+.corner.up { background: var(--learned); } .corner.up :is(.corner-time, .btn) { --fill: transparent; color: var(--on-learned); }
 .corner.up strong { animation: blink 1s steps(1) 6; }
 .corner:is(.paused, .up) :focus-visible { outline-offset: -4px; outline-color: currentColor; }
 @media (max-width: 480px) { .corner-word { display: none; } .corner-time { gap: 6px; padding-left: 6px; } }

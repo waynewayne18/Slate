@@ -7,64 +7,74 @@ const MARKS_PER_CYCLE = 14;
 export const MAX_CONCEPTS_PER_CYCLE = 4;
 /** With more, the questions are too long in coming. Another session picks again, so the rest get their turn. */
 export const MAX_CARDS_PER_CYCLE = 4;
-const NEW_PER_CONCEPT = 3;
+/** How many questions a session has if nobody says. It takes about half an hour. */
+export const SMART_QUESTIONS = 20;
+/** Enough to learn a concept, to be asked about it again, and to meet it once more at the end. */
+export const QUESTIONS_PER_CONCEPT = 3;
+/** One question in so many is kept for the final round. */
+export const FINAL_ONE_IN = 4;
 const RECALL_PER_CYCLE = 2;
 
 export interface SmartPlanInput {
   outline: Outline; cards: readonly Card[]; questions: readonly Question[]; attempts: readonly Attempt[]; random: Random;
+  /** How many questions to ask. There are fewer when the topic hasn't got that many. */
+  count?: number;
+  /** Takes the topic in another order than the one it is learned in. */
+  mixed?: boolean;
 }
 
 /**
  * Cycle = a few cards, then questions on them, then recall questions from earlier cycles.
- * The number of cycles follows from how much the material can be examined on.
- * A final round covers every concept seen in the session.
+ * A final round goes back over concepts from the whole session. The number of cycles follows from how much is asked.
  */
-export function planSmartSession(input: SmartPlanInput): { cycles: number; steps: Step[] } {
-  const { outline, cards, questions, attempts, random } = input;
-  const answered = new Set(attempts.map((a) => a.questionId));
-  const used = new Set<string>();
-  const mastery = masteryByConcept(attempts);
+export function planSmartSession({ outline, cards, questions, attempts, random, count = SMART_QUESTIONS, mixed = false }: SmartPlanInput): { cycles: number; steps: Step[] } {
+  const mastery = masteryByConcept(attempts), weakestFirst = (a: string, b: string) => masteryOf(mastery, a) - masteryOf(mastery, b);
+  const pools = rankedPools(questions, attempts, random);
+  const picks = pickQuestions(pools, count, weakestFirst);
 
-  const pools = new Map<string, Question[]>();
-  for (const q of questions) pools.set(q.conceptId, [...(pools.get(q.conceptId) ?? []), q]);
-  // Unanswered questions first, so repeat sessions show the other variations.
-  for (const [id, pool] of pools) pools.set(id, shuffle(pool, random).sort((a, b) => Number(answered.has(a.id)) - Number(answered.has(b.id))));
+  const last = shuffle([...picks.keys()].filter((id) => picks.get(id)!.length > 1), random).slice(0, Math.floor([...picks.values()].flat().length / FINAL_ONE_IN)).map((id) => picks.get(id)!.pop()!);
+  const mix = <T>(list: readonly T[]) => (mixed ? shuffle(list, random) : list);
+  const groups = groupConcepts(mix(outline.categories).flatMap((c) => mix(c.concepts)).map((c) => c.id).filter((id) => picks.has(id)), (id) => sumOfMarks(picks.get(id)!));
+  // Taken out of the cycle where the concept is new before any step is written, so nothing is asked twice.
+  const recalls = groups.map((_, i) => shuffle(groups.slice(0, i).flat(), random).sort(weakestFirst).filter((id) => picks.get(id)!.length > 1).slice(0, RECALL_PER_CYCLE).map((id) => picks.get(id)!.pop()!));
 
-  const take = (conceptId: string, count: number, spreadIdeas = false): Question[] => {
-    const free = (pools.get(conceptId) ?? []).filter((q) => !used.has(q.id));
-    const picked: Question[] = [];
-    const ideas = new Set<string>();
-    for (const q of free) {
-      if (picked.length === count) break;
-      if (spreadIdeas && ideas.has(q.ideaId)) continue;
-      ideas.add(q.ideaId);
-      picked.push(q);
-    }
-    picked.forEach((q) => used.add(q.id));
-    return picked;
-  };
-
-  const concepts = outline.categories.flatMap((c) => c.concepts).filter((c) => pools.has(c.id));
-  // The final round is reserved up front, so it is never starved by the cycles.
-  const reserved = concepts.flatMap((c) => ((pools.get(c.id)?.length ?? 0) > 1 ? take(c.id, 1) : []));
-  const groups = groupConcepts(concepts.map((c) => c.id), (id) => Math.min(NEW_PER_CONCEPT, pools.get(id)!.length) * averageMarks(pools.get(id)!));
-
-  const steps: Step[] = [];
   const question = (cycle: number, purpose: "new" | "recall" | "final") => (q: Question): Step => ({ kind: "question", cycle, questionId: q.id, purpose });
-  const seen: string[] = [];
-  groups.forEach((group, i) => {
-    const cycle = i + 1;
-    for (const card of pickCards(cards, group, random)) steps.push({ kind: "card", cycle, cardId: card.id });
-    const fresh = group.flatMap((id) => take(id, NEW_PER_CONCEPT, true));
-    steps.push(...fresh.sort((a, b) => a.marks - b.marks).map(question(cycle, "new")));
-    const weakestFirst = shuffle(seen, random).sort((a, b) => masteryOf(mastery, a) - masteryOf(mastery, b));
-    const recall: Question[] = [];
-    for (const id of weakestFirst) if (recall.length < RECALL_PER_CYCLE) recall.push(...take(id, 1));
-    steps.push(...recall.map(question(cycle, "recall")));
-    seen.push(...group);
-  });
-  steps.push(...shuffle(reserved, random).map(question(groups.length + 1, "final")));
-  return { cycles: groups.length, steps };
+  const steps = groups.flatMap((group, i): Step[] => [
+    ...pickCards(cards, group, random).map((card): Step => ({ kind: "card", cycle: i + 1, cardId: card.id })),
+    ...group.flatMap((id) => picks.get(id)!).sort((a, b) => a.marks - b.marks).map(question(i + 1, "new")),
+    ...recalls[i]!.map(question(i + 1, "recall")),
+  ]);
+  return { cycles: groups.length, steps: [...steps, ...last.map(question(groups.length + 1, "final"))] };
+}
+
+/** Each concept's questions, best first: those that haven't been answered, and different ideas before variations of the same one. */
+function rankedPools(questions: readonly Question[], attempts: readonly Attempt[], random: Random): Map<string, { ranked: Question[]; answered: number }> {
+  const done = new Set(attempts.map((a) => a.questionId));
+  return new Map([...Map.groupBy(questions, (q) => q.conceptId)].map(([id, pool]) => {
+    const fresh = (q: Question) => Number(done.has(q.id)), ideas = new Map<string, number>();
+    const turns = shuffle(pool, random).sort((a, b) => fresh(a) - fresh(b)).map((q) => {
+      const turn = ideas.get(q.ideaId) ?? 0;
+      ideas.set(q.ideaId, turn + 1);
+      return { q, turn };
+    });
+    return [id, { ranked: turns.sort((a, b) => fresh(a.q) - fresh(b.q) || a.turn - b.turn).map(({ q }) => q), answered: pool.filter((q) => done.has(q.id)).length / pool.length }];
+  }));
+}
+
+/** Takes few enough concepts that each gets several questions. Those with the most left to answer go first, and then the weakest, so that sessions work their way through the topic. */
+function pickQuestions(pools: ReturnType<typeof rankedPools>, count: number, weakestFirst: (a: string, b: string) => number): Map<string, Question[]> {
+  const picks = new Map<string, Question[]>();
+  let room = count;
+  for (const id of [...pools.keys()].sort((a, b) => pools.get(a)!.answered - pools.get(b)!.answered || weakestFirst(a, b))) {
+    if (room <= 0) break;
+    picks.set(id, []);
+    room -= Math.min(QUESTIONS_PER_CONCEPT, pools.get(id)!.ranked.length);
+  }
+  for (let turn = 0, left = count, before = Infinity; left > 0 && left < before; turn++) {
+    before = left;
+    for (const [id, picked] of picks) { const q = pools.get(id)!.ranked[turn]; if (q && left > 0) { picked.push(q); left--; } }
+  }
+  return picks;
 }
 
 /** Cards on these concepts, shared out between them and kept in the order they were written. */
@@ -74,9 +84,7 @@ function pickCards(cards: readonly Card[], group: readonly string[], random: Ran
   return cards.filter((c) => picked.has(c));
 }
 
-function averageMarks(pool: readonly Question[]): number {
-  return pool.reduce((sum, q) => sum + q.marks, 0) / pool.length;
-}
+const sumOfMarks = (questions: readonly Question[]) => questions.reduce((sum, q) => sum + q.marks, 0);
 
 function groupConcepts(ids: readonly string[], weight: (id: string) => number): string[][] {
   const groups: string[][] = [];

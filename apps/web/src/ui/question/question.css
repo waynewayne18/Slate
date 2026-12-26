@@ -24,13 +24,13 @@
 .option > b { font: 400 var(--title-small)/1 var(--pixel); color: var(--ahead-text); } .option > .prose { flex: 1; min-width: 0; }
 label.option { cursor: pointer; } label.option:hover { --edge: var(--ahead); }
 .option input { position: absolute; opacity: 0; pointer-events: none; }
-.option:has(:checked), label.option:has(:checked):hover { --edge: var(--ahead); background: var(--ahead); color: var(--on-color); font-weight: 500; }
+.option:has(:checked), label.option:has(:checked):hover { --edge: var(--ahead); background: var(--ahead); color: var(--on-ahead); font-weight: 500; }
 .option:has(:focus-visible) { outline: 3px solid var(--ink); outline-offset: 5px; }
 .option:has(:disabled) { cursor: default; }
 .option.marked { --edge: var(--line); background: none; } .option.wrong { --edge: var(--ink); }
-.option.right { --edge: var(--learned); background: var(--learned); color: var(--on-color); font-weight: 500; }
+.option.right { --edge: var(--learned); background: var(--learned); color: var(--on-learned); font-weight: 500; }
 .option:has(:checked) > b, .option.right > b { color: inherit; }
-.option pre { padding: 2px 0; background: none; } .option:is(:has(:checked), .right) :not(pre) > code { background: var(--on-color); color: #fff; }
+.option pre { padding: 2px 0; background: none; } .option:is(:has(:checked), .right) :not(pre) > code { background: #000; color: #fff; }
 .option-mark { display: inline-flex; align-items: center; gap: 6px; align-self: center; font-weight: 550; }
 @container (max-width: 480px) { .option-mark { width: 100%; padding-left: 28px; } }
 

@@ -1,11 +1,13 @@
 /*
  * The pairs of colours a student can choose from, each for light and for dark mode.
  * "learned" is what the student knows, and "ahead" is what is still to come. Each has a fill, a darker edge for it, text and a wash for backgrounds.
+ * "on" is for what stands on a fill: black, unless the fill is too dark for that. "lift" is how much white a button gains under the mouse.
  * test/palettes.test.ts holds every pair to the contrast that text and shapes need, and checks that colour-blind students can tell the two apart.
  */
 @property --learned { syntax: "<color>"; inherits: true; initial-value: #ff4fa0; }
 @property --ahead { syntax: "<color>"; inherits: true; initial-value: #3d8bff; }
 
+[data-colors] { --on-learned: #000; --on-ahead: #000; --lift: 20%; }
 [data-colors="pink-blue"] {
   --learned: #ff4fa0; --learned-deep: #c81e6c; --learned-text: light-dark(#c8106a, #ff6fb1); --learned-wash: light-dark(#ffe6f1, #220916);
   --ahead: #3d8bff; --ahead-deep: #1d5fd8; --ahead-text: light-dark(#1558d6, #6ea8ff); --ahead-wash: light-dark(#e3eeff, #07152c);
@@ -29,4 +31,16 @@
 [data-colors="gold-blue"] {
   --learned: light-dark(#c78709, #ffce32); --learned-deep: light-dark(#8e5f00, #c19906); --learned-text: light-dark(#855904, #f9d057); --learned-wash: light-dark(#fbecd9, #1a1300);
   --ahead: light-dark(#0278e7, #268bfc); --ahead-deep: light-dark(#024e9a, #0159ae); --ahead-text: light-dark(#0161bd, #6dadff); --ahead-wash: light-dark(#e4f0ff, #041429);
+}
+[data-colors="cherry-darkred"] {
+  --learned: light-dark(#f0406a, #ff5f86); --learned-deep: light-dark(#b3123f, #c9264f); --learned-text: light-dark(#b80f41, #ff86a3); --learned-wash: light-dark(#ffe7ec, #26070f);
+  --ahead: light-dark(#8c0f1c, #bb1521); --ahead-deep: light-dark(#5c0610, #7d0a13); --ahead-text: light-dark(#8c0f1c, #ff7b76); --ahead-wash: light-dark(#fbe7e6, #240606); --on-ahead: #fff; --lift: 6%;
+}
+[data-colors="cherry-sky"] {
+  --learned: light-dark(#ee2f5c, #ff4a72); --learned-deep: light-dark(#ad0d38, #bf1c46); --learned-text: light-dark(#b80f41, #ff7f9c); --learned-wash: light-dark(#ffe7ec, #26070f);
+  --ahead: light-dark(#0a8fcf, #5cc8ff); --ahead-deep: light-dark(#065f8c, #1b86bd); --ahead-text: light-dark(#04628f, #7fd3ff); --ahead-wash: light-dark(#def2fd, #03161f);
+}
+[data-colors="darkred-gold"] {
+  --learned: light-dark(#9a1220, #bb1521); --learned-deep: light-dark(#640711, #820c15); --learned-text: light-dark(#9a1220, #ff7f79); --learned-wash: light-dark(#fbe7e6, #240606); --on-learned: #fff; --lift: 6%;
+  --ahead: light-dark(#c28a10, #ffcf47); --ahead-deep: light-dark(#8a6000, #bd9312); --ahead-text: light-dark(#805600, #ffd768); --ahead-wash: light-dark(#fbeed4, #1a1300);
 }

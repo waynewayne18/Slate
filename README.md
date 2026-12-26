@@ -15,9 +15,10 @@ The pictures show sample topics.
 ## What it does
 
 - **Topics.** Paste your notes or drop in PDFs, Word files, slides, pictures and code. They stay in the topic, and open inside Slate to read and search. Each topic keeps its own material, questions, marks and chat. If your AI can't tell what the material is for, it asks you once, and you can skip that. Put topics in folders to keep a year or a module together.
-- **Smart questions.** A few flashcards, questions on them, then questions from earlier cycles. How many cycles there are depends on your material, and a last round covers the whole session. Close Slate at any point and it carries on from the same step.
-- **Quickfire.** Endless questions on what you've covered, each marked at once. What you struggle with comes up more often.
-- **Flashcards.** Turn them, search them, or download them for Anki, Quizlet or Excel. Press Make new flashcards or Make new questions whenever you want more, on the whole topic or one part of it.
+- **Smart questions.** A few flashcards, questions on them, then questions from earlier cycles. You choose how many questions a session has. Slate picks them from the topic's saved questions, starting with those you haven't had. Close Slate at any point and it carries on from the same step.
+- **Quickfire.** Endless questions on what you've covered or on the whole topic, each marked at once. What you struggle with comes up more often.
+- **Flashcards.** Turn them, search them, or download them for Anki, Quizlet or Excel. Press Add flashcards or Add questions whenever you want more, on the whole topic or one part of it. Slate tells you first that this uses more tokens.
+- **A bar on the right.** Move the mouse to the right edge in any of these tabs, or in a test, to go straight to any question or card. Press Refresh there to start again in a new order, with new ones included. Lock the bar to keep it open.
 - **Revise.** The whole topic explained in plain words, to read in Slate or download as a PDF. Anything that isn't from your own material is labelled, with a link to its source where there is one. Perry, the tutor beside the notes, explains things and writes more questions and flashcards if you ask.
 - **Test.** A university-style paper on the whole topic. The timer is optional.
 - **Timer.** Set 30 minutes, an hour or any length, or use the stopwatch. A small clock stays at the top right of every page, and the time you study is kept with the topic. The stopwatch pauses when you've been away for five minutes, unless you turn that off.

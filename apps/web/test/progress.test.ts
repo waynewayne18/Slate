@@ -2,7 +2,7 @@ import { expect, it } from "vitest";
 import type { Attempt, Mode, Session } from "@slate/shared";
 import { masteryByConcept } from "@slate/engine";
 import { standing, tally, toWorkOn } from "../src/features/progress/standing.ts";
-import { pastTests } from "../src/features/progress/tests.tsx";
+import { pastOf } from "../src/ui/question/marks.ts";
 
 const attempt = (awarded: number, max: number, mode: Mode = "smart", n = 0): Attempt => ({ id: `${mode}${n}`, questionId: "q", conceptId: "c", mode, at: new Date(n * 1000).toISOString(), answer: "", awarded, max, points: [], feedback: "", modelAnswer: "" });
 /** The word after these marks out of 4, as the engine would score them. */
@@ -22,7 +22,7 @@ it("puts the weakest first and leaves out what is strong or untried", () => {
 it("adds up answers, full marks and marks for each way of studying", () => {
   expect(tally([attempt(3, 4), attempt(1, 1), attempt(0, 2, "test")]).map((t) => [t.label, t.answered, t.full, t.awarded, t.max])).toEqual([["Smart questions", 2, 1, 4, 5], ["Quickfire", 0, 0, 0, 0], ["Tests", 1, 0, 0, 2], ["All together", 3, 1, 4, 7]]);
 });
-it("lists only tests that were handed in, newest first", () => {
-  const session = (id: string, mode: Session["mode"], finishedAt?: string): Session => ({ id, mode, startedAt: "2026-01-01T00:00:00Z", ...(finishedAt ? { finishedAt } : {}), cycles: 1, steps: [], position: 0, answers: {}, attemptIds: [] });
-  expect(pastTests([session("old", "test", "2026-01-02T00:00:00Z"), session("open", "test"), session("smart", "smart", "2026-01-04T00:00:00Z"), session("new", "test", "2026-01-03T00:00:00Z")]).map((s) => s.id)).toEqual(["new", "old"]);
+it("lists only tests that were marked, newest first", () => {
+  const session = (id: string, mode: Session["mode"], finishedAt?: string): Session => ({ id, mode, startedAt: "2026-01-01T00:00:00Z", ...(finishedAt ? { finishedAt } : {}), cycles: 1, steps: [], position: 0, answers: {}, attemptIds: id === "left" ? [] : ["a"] });
+  expect(pastOf([session("old", "test", "2026-01-02T00:00:00Z"), session("left", "test", "2026-01-05T00:00:00Z"), session("open", "test"), session("smart", "smart", "2026-01-04T00:00:00Z"), session("new", "test", "2026-01-03T00:00:00Z")], "test").map((s) => s.id)).toEqual(["new", "old"]);
 });

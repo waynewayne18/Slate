@@ -1,18 +1,18 @@
-import { useEffect, useEffectEvent, useRef, type FocusEvent, type ReactNode, type RefObject } from "react";
+import { useRef, type ReactNode, type RefObject } from "react";
 import type { Folder, TopicSummary } from "@slate/shared";
 import { tabs } from "../features/tabs.ts";
 import { Button, Creature, Icon, type IconName } from "../ui/index.tsx";
 import { byFolder } from "./by-folder.ts";
 import { Link, useRouter, type Place } from "./router.tsx";
 import { useSettings } from "./settings.tsx";
-import type { useEdge } from "./use-edge.ts";
+import { useAway, type Edge } from "./use-edge.ts";
 
 interface SidebarProps {
   topic: string;
   tab: string;
   topics: TopicSummary[];
   folders: Folder[];
-  edge: ReturnType<typeof useEdge>;
+  edge: Edge;
   /** What brings the sidebar out by hand. It gets the focus back. */
   opener: RefObject<HTMLButtonElement | null>;
   onChoose: () => void;
@@ -20,26 +20,14 @@ interface SidebarProps {
 }
 
 /** The topic's tabs. It lies over the page while the mouse is at the left edge or the menu button was pressed, and beside it when locked. */
-export function Sidebar({ topic, tab, topics, folders, edge: { open, change, edge }, opener, onChoose, children }: SidebarProps) {
+export function Sidebar({ topic, tab, topics, folders, edge: bar, opener, onChoose, children }: SidebarProps) {
   const { settings: { sidebarLocked: locked }, change: changeSettings } = useSettings();
-  const nav = useRef<HTMLElement>(null);
-  const press = useEffectEvent((e: KeyboardEvent) => {
-    if (e.key !== "Escape" || e.defaultPrevented || listIsOpen(nav.current!)) return;
-    if (nav.current!.contains(document.activeElement)) opener.current?.focus();
-    change(false);
-  });
-  const touch = useEffectEvent((e: PointerEvent) => { if (!nav.current!.contains(e.target as Node)) change(false); });
-  useEffect(() => {
-    if (!open) return;
-    addEventListener("keydown", press); addEventListener("pointerdown", touch);
-    return () => { removeEventListener("keydown", press); removeEventListener("pointerdown", touch); };
-  }, [open]);
-  const leave = (e: FocusEvent) => { if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) change(false); };
-  const lock = () => { changeSettings({ sidebarLocked: !locked }); change(locked); };
+  const nav = useRef<HTMLElement>(null), away = useAway(bar, nav, opener, listIsOpen);
+  const lock = () => { changeSettings({ sidebarLocked: !locked }); bar.change(locked); };
 
   const row = (label: string, icon: IconName, to: Place, current: boolean) => <Link key={label} className="tab" to={to} aria-current={current ? "page" : undefined} onClick={onChoose}><Icon name={icon} />{label}</Link>;
-  return <div className={open ? "edge open" : "edge"} {...edge}>
-    <nav ref={nav} id="sidebar" className="sidebar" aria-label="Topic and tabs" onBlur={leave}>
+  return <div className={bar.open ? "edge open" : "edge"} {...bar.edge}>
+    <nav ref={nav} id="sidebar" className="sidebar" aria-label="Topic and tabs" {...away}>
       <div className="sidebar-top"><Switcher topic={topic} topics={topics} folders={folders} tab={tab} /><Button look="quiet" icon={locked ? "locked" : "unlocked"} aria-pressed={locked} aria-label="Keep the sidebar open" onClick={lock} /></div>
       {tabs.map((t) => row(t.label, t.icon, { screen: "topic", topic, tab: t.id }, t.id === tab))}
       <div className="sidebar-end">{children}{row("All topics", "topics", { screen: "home" }, false)}{row("Settings", "settings", { screen: "topic", topic, tab: "settings" }, tab === "settings")}</div>

@@ -3,8 +3,11 @@ import { uploadTypes, type Doubt } from "@slate/shared";
 import { useApi } from "../../app/api-context.tsx";
 import { formatBytes } from "../../app/format.ts";
 import { Link } from "../../app/router.tsx";
+import { useSettings } from "../../app/settings.tsx";
+import { useAi } from "../../app/use-ai.ts";
 import { Button, Creature, Icon } from "../../ui/index.tsx";
 import { AskPurpose } from "./ask-purpose.tsx";
+import { TokenWarning } from "./token-warning.tsx";
 import { topicName, useDraft, type Draft, type Part } from "./draft.ts";
 import { LONGEST_TOPIC } from "./names.ts";
 import "./add-material.css";
@@ -28,27 +31,33 @@ interface AddMaterialProps {
 
 /** One place to drop, paste or type material: for a new topic on Home, and for more of it in the Material tab. */
 export function AddMaterial({ draft, title, action, dragging, named, onAdded, onStopped, children }: AddMaterialProps) {
-  const api = useApi();
+  const api = useApi(), { settings: { tokenWarning } } = useSettings(), { missing: noAi } = useAi();
   const state = useDraft(draft), { text, parts, busy, reading, problem } = state, called = topicName(state);
   const [missing, setMissing] = useState<string>();
   const picker = useRef<HTMLInputElement>(null), notes = useRef<HTMLTextAreaElement>(null), name = useRef<HTMLInputElement>(null), list = useRef<HTMLUListElement>(null);
-  const here = useRef(true), [asking, setAsking] = useState<{ doubt: Doubt; answer: (purpose: string) => void }>(), skip = useRef<() => void>(undefined);
-  // Nobody is left to answer once this screen has gone, so then the material is prepared as it is.
+  const here = useRef(true), [asking, setAsking] = useState<ReactNode>(), skip = useRef<() => void>(undefined);
+  // Nobody is left to answer once this screen has gone.
   useEffect(() => { here.current = true; return () => { here.current = false; skip.current?.(); }; }, []);
-  const askPurpose = (doubt: Doubt) => new Promise<string>((answer) => {
-    if (!here.current) return answer("");
-    skip.current = () => answer("");
-    setAsking({ doubt, answer });
+  /** Opens a question over the page. `otherwise` is the answer of someone who has left it. */
+  const ask = <T,>(otherwise: T, dialog: (onAnswer: (value: T) => void) => ReactNode) => new Promise<T>((answer) => {
+    if (!here.current) return answer(otherwise);
+    skip.current = () => answer(otherwise);
+    setAsking(dialog((value) => { setAsking(undefined); answer(value); }));
   });
+  const asked = {
+    // Without an AI nothing is read yet, and the topic's page asks for one.
+    go: async (characters: number) => !tokenWarning || noAi || ask(false, (onAnswer) => <TokenWarning characters={characters} onAnswer={onAnswer} />),
+    purpose: (doubt: Doubt) => ask("", (onAnswer) => <AskPurpose doubt={doubt} onAnswer={onAnswer} />),
+  };
   // The list can be longer than what shows of it, and what went wrong must not be further down.
   useEffect(() => { if (!busy) list.current?.querySelector(".adder-part-why")?.scrollIntoView({ block: "nearest" }); }, [busy]);
 
-  const ask = (message: string, field: HTMLElement | null) => { setMissing(message); field?.focus(); };
+  const stop = (message: string, field: HTMLElement | null) => { setMissing(message); field?.focus(); };
   const send = async () => {
-    if (!text.trim() && !parts.length) return ask("Add a file or some notes first.", notes.current);
-    if (named && !called.trim()) return ask("Give the topic a name.", name.current);
+    if (!text.trim() && !parts.length) return stop("Add a file or some notes first.", notes.current);
+    if (named && !called.trim()) return stop("Give the topic a name.", name.current);
     setMissing(undefined);
-    const topic = await draft.send(api, askPurpose);
+    const topic = await draft.send(api, asked);
     if (!here.current) return;
     if (topic) onAdded(topic); else onStopped?.();
   };
@@ -66,7 +75,7 @@ export function AddMaterial({ draft, title, action, dragging, named, onAdded, on
     </footer>
     {dragging && <div className="adder-drop">Drop to add</div>}
   </form>
-  {asking && <AskPurpose doubt={asking.doubt} onAnswer={(purpose) => { setAsking(undefined); asking.answer(purpose); }} />}</>;
+  {asking}</>;
 }
 
 function PartRow({ part: { name, content, state, why }, onRemove }: { part: Part; onRemove: () => void }) {

@@ -1,0 +1,33 @@
+/* The bar on the right, made like the sidebar on the left: see shell.css for the strip along the edge. */
+.edge.right { inset: 0 0 0 auto; } .edge.right::before { right: 0; }
+.side-list { position: absolute; inset: 0 0 0 auto; width: min(var(--sidebar), 100vw - 48px); display: flex; flex-direction: column; gap: 12px; padding: 12px; background: var(--panel); border-left: var(--px) solid var(--line); transform: translateX(100%); visibility: hidden; transition: transform var(--move), visibility 0s 240ms; }
+.edge.open .side-list { transform: none; visibility: visible; transition: transform var(--move); }
+.side-list-top { display: flex; align-items: center; min-height: 52px; } .side-list-top h2 { flex: 1; min-width: 0; padding-left: 6px; font: 400 var(--title-small)/1.2 var(--pixel); }
+@media (hover: hover) and (min-width: 600px) { .side-list-close { display: none; } }
+
+.side-list-items { flex: 1; min-height: 0; overflow-y: auto; display: grid; align-content: start; gap: 16px; padding: 6px; }
+.side-list-items h3 { margin-bottom: 8px; color: var(--soft); font: 550 var(--text-small)/1.3 var(--read); overflow-wrap: anywhere; }
+.side-list-items section > div { display: flex; flex-wrap: wrap; gap: 6px; }
+.side-list-items button { position: relative; display: grid; place-items: center; min-width: 36px; height: 36px; padding: 0 4px; border: var(--px) solid var(--ahead); background: none; color: var(--ink); font: 400 var(--text)/1 var(--pixel); cursor: pointer; }
+.side-list-items button:hover { border-color: var(--ink); } .side-list-items button:focus-visible { outline: 3px solid var(--ink); outline-offset: 1px; }
+/* Full marks fill the block. With fewer, a bar along the bottom is as long as the share that was earned. */
+.side-list-items .full { border-color: var(--learned); background: var(--learned); color: var(--on-learned); }
+.side-list-items .part { border-color: var(--learned); background: linear-gradient(var(--learned) 0 0) left bottom / calc(var(--share) * 100%) 6px no-repeat; padding-bottom: 4px; }
+.side-list-items [aria-current] { border-color: var(--ink); box-shadow: 0 0 0 var(--px) var(--ink); }
+.side-list-items [aria-disabled="true"] { cursor: default; }
+.side-list-flag { position: absolute; top: -6px; right: -6px; padding: 1px; background: var(--panel); color: var(--ink); }
+
+.side-list-items.lines section > div { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; }
+.side-list-items.lines button { place-items: stretch; width: 100%; height: auto; padding: 8px 10px; border: 0; color: var(--soft); font: 450 var(--text-small)/1.4 var(--read); text-align: start; }
+.side-list-items.lines button > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.side-list-items.lines button:hover { background: var(--raise); color: var(--ink); } .side-list-items.lines [aria-current] { background: var(--ahead); color: var(--on-ahead); box-shadow: none; }
+.side-list-end { display: grid; gap: 4px; padding-top: 8px; border-top: var(--px) solid var(--line); } .side-list-end .btn { justify-content: flex-start; }
+
+@media (min-width: 1100px) {
+  main:has(.edge.right.locked) { padding-right: var(--sidebar); }
+  .edge.right.locked { width: var(--sidebar); } .edge.right.locked::before { display: none; }
+  .edge.right.locked .side-list { width: 100%; transform: none; visibility: visible; transition: none; }
+  main:has(.edge.right.locked) .side-list-button { display: none; }
+}
+/* There is no room to keep it open here. */
+@media (max-width: 1099px) { .side-list-lock { display: none; } }

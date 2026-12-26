@@ -1,4 +1,4 @@
-import type { Attempt, BuildStatus, Card, ChatMessage, ConnectionInfo, Folder, Mode, NoteSection, Outline, Question, Session, Settings, Source, StudyTime, Topic } from "./domain.ts";
+import type { Amount, Attempt, BuildStatus, Card, ChatMessage, ConnectionInfo, Folder, Mode, NoteSection, Outline, Question, QuickfireFrom, Session, Settings, Source, StudyTime, Topic } from "./domain.ts";
 
 /**
  * Everything the screens can ask for. It is described once and offered twice:
@@ -42,19 +42,19 @@ export interface Api {
 
   /** The unfinished session, if there is one. */
   currentSession(topic: string, mode: SessionMode): Promise<Session | null>;
-  /** Continues the unfinished session or plans a new one. `minutes` puts a clock on a new test. */
-  startSession(topic: string, mode: SessionMode, minutes?: number): Promise<Session>;
-  /** Moves a smart session past the step at `position`. There is an `attempt` when the answer was marked at once. */
+  /** Continues the unfinished session or plans a new one. */
+  startSession(topic: string, mode: SessionMode, options?: SessionOptions): Promise<Session>;
+  /** Finishes the step that a smart session is at and moves on to the next that isn't done. There is an `attempt` when the answer was marked at once. */
   advance(topic: string, sessionId: string, position: number, answer?: string): Promise<{ session: Session; attempt?: Attempt }>;
-  /** Moves a smart session past all the cards that come before its next question. */
-  skipCards(topic: string, sessionId: string, position: number): Promise<Session>;
+  /** Takes a smart session to any step whose answer hasn't been marked. */
+  goToStep(topic: string, sessionId: string, position: number): Promise<Session>;
   /** Keeps an answer on a test paper. It can be changed until the paper is handed in. */
   saveAnswer(topic: string, sessionId: string, questionId: string, answer: string): Promise<void>;
   /** Marks everything unmarked and closes the session. If it fails, calling it again carries on. */
   finishSession(topic: string, sessionId: string): Promise<{ session: Session; attempts: Attempt[] }>;
 
-  /** Null until something has been covered in a smart session. */
-  quickfire(topic: string): Promise<OpenQuestion | null>;
+  /** Null if there is nothing to ask yet, as when only what has been `covered` in smart sessions should come up. */
+  quickfire(topic: string, from: QuickfireFrom): Promise<OpenQuestion | null>;
   answerQuickfire(topic: string, questionId: string, answer: string): Promise<Attempt>;
 
   attempts(topic: string): Promise<Attempt[]>;
@@ -83,6 +83,14 @@ export interface Api {
 }
 
 export type SessionMode = Exclude<Mode, "quickfire">;
+export interface SessionOptions {
+  /** Puts a clock on a new test. */
+  minutes?: number;
+  /** How many questions a new smart session has. */
+  questions?: Amount;
+  /** Leaves the unfinished session, whose marks are kept, and plans one in another order. Answers that weren't marked yet are dropped. */
+  restart?: boolean;
+}
 export type TopicChange = Partial<Pick<Topic, "name" | "purpose" | "folder">>;
 /** A question for the student, with answers that seem likely. */
 export interface Doubt { question: string; guesses: string[] }

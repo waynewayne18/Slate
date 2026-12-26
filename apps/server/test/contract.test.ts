@@ -158,11 +158,15 @@ describe("every part of Api, through the real server", () => {
 
   it("runs a smart session, quickfire and a timed test", async () => {
     const id = await prepared();
-    expect(await api.quickfire(id)).toBeNull();
+    expect(await api.quickfire(id, "covered")).toBeNull();
+    expect(await api.quickfire(id, "all")).not.toBeNull();
     expect(await api.currentSession(id, "smart")).toBeNull();
-    const planned = await api.startSession(id, "smart");
-    let session = Session.parse(await api.skipCards(id, planned.id, 0));
-    expect(session.position).toBe(planned.steps.findIndex((s) => s.kind === "question"));
+    const left = await api.startSession(id, "smart", { questions: 1 });
+    expect(left.steps.filter((s) => s.kind === "question")).toHaveLength(1);
+    const planned = await api.startSession(id, "smart", { restart: true, questions: "all" }), first = planned.steps.findIndex((s) => s.kind === "question");
+    expect(planned.id).not.toBe(left.id);
+    let session = Session.parse(await api.goToStep(id, planned.id, first));
+    expect(session.position).toBe(first);
     const marked: (Attempt | undefined)[] = [];
     while (session.position < session.steps.length) {
       const step = session.steps[session.position]!;
@@ -174,17 +178,17 @@ describe("every part of Api, through the real server", () => {
     expect(await api.currentSession(id, "smart")).toEqual(session);
     expect((await api.finishSession(id, session.id)).session.finishedAt).toBeTruthy();
 
-    const question = (await api.quickfire(id))!;
+    const question = (await api.quickfire(id, "covered"))!;
     expect(Attempt.parse(await api.answerQuickfire(id, question.id, "0"))).toMatchObject({ questionId: question.id, mode: "quickfire" });
 
-    const test = await api.startSession(id, "test", 30);
+    const test = await api.startSession(id, "test", { minutes: 30 });
     expect(Date.parse(test.endsAt!) - Date.parse(test.startedAt)).toBe(30 * 60_000);
-    const first = test.steps.find((s) => s.kind === "question")!;
-    await api.saveAnswer(id, test.id, first.questionId, "Because.");
-    expect((await api.currentSession(id, "test"))!.answers).toEqual({ [first.questionId]: "Because." });
+    const written = test.steps.find((s) => s.kind === "question")!;
+    await api.saveAnswer(id, test.id, written.questionId, "Because.");
+    expect((await api.currentSession(id, "test"))!.answers).toEqual({ [written.questionId]: "Because." });
     expect((await api.finishSession(id, test.id)).attempts).toHaveLength(test.steps.length);
 
-    expect(await api.sessions(id)).toHaveLength(2);
+    expect(await api.sessions(id)).toHaveLength(3);
     const progress = await api.progress(id);
     expect(progress.answered).toBe((await api.attempts(id)).length);
     expect(progress.coverage).toEqual({ covered: 2, total: 2 });

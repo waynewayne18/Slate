@@ -1,4 +1,4 @@
-import type { Attempt, OpenQuestion, Outline, Session } from "@slate/shared";
+import type { Attempt, OpenQuestion, Outline, Session, SessionMode } from "@slate/shared";
 import { formatCount } from "../../app/format.ts";
 
 export interface Total { awarded: number; max: number }
@@ -17,6 +17,9 @@ export function byCategory(outline: Outline, questions: readonly OpenQuestion[],
     return own.length ? [{ id, name, ...total(own) }] : [];
   });
 }
+
+/** The sessions that are over and got any marks, newest first. One that was left before its first mark has nothing to show. */
+export const pastOf = (sessions: readonly Session[], mode: SessionMode) => sessions.filter((s) => s.mode === mode && s.finishedAt && s.attemptIds.length).sort((a, b) => b.finishedAt!.localeCompare(a.finishedAt!));
 
 /** The marks a session has so far, in the order its questions were asked. */
 export function attemptsOf(session: Session, attempts: readonly Attempt[]): Attempt[] {

@@ -1,5 +1,5 @@
-import { SlateError, type Attempt, type Mode, type Progress, type Question, type Session, type SessionMode, type Step } from "@slate/shared";
-import { nextQuickfire, planSmartSession, planTest, reviewedConcepts, summarise, TEST_MARKS, type Random } from "@slate/engine";
+import { SlateError, type Attempt, type Mode, type Progress, type Question, type QuickfireFrom, type Session, type SessionMode, type SessionOptions, type Step } from "@slate/shared";
+import { nextQuickfire, nextStep, planSmartSession, planTest, reviewedConcepts, summarise, TEST_MARKS, type Random } from "@slate/engine";
 import { InOrder } from "../in-order.ts";
 import { runPool } from "../pool.ts";
 import type { GetProvider } from "../ports.ts";
@@ -20,14 +20,14 @@ export class StudyService {
     return (await this.store.sessions(topic)).filter((s) => s.mode === mode && !s.finishedAt).sort((a, b) => b.startedAt.localeCompare(a.startedAt))[0];
   }
 
-  /** `minutes` puts a clock on a test. Without it there is no limit. */
-  async start(topic: string, mode: SessionMode, minutes?: number): Promise<Session> {
+  async start(topic: string, mode: SessionMode, { minutes, questions: amount, restart = false }: SessionOptions = {}): Promise<Session> {
     return this.changes.run(`${topic}/${mode}`, async () => {
       const current = await this.current(topic, mode);
-      if (current) return current;
+      if (current && !restart) return current;
       const [outline, cards, questions, attempts] = await Promise.all([this.store.outline(topic), this.store.cards(topic), this.store.questions(topic), this.store.attempts(topic)]);
-      const plan = mode === "smart" ? planSmartSession({ outline, cards, questions, attempts, random: this.random }) : { cycles: 1, steps: planTest(outline, questions, TEST_MARKS, this.random) };
+      const plan = mode === "smart" ? planSmartSession({ outline, cards, questions, attempts, random: this.random, mixed: restart, ...(amount ? { count: amount === "all" ? questions.length : amount } : {}) }) : { cycles: 1, steps: planTest(outline, questions, TEST_MARKS, this.random) };
       if (!plan.steps.length) throw new SlateError("This topic has no questions yet.", "conflict");
+      if (current) await this.leave(topic, current.id);
       const startedAt = this.now();
       const session: Session = {
         id: crypto.randomUUID(), mode, startedAt: new Date(startedAt).toISOString(),
@@ -39,7 +39,17 @@ export class StudyService {
     });
   }
 
-  /** Moves a smart session past the step at `position`. With `markNow` false the answer is kept, and `finish` marks it. */
+  /** Closes a session before its end. What was marked stays as it is, and nothing else gets a mark. */
+  private leave(topic: string, sessionId: string): Promise<void> {
+    return this.change(topic, sessionId, async (session) => {
+      const marked = await this.marksOf(topic, session);
+      session.steps = session.steps.filter((step) => step.kind === "question" && marked.has(step.questionId));
+      session.position = session.steps.length;
+      session.finishedAt = new Date(this.now()).toISOString();
+    });
+  }
+
+  /** Finishes the step at `position` and moves on to the next that isn't done. With `markNow` false the answer is kept, and `finish` marks it. */
   async advance(topic: string, sessionId: string, position: number, answer?: string, markNow = true): Promise<{ session: Session; attempt?: Attempt }> {
     return this.change(topic, sessionId, async (session) => {
       const step = stepAt(session, position);
@@ -52,15 +62,18 @@ export class StudyService {
         }
         session.answers[step.questionId] = answer;
       }
-      session.position += 1;
+      session.position = nextStep(session, position);
       return attempt ? { session, attempt } : { session };
     });
   }
 
-  /** Moves a smart session past all the cards that come before its next question. */
-  async skipCards(topic: string, sessionId: string, position: number): Promise<Session> {
+  /** Moves a smart session to any step. An answer that waits for its mark can still be changed, and one that has been marked can't. */
+  async goTo(topic: string, sessionId: string, position: number): Promise<Session> {
     return this.change(topic, sessionId, async (session) => {
-      for (let step: Step | undefined = stepAt(session, position); step?.kind === "card"; step = session.steps[session.position]) session.position += 1;
+      const step = session.steps[position];
+      if (session.mode !== "smart" || !step) throw new SlateError("That step isn't in this session.", "conflict");
+      if (step.kind === "question" && (await this.marksOf(topic, session)).has(step.questionId)) throw new SlateError("That question is already marked.", "conflict");
+      session.position = position;
       return session;
     });
   }
@@ -77,8 +90,7 @@ export class StudyService {
   /** Marks whatever isn't marked yet and closes the session. If marking stops part way, calling this again does the rest. */
   async finish(topic: string, sessionId: string): Promise<{ session: Session; attempts: Attempt[] }> {
     return this.change(topic, sessionId, async (session) => {
-      const own = new Set(session.attemptIds);
-      const marked = new Map((await this.store.attempts(topic)).filter((a) => own.has(a.id)).map((a) => [a.questionId, a]));
+      const marked = await this.marksOf(topic, session);
       const waiting = questionIds(session).filter((id) => !marked.has(id));
       await runPool(waiting.map((id) => async () => {
         const attempt = await this.answer(topic, id, session.answers[id] ?? "", session.mode);
@@ -91,9 +103,9 @@ export class StudyService {
     });
   }
 
-  async quickfire(topic: string): Promise<Question | undefined> {
+  async quickfire(topic: string, from: QuickfireFrom): Promise<Question | undefined> {
     const [questions, attempts, sessions] = await Promise.all([this.store.questions(topic), this.store.attempts(topic), this.store.sessions(topic)]);
-    return nextQuickfire(questions, attempts, reviewedConcepts(sessions, questions), this.random);
+    return nextQuickfire(questions, attempts, from === "all" ? from : reviewedConcepts(sessions, questions), this.random);
   }
 
   async answer(topic: string, questionId: string, answer: string, mode: Mode): Promise<Attempt> {
@@ -108,6 +120,12 @@ export class StudyService {
   async progress(topic: string): Promise<Progress> {
     const [outline, sessions, attempts, questions] = await Promise.all([this.store.outline(topic), this.store.sessions(topic), this.store.attempts(topic), this.store.questions(topic)]);
     return summarise(outline, sessions, attempts, questions);
+  }
+
+  /** The marks a session has given so far, by question. */
+  private async marksOf(topic: string, { attemptIds }: Session): Promise<Map<string, Attempt>> {
+    const own = new Set(attemptIds);
+    return new Map((await this.store.attempts(topic)).filter((a) => own.has(a.id)).map((a) => [a.questionId, a]));
   }
 
   /** Saves the session even when `work` fails, so answers that were marked before the failure are kept. */

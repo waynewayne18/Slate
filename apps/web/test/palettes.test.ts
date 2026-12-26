@@ -47,8 +47,9 @@ describe.each(Colors.options.flatMap((colors) => (["light", "dark"] as const).ma
   const ground = (name: string) => value(grounds, name, mode);
 
   it.each(["--learned", "--ahead"])("%s can be read, and seen on the page", (name) => {
-    const fill = value(block, name, mode), text = value(block, `${name}-text`, mode), wash = value(block, `${name}-wash`, mode);
-    expect(contrast("#000000", fill)).toBeGreaterThanOrEqual(4.5);
+    // Black goes on a fill unless the pair says otherwise.
+    const fill = value(block, name, mode), on = block.includes(`${name.replace("--", "--on-")}:`) ? value(block, name.replace("--", "--on-"), mode) : "#000000", text = value(block, `${name}-text`, mode), wash = value(block, `${name}-wash`, mode);
+    expect(contrast(on, fill)).toBeGreaterThanOrEqual(4.5);
     expect(contrast(fill, ground("--ground"))).toBeGreaterThanOrEqual(3);
     for (const under of [ground("--ground"), ground("--panel"), ground("--raise"), wash]) expect(contrast(text, under)).toBeGreaterThanOrEqual(4.5);
     expect(contrast(ground("--ink"), wash)).toBeGreaterThanOrEqual(7);

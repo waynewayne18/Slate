@@ -14,6 +14,6 @@ export function Made({ topic, reload }: TabProps) {
     <h2>What your AI has made</h2>
     <ul className="material-made">{made.map(({ count, one, many, tab }) => <li key={tab}><Link to={{ screen: "topic", topic: topic.id, tab }}><strong>{count}</strong> {count === 1 ? one : many}</Link></li>)}</ul>
     <MoreNews topic={topic} reload={reload} />
-    <div className="row"><MoreButton topic={topic} reload={reload} what="cards" label="Make new flashcards or questions" /></div>
+    <div className="row"><MoreButton topic={topic} reload={reload} what="cards" label="Add flashcards or questions" /></div>
   </section>;
 }

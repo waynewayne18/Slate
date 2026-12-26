@@ -54,13 +54,13 @@ export function httpApi(base = ""): Api {
     exportNotes: (topic) => download(at(topic, "/notes.pdf")),
 
     currentSession: (topic, mode) => get(at(topic, `/sessions/current?mode=${mode}`)),
-    startSession: (topic, mode, minutes) => post(at(topic, "/sessions"), { mode, minutes }),
+    startSession: (topic, mode, options) => post(at(topic, "/sessions"), { mode, ...options }),
     advance: (topic, id, position, answer) => post(session(topic, id, "advance"), { position, answer }),
-    skipCards: (topic, id, position) => post(session(topic, id, "skip-cards"), { position }),
+    goToStep: (topic, id, position) => post(session(topic, id, "go-to"), { position }),
     saveAnswer: (topic, id, questionId, answer) => call("PUT", session(topic, id, "answers"), { questionId, answer }),
     finishSession: (topic, id) => post(session(topic, id, "finish")),
 
-    quickfire: (topic) => get(at(topic, "/quickfire")),
+    quickfire: (topic, from) => get(at(topic, `/quickfire?from=${from}`)),
     answerQuickfire: (topic, questionId, answer) => post(at(topic, "/quickfire"), { questionId, answer }),
 
     attempts: (topic) => get(at(topic, "/attempts")),

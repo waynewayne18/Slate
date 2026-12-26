@@ -1,18 +1,19 @@
 import { useEffect, useEffectEvent } from "react";
-import type { Attempt, OpenQuestion } from "@slate/shared";
+import type { Attempt, OpenQuestion, QuickfireFrom } from "@slate/shared";
 import { useApi } from "../../app/api-context.tsx";
 import { problemOf, type Problem } from "../../app/problem.ts";
+import { useSettings } from "../../app/settings.tsx";
 import { stored, useKept } from "../../app/use-kept.ts";
 import { dropDraft, type Total } from "../../ui/question/index.tsx";
 
 interface Round {
-  /** Null when nothing has been covered yet. */
+  /** Null when there is nothing to ask yet. */
   question?: OpenQuestion | null;
-  result?: Attempt;
+  result?: Attempt | undefined;
   /** The question after this one. */
-  upcoming?: Promise<OpenQuestion | null>;
+  upcoming?: Promise<OpenQuestion | null> | undefined;
   busy: boolean;
-  problem?: Problem;
+  problem?: Problem | undefined;
   /** The marks of this sitting so far. */
   run: Total[];
 }
@@ -20,13 +21,13 @@ const START: Round = { busy: false, run: [] };
 
 /** The question on screen and the run so far. A change of tab keeps them, and a mark that is still being given arrives all the same. */
 export function useRound(topic: string) {
-  const api = useApi();
+  const api = useApi(), { settings: { quickfireFrom }, change: changeSettings } = useSettings();
   const [round, setRound] = useKept(`quickfire/${topic}`, START);
   const change = (patch: Partial<Round>) => setRound((r) => ({ ...r, ...patch }));
   const unanswered = `quickfire-at/${topic}`;
 
-  const fetchNext = async () => {
-    const question = await api.quickfire(topic);
+  const fetchNext = async (from = quickfireFrom) => {
+    const question = await api.quickfire(topic, from);
     // It may have been started once and left, and it should come up blank.
     if (question) dropDraft(question.id);
     return question;
@@ -58,5 +59,18 @@ export function useRound(topic: string) {
   const start = () => show(resume());
   const arrive = useEffectEvent(() => { if (!round.question && !round.busy) void start(); });
   useEffect(() => { arrive(); }, []);
-  return { ...round, start, send, next: () => show(round.upcoming ?? fetchNext()) };
+  return {
+    ...round, start, send, from: quickfireFrom,
+    next: () => show(round.upcoming ?? fetchNext()),
+    /** Puts one question on screen, to answer it whether or not it came up before. */
+    goTo: (question: OpenQuestion) => show(Promise.resolve(question)),
+    /** Starts the run again, and picks from whatever the topic has by now. */
+    refresh: () => { change({ run: [] }); return show(fetchNext()); },
+    /** A mark on screen stays there, and only what comes after it changes. */
+    choose: (from: QuickfireFrom) => {
+      changeSettings({ quickfireFrom: from });
+      if (round.busy) return;
+      if (round.result) change({ upcoming: fetchNext(from) }); else void show(fetchNext(from));
+    },
+  };
 }

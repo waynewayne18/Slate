@@ -8,9 +8,9 @@
 .tutor-turn, .tutor-hello { padding: 12px 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-content: start; overflow-wrap: anywhere; }
 /* As tall as the window, so the newest question can sit at the top of it before its reply is long enough. */
 .tutor-turn.held { min-height: 100cqh; }
-.tutor-question { justify-self: end; max-width: 88%; padding: 10px 14px; background: var(--ahead); color: var(--on-color); font-weight: 500; white-space: pre-wrap; }
+.tutor-question { justify-self: end; max-width: 88%; padding: 10px 14px; background: var(--ahead); color: var(--on-ahead); font-weight: 500; white-space: pre-wrap; }
 .tutor-question blockquote { margin: 0; font-size: var(--text-small); font-weight: 400; } .tutor-question blockquote + p { margin-top: 8px; padding-top: 8px; border-top: var(--px) solid var(--ahead-deep); }
-.tutor-question ::selection { background: var(--on-color); color: var(--ahead); }
+.tutor-question ::selection { background: var(--on-ahead); color: var(--ahead); }
 .tutor-down { --fill: var(--line); position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); }
 .tutor-down:active { transform: translate(-50%, var(--px)); }
 

@@ -1,5 +1,5 @@
 import { Button, Dialog } from "../../ui/index.tsx";
-import type { PaperItem } from "./navigator.tsx";
+import type { PaperItem } from "./list.tsx";
 import { blanks, toComeBackTo } from "./words.ts";
 
 /** A last look before the paper goes: what is blank or flagged, and that it can't be undone. */

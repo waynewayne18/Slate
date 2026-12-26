@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { Attempt, Card, Outline, Question } from "@slate/shared";
-import { nextQuickfire, planSmartSession, planTest, reviewedConcepts, seeded, summarise } from "@slate/engine";
+import type { Attempt, Card, Outline, Question, Step } from "@slate/shared";
+import { isDone, nextQuickfire, nextStep, planSmartSession, planTest, reviewedConcepts, seeded, summarise } from "@slate/engine";
 
 const names = ["a", "b", "c", "d", "e", "f"];
 const outline: Outline = { sourceIds: [], categories: [{ id: "one", name: "One", concepts: names.slice(0, 3).map(concept) }, { id: "two", name: "Two", concepts: names.slice(3).map(concept) }] };
@@ -11,8 +11,9 @@ const question = (conceptId: string, idea: number, variant: number, marks = 4): 
 const questions = names.flatMap((c) => [0, 1, 2].flatMap((i) => [0, 1].map((v) => question(c, i, v))));
 const cards: Card[] = names.map((c) => ({ id: `card-${c}`, conceptId: c, front: "", back: "" }));
 const attempt = (questionId: string, score: number, n = 0): Attempt => ({ id: `${questionId}-${n}`, questionId, conceptId: questionId[0]!, mode: "smart", at: new Date(n * 1000).toISOString(), answer: "", awarded: score, max: 1, points: [], feedback: "", modelAnswer: "" });
-const plan = (attempts: Attempt[] = [], qs = questions) => planSmartSession({ outline, cards, questions: qs, attempts, random: seeded(1) });
-const conceptOf = (id: string) => questions.find((q) => q.id === id)!.conceptId;
+const plan = (attempts: Attempt[] = [], qs = questions, options: { count?: number; mixed?: boolean } = { count: 18 }) => planSmartSession({ outline, cards, questions: qs, attempts, random: seeded(1), ...options });
+const asked = ({ steps }: ReturnType<typeof plan>) => steps.flatMap((s) => (s.kind === "question" ? [s.questionId] : []));
+const conceptOf = (id: string) => id[0]!;
 
 describe("smart session", () => {
   it("shows a cycle's cards before its questions", () => {
@@ -45,20 +46,34 @@ describe("smart session", () => {
     }
     expect(recalls).toBeGreaterThan(0);
   });
-  it("saves the questions it doesn't recall yet for later cycles", () => {
-    // Only the first cycle's concepts have a question to spare, one each, and two more cycles want two of them.
-    const ids = [..."abcdefghijkl"], spare = (id: string) => "abcd".includes(id);
-    const big = ids.flatMap((c) => Array.from({ length: spare(c) ? 5 : 4 }, (_, idea) => question(c, idea, 0, 1)));
-    const { cycles, steps } = planSmartSession({ outline: { sourceIds: [], categories: [{ id: "one", name: "One", concepts: ids.map(concept) }] }, cards: [], questions: big, attempts: [], random: seeded(1) });
-    const recalls = steps.flatMap((s) => (s.kind === "question" && s.purpose === "recall" ? [s.cycle] : []));
+  it("recalls two questions in every later cycle, and always leaves a concept something new", () => {
+    const ids = [..."abcdefghijkl"], big = ids.flatMap((c) => [0, 1, 2, 3].map((idea) => question(c, idea, 0, 1)));
+    const { cycles, steps } = planSmartSession({ outline: { sourceIds: [], categories: [{ id: "one", name: "One", concepts: ids.map(concept) }] }, cards: [], questions: big, attempts: [], random: seeded(1), count: 48 });
+    const of = (purpose: string) => steps.flatMap((s) => (s.kind === "question" && s.purpose === purpose ? [s] : []));
     expect(cycles).toBe(3);
-    expect(recalls).toEqual([2, 2, 3, 3]);
+    expect(of("recall").map((s) => s.cycle)).toEqual([2, 2, 3, 3]);
+    expect(new Set(of("new").map((s) => s.questionId[0]))).toEqual(new Set(ids));
   });
-  it("ends with a question on every concept, and repeats no question", () => {
-    const { steps } = plan();
-    const asked = steps.flatMap((s) => (s.kind === "question" ? [s] : []));
-    expect(asked.filter((s) => s.purpose === "final").map((s) => conceptOf(s.questionId)).sort()).toEqual(names);
-    expect(new Set(asked.map((s) => s.questionId)).size).toBe(asked.length);
+  it("ends with a question on every concept when there is room, and repeats no question", () => {
+    const all = plan([], questions, { count: 36 });
+    expect(all.steps.flatMap((s) => (s.kind === "question" && s.purpose === "final" ? [conceptOf(s.questionId)] : [])).sort()).toEqual(names);
+    expect(new Set(asked(all)).size).toBe(36);
+  });
+  it.each([1, 2, 5, 10, 20, 35, 36, 500])("asks exactly %i questions, or all there are", (count) => expect(new Set(asked(plan([], questions, { count }))).size).toBe(Math.min(count, 36)));
+  it("asks several questions on a few concepts and not one on each", () => {
+    expect(new Set(asked(plan([], questions, { count: 6 })).map(conceptOf)).size).toBe(2);
+  });
+  it("works through the topic from session to session, and comes back to what gained new questions", () => {
+    const first = asked(plan([], questions, { count: 6 })), done = first.map((id, n) => attempt(id, 1, n));
+    const second = asked(plan(done, questions, { count: 6 }));
+    expect(second.map(conceptOf).filter((c) => first.map(conceptOf).includes(c))).toEqual([]);
+    const everything = questions.map((q, n) => attempt(q.id, 1, n)), added = { ...question("d", 7, 0), id: "d-new" };
+    expect(asked(planSmartSession({ outline, cards, questions: [...questions, added], attempts: everything, random: seeded(1), count: 3 }))).toContain("d-new");
+  });
+  it("takes everything in another order when mixed", () => {
+    const usual = asked(plan([], questions, { count: 36 })), mixed = asked(plan([], questions, { count: 36, mixed: true }));
+    expect(mixed).not.toEqual(usual);
+    expect(mixed.toSorted()).toEqual(usual.toSorted());
   });
   it("uses more cycles for more material", () => {
     expect(plan().cycles).toBeGreaterThan(plan([], questions.filter((q) => "ab".includes(q.conceptId))).cycles);
@@ -69,6 +84,22 @@ describe("smart session", () => {
     expect(fresh.every((id) => id.endsWith("1"))).toBe(true);
   });
   it("copes with an empty topic", () => expect(plan([], [])).toEqual({ cycles: 0, steps: [] }));
+});
+
+describe("a session in any order", () => {
+  const step = (id: string): Step => (id.startsWith("c") ? { kind: "card", cycle: 1, cardId: id } : { kind: "question", cycle: 1, questionId: id, purpose: "new" });
+  const steps = ["c1", "c2", "q1", "q2", "c3", "q3"].map(step);
+  const session = (position: number, ...answered: string[]) => ({ steps, position, answers: Object.fromEntries(answered.map((id) => [id, ""])) });
+  it("goes on to what is left, then back to what was skipped, then ends", () => {
+    expect(nextStep(session(0), 0)).toBe(1);
+    expect(nextStep(session(5, "q3"), 5)).toBe(0);
+    expect(nextStep(session(5, "q1", "q3"), 5)).toBe(3);
+    expect(nextStep(session(3, "q1", "q2", "q3"), 3)).toBe(6);
+  });
+  it("counts cards as done from the moment their questions begin", () => {
+    const done = (s: ReturnType<typeof session>) => steps.map((_, i) => Number(isDone(s, i))).join("");
+    expect([done(session(0)), done(session(1)), done(session(2)), done(session(5, "q1")), done(session(6, "q1", "q2", "q3"))]).toEqual(["000000", "100000", "110000", "111010", "111111"]);
+  });
 });
 
 describe("quickfire", () => {
@@ -83,6 +114,7 @@ describe("quickfire", () => {
   it("never runs dry with one question, and returns nothing before any review", () => {
     expect(nextQuickfire([questions[0]!], [attempt("a00", 1)], new Set(["a"]), seeded(1))?.id).toBe("a00");
     expect(nextQuickfire(questions, [], new Set(), seeded(1))).toBeUndefined();
+    expect(nextQuickfire(questions, [], "all", seeded(1))).toBeDefined();
   });
 });
 

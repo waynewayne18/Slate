@@ -198,12 +198,34 @@ describe("a smart session", () => {
     expect(await study.current(T, "smart")).toBeUndefined();
     await expect(study.advance(T, session.id, 0)).rejects.toThrow("finished");
   });
-  it("passes over the cards before a question at once, but never over a question", async () => {
-    const { id, steps } = await study.start(T, "smart"), first = steps.findIndex((s) => s.kind === "question");
-    expect(first).toBeGreaterThan(1);
-    expect((await study.skipCards(T, id, 0)).position).toBe(first);
-    expect((await study.skipCards(T, id, first)).position).toBe(first);
-    await expect(study.skipCards(T, id, 0)).rejects.toThrow("already done");
+  it("goes to any step, comes back to what was skipped, and won't take a second answer to a marked question", async () => {
+    const { id, steps } = await study.start(T, "smart", { questions: "all" }), questions = steps.flatMap((s, i) => (s.kind === "question" ? [i] : [])), last = questions.at(-1)!;
+    expect((await study.goTo(T, id, last)).position).toBe(last);
+    const { session, attempt } = await study.advance(T, id, last, "0");
+    expect(attempt).toBeDefined();
+    expect(session.position).toBe(0);
+    await expect(study.goTo(T, id, last)).rejects.toThrow("already marked");
+    await expect(study.goTo(T, id, steps.length)).rejects.toThrow("isn't in this session");
+    const end = await play(session, true);
+    expect(Object.keys(end.answers)).toHaveLength(questions.length);
+  });
+  it("lets an answer be changed while it has no mark", async () => {
+    const { id, steps } = await study.start(T, "smart"), first = steps.findIndex((s) => s.kind === "question"), step = steps[first]!;
+    await study.goTo(T, id, first);
+    await study.advance(T, id, first, "0", false);
+    await study.goTo(T, id, first);
+    const { session } = await study.advance(T, id, first, "1", false);
+    expect(step.kind === "question" && session.answers[step.questionId]).toBe("1");
+  });
+  it("starts again with as many questions as asked for, and keeps the marks it had", async () => {
+    const old = await study.start(T, "smart", { questions: 2 }), first = old.steps.findIndex((s) => s.kind === "question");
+    await study.goTo(T, old.id, first);
+    await study.advance(T, old.id, first, "0");
+    const next = await study.start(T, "smart", { restart: true, questions: 3 });
+    expect(next.steps.filter((s) => s.kind === "question")).toHaveLength(3);
+    expect(await study.current(T, "smart")).toMatchObject({ id: next.id, position: 0, answers: {} });
+    const left = (await store.sessions(T)).find((s) => s.id === old.id)!;
+    expect([left.finishedAt !== undefined, left.steps.length, left.attemptIds.length, (await store.attempts(T)).length]).toEqual([true, 1, 1, 1]);
   });
   it("can hold every mark back until the end", async () => {
     const session = await play(await study.start(T, "smart"), false);
@@ -213,9 +235,10 @@ describe("a smart session", () => {
     expect(result.session.finishedAt).toBeTruthy();
   });
   it("opens quickfire for what it covered", async () => {
-    expect(await study.quickfire(T)).toBeUndefined();
+    expect(await study.quickfire(T, "covered")).toBeUndefined();
+    expect(await study.quickfire(T, "all")).toBeDefined();
     await play(await study.start(T, "smart"), false);
-    expect(await study.quickfire(T)).toBeDefined();
+    expect(await study.quickfire(T, "covered")).toBeDefined();
     expect((await study.progress(T)).coverage).toEqual({ covered: 2, total: 2 });
   });
   it("keeps the marks it has when marking fails, and does the rest next time", async () => {
@@ -248,7 +271,7 @@ describe("a test", () => {
     if (first !== last) expect(attempts[0]!.awarded).toBe(0);
   });
   it("stops taking answers when the time is up, but can still be handed in", async () => {
-    const session = await study.start(T, "test", 30);
+    const session = await study.start(T, "test", { minutes: 30 });
     expect(session.endsAt).toBe("2026-01-01T09:30:00.000Z");
     const id = idsOf(session)[0]!;
     clock += 30 * 60_000 + 5_000;
