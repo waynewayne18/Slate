@@ -1,0 +1,51 @@
+name: Pictures from Windows (temporary)
+on:
+  push:
+    branches: [mac-check]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  pictures:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The same zip that is in the 1.4.0 draft release.
+      - run: gh run download 51995623255 --name windows-x64 --dir zip
+      - run: |
+          Set-DisplayResolution -Width 1920 -Height 1080 -Force
+          New-Item -ItemType Directory app, person | Out-Null
+          & "$env:SystemRoot\System32\tar.exe" -xf (Get-Item zip\*.zip).FullName -C app
+          & "$env:SystemRoot\System32\tar.exe" -xzf pictures\data.tgz -C person
+          Get-ChildItem zip, app\Slate | Select-Object Name, Length
+          Get-CimInstance Win32_OperatingSystem | Select-Object Caption, Version
+      - run: npm install --prefix pictures --no-save --ignore-scripts --package-lock=false playwright-core@1
+      - run: |
+          (New-Object -ComObject Shell.Application).MinimizeAll()
+          $slate = Start-Process -PassThru app\Slate\Slate.exe -ArgumentList "--remote-debugging-port=9333", "--user-data-dir=$PWD\person"
+          $ready = $false
+          foreach ($i in 1..60) { try { if ((Invoke-RestMethod http://127.0.0.1:9333/json/list) | Where-Object url -like "http://127.0.0.1*") { $ready = $true; break } } catch {}; Start-Sleep 1 }
+          if (-not $ready) { throw "Slate didn't open" }
+          Start-Sleep 4
+          node pictures\pictures.mjs http://127.0.0.1:9333 "$PWD\out"
+          Stop-Process $slate -ErrorAction SilentlyContinue
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pictures
+          path: out
+          retention-days: 7
+      - name: Print
+        run: |
+          foreach ($f in Get-ChildItem out\*.png) {
+            $t = [Convert]::ToBase64String([IO.File]::ReadAllBytes($f.FullName))
+            for ($i = 0; $i -lt $t.Length; $i += 8000) { "PIC $($f.BaseName) " + $t.Substring($i, [Math]::Min(8000, $t.Length - $i)) }
+          }
