@@ -6,6 +6,7 @@ import { colorNames } from "../../app/color-names.ts";
 import { useSettings } from "../../app/settings.tsx";
 import { useAction, useLoad, useRepeat } from "../../app/use-load.ts";
 import { Await, Button, Notice } from "../../ui/index.tsx";
+import { DeleteTopic } from "../material/delete-topic.tsx";
 import { draftFor, topicName, useDraft } from "../material/draft.ts";
 import { DropPlace } from "./drag.tsx";
 import { EditFolder, FolderHead, NewFolder } from "./folders.tsx";
@@ -19,6 +20,7 @@ export function Topics() {
   const load = useLoad(() => Promise.all([api.topics(), api.folders()]), "topics"), { data, reload } = load;
   useRepeat(reload, POLL_MS, Boolean(data?.[0].some((t) => t.state === "running")));
   const [asking, setAsking] = useState<"new" | Folder>(), done = () => { setAsking(undefined); reload(); };
+  const [deleting, setDeleting] = useState<TopicSummary>();
   const move = useAction(async (topic: string, folder: string) => { await api.changeTopic(topic, { folder }); reload(); });
   const toggle = (id: string) => change({ closedFolders: closedFolders.includes(id) ? closedFolders.filter((other) => other !== id) : [...closedFolders, id] });
   const other = topicView === "grid" ? "list" : "grid";
@@ -29,7 +31,7 @@ export function Topics() {
     <Await load={load}>{([topics, folders]) => {
       if (!topics.length && !folders.length) return <None />;
       const { filled, loose } = byFolder(topics, folders);
-      const tiles = (inside: TopicSummary[]) => <ul className={`home-${topicView}`}>{inside.map((topic) => <li key={topic.id}><Tile topic={topic} folders={folders} size={topicView === "grid" ? 96 : 48} onMove={(folder) => void move.run(topic.id, folder)} /></li>)}</ul>;
+      const tiles = (inside: TopicSummary[]) => <ul className={`home-${topicView}`}>{inside.map((topic) => <li key={topic.id}><Tile topic={topic} folders={folders} size={topicView === "grid" ? 96 : 48} onMove={(folder) => void move.run(topic.id, folder)} onDelete={() => setDeleting(topic)} /></li>)}</ul>;
       if (!folders.length) return tiles(loose);
       return <>
         {filled.map(({ folder, topics: inside }) => {
@@ -42,6 +44,7 @@ export function Topics() {
         {loose.length > 0 && <DropPlace onDrop={(topic) => void move.run(topic, "")}><h3>Not in a folder</h3>{tiles(loose)}</DropPlace>}
       </>;
     }}</Await>
+    {deleting && <DeleteTopic topic={deleting} onDeleted={() => { setDeleting(undefined); reload(); }} onClose={() => setDeleting(undefined)} />}
     {asking === "new" && <NewFolder onDone={done} />}
     {asking && asking !== "new" && <EditFolder folder={asking} onDone={done} />}
   </section>;

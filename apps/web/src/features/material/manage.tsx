@@ -2,8 +2,9 @@ import { useState } from "react";
 import { useApi } from "../../app/api-context.tsx";
 import { useRouter } from "../../app/router.tsx";
 import { useAction, useLoad } from "../../app/use-load.ts";
-import { Button, Dialog } from "../../ui/index.tsx";
+import { Button } from "../../ui/index.tsx";
 import type { TabProps } from "../tabs.ts";
+import { DeleteTopic } from "./delete-topic.tsx";
 import { LONGEST_PURPOSE, LONGEST_TOPIC } from "./names.ts";
 
 /** What the student says about the topic, and deleting it. */
@@ -13,7 +14,7 @@ export function Manage({ topic, reload }: TabProps) {
     <h2>This topic</h2>
     <About topic={topic} reload={reload} />
     <div><Button icon="remove" onClick={() => setDeleting(true)}>Delete this topic</Button></div>
-    {deleting && <Delete topic={topic} onDeleted={() => router.go({ screen: "home" })} onClose={() => setDeleting(false)} />}
+    {deleting && <DeleteTopic topic={topic} onDeleted={() => router.go({ screen: "home" })} onClose={() => setDeleting(false)} />}
   </section>;
 }
 
@@ -36,14 +37,4 @@ function About({ topic, reload }: TabProps) {
     {save.error && <p role="alert">{save.error}</p>}
     <div><Button type="submit" disabled={!wanted.name || same} aria-disabled={save.busy}>Save</Button></div>
   </form>;
-}
-
-function Delete({ topic, onDeleted, onClose }: { topic: TabProps["topic"]; onDeleted: () => void; onClose: () => void }) {
-  const api = useApi(), remove = useAction(async () => { await api.removeTopic(topic.id); onDeleted(); });
-  return <Dialog title={<>Delete <bdi>{topic.name}</bdi>?</>} onClose={onClose}>{(close) => <>
-    <p>Its material, questions, flashcards, notes, marks and chat move to the trash folder inside Slate's data folder. To get them back you would have to move them out of there yourself.</p>
-    {remove.error && <p role="alert">{remove.error}</p>}
-    {/* The first button gets the focus when this opens, so that is the harmless one. */}
-    <div className="row"><Button onClick={close}>Keep it</Button><Button look="primary" aria-disabled={remove.busy} onClick={remove.run}>Delete it</Button></div>
-  </>}</Dialog>;
 }
