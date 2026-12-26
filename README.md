@@ -14,7 +14,7 @@ The pictures show sample topics.
 
 ## What it does
 
-- **Topics.** Paste your notes or drop in PDFs, Word files, slides, pictures and code. Each topic keeps its own material, questions, marks and chat.
+- **Topics.** Paste your notes or drop in PDFs, Word files, slides, pictures and code. They stay in the topic, and open inside Slate to read and search. Each topic keeps its own material, questions, marks and chat.
 - **Smart questions.** A few flashcards, questions on them, then questions from earlier cycles. How many cycles there are depends on your material, and a last round covers the whole session. Close Slate at any point and it carries on from the same step.
 - **Quickfire.** Endless questions on what you've covered, each marked at once. What you struggle with comes up more often.
 - **Flashcards.** Turn them, search them, or download them for Anki, Quizlet or Excel.
@@ -126,6 +126,7 @@ flowchart LR
 |---|---|
 | Add a tab | A new folder in `apps/web/src/features`, and a line in `tabs.ts` |
 | Add an AI | A new folder in `apps/server/src/connections`, and a line in its `index.ts` |
+| How material is shown | `apps/web/src/features/material/reader` |
 | Read another kind of file | `apps/server/src/uploads`, and the list in `packages/shared/src/uploads.ts` |
 | What the AI is told | `packages/core/src/content/prompts.ts`, and `marker.ts` and `tutor.ts` in `packages/core/src/study` |
 | How a session, quickfire or a test is put together | `packages/engine/src` |

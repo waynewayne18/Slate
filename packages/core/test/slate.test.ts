@@ -13,7 +13,7 @@ beforeEach(async () => {
   slate = createSlate({
     files: new MemoryFiles(),
     connections: { list: async () => ways, connect: async () => ({}), disconnect: async () => {}, open: async (id) => { opened.push(id); return ai; } },
-    readUpload: async () => "", makePdf: async () => new Uint8Array(), findImage: async () => undefined, onBug: (error) => bugs.push(error),
+    readUpload: async () => ({ text: "", type: "text/plain" }), makePdf: async () => new Uint8Array(), findImage: async () => undefined, onBug: (error) => bugs.push(error),
   });
   topic = (await slate.createTopic("Computer networks")).id;
   await slate.addText(topic, "TCP and UDP");

@@ -6,7 +6,8 @@ import { FakeAi } from "../../../packages/core/test/fake-ai.ts";
 import { readUpload } from "../src/uploads/index.ts";
 
 const ai = new FakeAi();
-const read = (name: string, data: Uint8Array) => readUpload({ name, type: "", data }, async () => ai);
+const open = (name: string, data: Uint8Array) => readUpload({ name, type: "", data }, async () => ai);
+const read = async (name: string, data: Uint8Array) => (await open(name, data)).text;
 const bytes = (...values: (number | string)[]) => Buffer.concat(values.map((v) => (typeof v === "string" ? Buffer.from(v, "latin1") : Buffer.from([v]))));
 const refused = (message: RegExp) => ({ kind: "invalid", message: expect.stringMatching(message) as string });
 
@@ -31,6 +32,14 @@ const pdf = (write: (doc: InstanceType<typeof PDFDocument>) => void, options = {
   doc.on("data", (piece: Buffer) => pieces.push(piece)).on("end", () => resolve(Buffer.concat(pieces)));
   write(doc);
   doc.end();
+});
+
+it("says what a file is by what is in it, and never that it is a web page", async () => {
+  const slides = await pdf((doc) => doc.text("Ports"));
+  const kinds = await Promise.all([
+    open("a.txt", slides), open("b.pdf", bytes(0x89, "PNG", 1)), open("c.html", bytes("<script>1</script>")), open("d.docx", word(paragraph("Ports"))),
+  ]);
+  expect(kinds.map(({ type }) => type)).toEqual(["application/pdf", "image/png", "text/plain", "application/octet-stream"]);
 });
 
 describe("Word", () => {

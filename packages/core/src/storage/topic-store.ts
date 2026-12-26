@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { Attempt, BuildStatus, Card, ChatMessage, NoteSection, Outline, Question, Session, Source, Topic } from "@slate/shared";
+import { Attempt, BuildStatus, Card, ChatMessage, NoteSection, Outline, Question, Session, Source, Topic, type FileData } from "@slate/shared";
 import { InOrder } from "../in-order.ts";
 import { nameKey, uniqueId } from "../names.ts";
 import type { Files } from "../ports.ts";
@@ -7,6 +7,8 @@ import { JsonFiles } from "./json-files.ts";
 
 /**
  * topics/<topic>/...                               everything one topic remembers
+ * topics/<topic>/sources/<source>.txt              the words of its material
+ * topics/<topic>/files/<source>.pdf                the same material as the student added it
  * questions/<topic>/<category>/<concept>.json      the question bank
  */
 export class TopicStore {
@@ -38,17 +40,27 @@ export class TopicStore {
   }
 
   async sources(topic: string): Promise<Source[]> { return (await this.json.get(z.array(Source), `topics/${topic}/sources.json`)) ?? []; }
-  async addSource(topic: string, name: string, text: string): Promise<Source> {
-    const source = { id: crypto.randomUUID(), name, addedAt: new Date(this.now()).toISOString(), characters: text.length };
+  async addSource(topic: string, name: string, text: string, file?: FileData): Promise<Source> {
+    const source: Source = { id: crypto.randomUUID(), name, addedAt: new Date(this.now()).toISOString(), characters: text.length, ...(file ? { file: file.type } : {}) };
     await this.files.write(`topics/${topic}/sources/${source.id}.txt`, text);
+    if (file) await this.files.writeBytes(originalPath(topic, source), file.data);
     await this.json.change(z.array(Source), `topics/${topic}/sources.json`, (old = []) => [...old, source]);
     return source;
+  }
+  sourceText(topic: string, source: Source) { return this.files.read(`topics/${topic}/sources/${source.id}.txt`); }
+  sourceFile(topic: string, source: Source) { return this.files.readBytes(originalPath(topic, source)); }
+  /** Adds the file to a source that was only text. */
+  async keepFile(topic: string, source: Source, { type, data }: FileData): Promise<Source> {
+    const kept = { ...source, file: type };
+    await this.files.writeBytes(originalPath(topic, source), data);
+    await this.json.change(z.array(Source), `topics/${topic}/sources.json`, (old = []) => old.map((s) => (s.id === source.id ? kept : s)));
+    return kept;
   }
   /** The text of a topic's sources, or of `only` those with the given ids. */
   async material(topic: string, only?: ReadonlySet<string>): Promise<string> {
     const wanted = (await this.sources(topic)).filter((s) => !only || only.has(s.id));
     const parts = await Promise.all(wanted.map(async (s) =>
-      `<source name=${JSON.stringify(s.name)}>\n${(await this.files.read(`topics/${topic}/sources/${s.id}.txt`)) ?? ""}\n</source>`));
+      `<source name=${JSON.stringify(s.name)}>\n${(await this.sourceText(topic, s)) ?? ""}\n</source>`));
     return parts.join("\n\n");
   }
 
@@ -93,6 +105,9 @@ export class TopicStore {
   async build(topic: string): Promise<BuildStatus> { return (await this.json.get(BuildStatus, `topics/${topic}/build.json`)) ?? { state: "idle", step: "", done: 0, total: 0 }; }
   saveBuild(topic: string, status: BuildStatus) { return this.json.put(`topics/${topic}/build.json`, status); }
 }
+
+/** With the file's own ending, so that it opens in other programs too. */
+const originalPath = (topic: string, { id, name }: Source) => `topics/${topic}/files/${id}${/\.[A-Za-z0-9]{1,10}$/.exec(name)?.[0].toLowerCase() ?? ""}`;
 
 /** Finds something by the name a model gave it. */
 export const byName = <T extends { name: string }>(items: readonly T[], name: string) => items.find((item) => nameKey(item.name) === nameKey(name));

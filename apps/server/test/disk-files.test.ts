@@ -16,6 +16,8 @@ describe("where files may be", () => {
   it.each(["../x", "/etc/passwd", "topics/../../x", "topics//x", "topics/.hidden", "C:/x", "a\\..\\b", "a\0b", ""])("refuses %j", async (path) => {
     await expect(files.read(path)).rejects.toThrow("isn't allowed");
     await expect(files.write(path, "x")).rejects.toThrow("isn't allowed");
+    await expect(files.readBytes(path)).rejects.toThrow("isn't allowed");
+    await expect(files.writeBytes(path, new Uint8Array())).rejects.toThrow("isn't allowed");
     await expect(files.remove(path)).rejects.toThrow("isn't allowed");
   });
   it.skipIf(windows)("refuses links that lead out, and follows ones that stay in", async () => {

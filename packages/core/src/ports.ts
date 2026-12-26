@@ -3,11 +3,13 @@ import type { z } from "zod";
 
 /** What the core needs from outside. Each app supplies its own, so nothing in here knows about disks, networks or AI companies. */
 
-/** Text files under one root. Paths use "/" and can't leave the root. */
+/** Files under one root, almost all of them text. Paths use "/" and can't leave the root. */
 export interface Files {
   read(path: string): Promise<string | undefined>;
   write(path: string, text: string): Promise<void>;
   append(path: string, text: string): Promise<void>;
+  readBytes(path: string): Promise<Uint8Array | undefined>;
+  writeBytes(path: string, data: Uint8Array): Promise<void>;
   /** The names directly inside a folder, sorted. A missing folder is empty. */
   list(folder: string): Promise<string[]>;
   remove(folder: string): Promise<void>;
@@ -50,6 +52,6 @@ export interface Connections {
 export type FoundImage = Omit<Extract<Figure, { kind: "image" }>, "kind" | "alt">;
 export type FindImage = (phrase: string) => Promise<FoundImage | undefined>;
 
-/** Turns an uploaded file into text. Pictures need an AI. */
-export type ReadUpload = (file: FileData, getProvider: GetProvider) => Promise<string>;
+/** Turns an uploaded file into text, and says what kind of file it is, going by what is in it. Pictures need an AI. */
+export type ReadUpload = (file: FileData, getProvider: GetProvider) => Promise<{ text: string; type: string }>;
 export type MakePdf = (title: string, notes: NoteSection[]) => Promise<Uint8Array>;

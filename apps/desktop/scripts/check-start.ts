@@ -8,7 +8,7 @@ import { zipFor } from "./paths.ts";
 
 /**
  * Tries the zip for this computer the way a person would: unpacks it, opens Slate, looks at the AIs it can use, makes a topic from a PDF
- * and a PDF from the topic, closes Slate, and opens it again to see that the topic is still there. It also checks that Slate answers nobody but its own window.
+ * and a PDF from the topic, closes Slate, and opens it again to see that the topic is still there and that its PDF can be read. It also checks that Slate answers nobody but its own window.
  * It leaves a picture of the window beside the zip.
  * Any options are passed to Slate.
  */
@@ -28,6 +28,14 @@ const ask = (method: string, path: string, body = "{}", type = "application/json
   const last = JSON.parse((await reply.text()).trim().split("\\n").at(-1) || "{}");
   if (!reply.ok || last.error) throw new Error(last.message ?? last.error.message);
   return last.done ?? last;
+})()`;
+
+/** Code for Slate's page that opens a topic's only file as a student does, and waits for the words on its page. */
+const readPdf = (topic: string) => `(async () => {
+  const wait = async (what) => { for (let i = 0; i < 100; i++) { const found = what(); if (found) return found; await new Promise((done) => setTimeout(done, 100)); } throw new Error("The PDF didn't open: " + what); };
+  location.hash = "#/t/${topic}/material";
+  (await wait(() => document.querySelector(".material-open"))).click();
+  await wait(() => document.querySelector(".pdf-pages .textLayer")?.textContent.includes("Hello"));
 })()`;
 
 const folder = await mkdtemp(join(tmpdir(), "slate-check-"));
@@ -53,8 +61,9 @@ try {
   const topics = await second.run<TopicSummary[]>(ask("GET", "/topics"));
   if (topics[0]?.sources !== 1) throw new Error(`The topic wasn't there after opening Slate again: ${JSON.stringify(topics)}`);
   await writeFile(picture, Buffer.from(await second.photograph(), "base64"));
+  await second.run(readPdf(topics[0].id));
   await second.close();
-  console.log("GitHub's program started, a PDF was read and one was made, Slate closed cleanly, and the topic was still there when it was opened again");
+  console.log("GitHub's program started, a PDF was read and one was made, Slate closed cleanly, and the topic and its PDF were still there when it was opened again");
 } finally {
   running?.kill("SIGKILL");
   await rm(folder, { recursive: true, force: true, maxRetries: 10, retryDelay: 500 });

@@ -1,0 +1,32 @@
+.pdf-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 24px; padding: 4px 20px 4px 8px; border-bottom: var(--px) solid var(--line); }
+.pdf-group, .pdf-page, .pdf-find { display: flex; align-items: center; gap: 4px; }
+.pdf-page { gap: 8px; } .pdf-page .field { width: 56px; padding: 4px 8px; text-align: center; }
+.pdf-find { gap: 12px; } .pdf-find .field { width: 200px; padding: 4px 10px; } .pdf-find span { min-width: 72px; }
+.pdf-frame { position: relative; grid-row: 3; min-height: 0; background: var(--panel); } .pdf-frame > .loading, .pdf-frame > .notice { position: absolute; z-index: 1; inset: 32px 20px auto; }
+/* The library measures from the box that scrolls, and needs it to be placed like this. */
+.pdf-pages { position: absolute; inset: 0; overflow: auto; } .pdf-pages:focus-visible { outline-offset: calc(var(--px) * -1); }
+@media (max-width: 560px) { .pdf-find { flex: 1 1 100%; padding-left: 8px; } .pdf-find .field { flex: 1; width: auto; } }
+
+/* What follows is the part of the library's own stylesheet (pdfjs-dist/web/pdf_viewer.css) that these pages need. The names and the variables are the library's. */
+.pdfViewer { --scale-factor: 1; padding: 12px 0; }
+.pdfViewer .page { --user-unit: 1; --total-scale-factor: calc(var(--scale-factor) * var(--user-unit)); --scale-round-x: 1px; --scale-round-y: 1px; position: relative; direction: ltr; margin: 0 auto 12px; background: #fff; }
+.pdfViewer .page.loading { display: block; }
+.pdfViewer .canvasWrapper { overflow: hidden; width: 100%; height: 100%; }
+.pdfViewer .canvasWrapper canvas { position: absolute; inset: 0; margin: 0; display: block; width: 100%; height: 100%; contain: content; }
+.pdfViewer .canvasWrapper .selection { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; background: rgb(0 90 255 / 0.22); } .pdfViewer .selection svg { display: block; }
+
+.textLayer { position: absolute; inset: 0; z-index: 0; overflow: clip; color-scheme: only light; text-align: initial; line-height: 1; letter-spacing: normal; word-spacing: normal; text-size-adjust: none; forced-color-adjust: none; transform-origin: 0 0;
+  --min-font-size: 1; --text-scale-factor: calc(var(--total-scale-factor) * var(--min-font-size)); --min-font-size-inv: calc(1 / var(--min-font-size)); }
+.textLayer :is(span, br) { position: absolute; color: transparent; white-space: pre; cursor: text; transform-origin: 0% 0%; user-select: text; }
+.textLayer > :not(.markedContent), .textLayer .markedContent span:not(.markedContent) { z-index: 1; --font-height: 0; --scale-x: 1; --rotate: 0deg; font-size: calc(var(--text-scale-factor) * var(--font-height)); transform: rotate(var(--rotate)) scaleX(var(--scale-x)) scale(var(--min-font-size-inv)); }
+.textLayer .markedContent { display: contents; }
+.textLayer span[role="img"] { user-select: none; cursor: default; }
+.textLayer .highlight { margin: -1px; padding: 1px; background: color-mix(in srgb, var(--ahead) 35%, transparent); } .textLayer .highlight.appended { position: initial; }
+.textLayer .highlight.selected { background: color-mix(in srgb, var(--learned) 60%, transparent); scroll-margin-top: 50px; }
+.textLayer ::selection { background: rgb(0 90 255 / 0.25); color: transparent; } .textLayer br::selection, .textLayer.selectionRendering ::selection { background: transparent; }
+.textLayer .endOfContent { display: block; position: absolute; inset: 100% 0 0; z-index: 0; cursor: default; user-select: none; } .textLayer.selecting .endOfContent { top: 0; }
+
+.annotationLayer { position: absolute; top: 0; left: 0; color-scheme: only light; pointer-events: none; transform-origin: 0 0; }
+.annotationLayer section { position: absolute; box-sizing: border-box; pointer-events: auto; transform-origin: 0 0; text-align: initial; }
+.annotationLayer .linkAnnotation > a { position: absolute; inset: 0; } .annotationLayer .linkAnnotation > a:hover { background: color-mix(in srgb, var(--ahead) 20%, transparent); }
+.annotationLayer :is(.popupAnnotation, .popup, .popupTriggerArea) { display: none; }

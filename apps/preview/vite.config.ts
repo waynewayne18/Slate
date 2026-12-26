@@ -24,8 +24,11 @@ const samplesApart: Plugin = {
   transformIndexHtml: () => [{ tag: "script", attrs: { defer: true, src: "./assets/samples.js" }, injectTo: "head-prepend" }],
 };
 
+/** The preview only takes text, so the library that draws PDFs would never be used. */
+const withoutPdf: Plugin = { name: "without-pdf", enforce: "pre", load: (id) => (/reader[\\/]pdf\.tsx$/.test(id) ? "export const PdfPages = () => null;" : null) };
+
 export default defineConfig({
-  base: "./", plugins: [react(), samplesApart, forSandbox],
+  base: "./", plugins: [react(), samplesApart, withoutPdf, forSandbox],
   build: {
     modulePreload: false, cssCodeSplit: false, assetsInlineLimit: 100_000, chunkSizeWarningLimit: 700,
     rolldownOptions: { output: { format: "iife", entryFileNames: "assets/slate.js", assetFileNames: "assets/slate[extname]" } },

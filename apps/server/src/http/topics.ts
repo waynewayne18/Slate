@@ -1,7 +1,7 @@
 import { maxUploadBytes, type Api, type FileData } from "@slate/shared";
 import type { FastifyInstance, FastifyReply } from "fastify";
 import { z } from "zod";
-import { check, Id, topicOf } from "./inputs.ts";
+import { check, Id, sourceOf, topicOf } from "./inputs.ts";
 import { slowly } from "./slowly.ts";
 
 const MEGABYTE = 1024 ** 2;
@@ -22,6 +22,12 @@ export function topicRoutes(app: FastifyInstance, slate: Api): void {
   app.post("/api/topics/:topic/files", { bodyLimit: maxUploadBytes }, (request, reply) => {
     const topic = topicOf(request), file = { ...check(Upload, request.query), data: check(z.instanceof(Uint8Array), request.body) };
     return slowly(reply, () => slate.addFile(topic, file));
+  });
+  app.get("/api/topics/:topic/sources/:source/text", async (request, reply) => { const { topic, source } = sourceOf(request); return reply.type("text/plain; charset=utf-8").send(await slate.sourceText(topic, source)); });
+  app.get("/api/topics/:topic/sources/:source/file", async (request, reply) => { const { topic, source } = sourceOf(request); return download(reply, await slate.sourceFile(topic, source)); });
+  app.put("/api/topics/:topic/sources/:source/file", { bodyLimit: maxUploadBytes }, (request) => {
+    const { topic, source } = sourceOf(request);
+    return slate.keepFile(topic, source, { ...check(Upload, request.query), data: check(z.instanceof(Uint8Array), request.body) });
   });
   app.post("/api/topics/:topic/build", async (request, reply) => { await slate.build(topicOf(request)); return reply.send(); });
 

@@ -16,7 +16,12 @@ export function httpApi(base = ""): Api {
     const name = decodeURIComponent(/filename\*=UTF-8''(\S+)/.exec(response.headers.get("content-disposition") ?? "")?.[1] ?? "Slate");
     return { name, type: response.headers.get("content-type") ?? "", data: new Uint8Array(await response.arrayBuffer()) };
   };
+  const upload = async <T>(method: string, path: string, { name, type, data }: FileData): Promise<T> => {
+    if (data.length > maxUploadBytes) throw new SlateError(`That file is too big. Slate takes files of up to ${maxUploadBytes / 1024 ** 2} MB.`, "invalid");
+    return call(method, `${path}?${new URLSearchParams({ name, type })}`, data);
+  };
   const at = (topic: string, rest = "") => `/topics/${encodeURIComponent(topic)}${rest}`;
+  const source = (topic: string, id: string, rest: string) => at(topic, `/sources/${encodeURIComponent(id)}/${rest}`);
   const session = (topic: string, id: string, rest: string) => at(topic, `/sessions/${encodeURIComponent(id)}/${rest}`);
 
   return {
@@ -27,10 +32,10 @@ export function httpApi(base = ""): Api {
     removeTopic: (topic) => call("DELETE", at(topic), {}),
 
     addText: (topic, text, name) => post(at(topic, "/texts"), { text, name }),
-    addFile: async (topic, { name, type, data }) => {
-      if (data.length > maxUploadBytes) throw new SlateError(`That file is too big. Slate takes files of up to ${maxUploadBytes / 1024 ** 2} MB.`, "invalid");
-      return call("POST", at(topic, `/files?${new URLSearchParams({ name, type })}`), data);
-    },
+    addFile: (topic, file) => upload("POST", at(topic, "/files"), file),
+    sourceText: async (topic, id) => (await send(`${base}/api${source(topic, id, "text")}`, {})).text(),
+    sourceFile: (topic, id) => download(source(topic, id, "file")),
+    keepFile: (topic, id, file) => upload("PUT", source(topic, id, "file"), file),
     build: (topic) => post(at(topic, "/build")),
 
     cards: (topic) => get(at(topic, "/cards")),

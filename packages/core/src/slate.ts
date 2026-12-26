@@ -1,4 +1,4 @@
-import { SlateError, type Api, type OpenQuestion, type Question, type Topic } from "@slate/shared";
+import { SlateError, type Api, type OpenQuestion, type Question, type Source, type Topic } from "@slate/shared";
 import { reviewedConcepts, type Random } from "@slate/engine";
 import { ContentBuilder } from "./content/builder.ts";
 import { cardsToCsv } from "./content/cards-csv.ts";
@@ -36,6 +36,11 @@ export function createSlate({ files, connections, readUpload, makePdf, findImage
     if (!topic) throw new SlateError("That topic doesn't exist.", "missing");
     return topic;
   };
+  const sourceOf = async (topic: string, id: string): Promise<Source> => {
+    const source = (await store.sources(topic)).find((s) => s.id === id);
+    if (!source) throw new SlateError("That material isn't in this topic.", "missing");
+    return source;
+  };
   /** Every call on a topic checks that the topic exists first. */
   const on = <A extends unknown[], R>(work: (topic: string, ...rest: A) => Promise<R>) => async (id: string, ...rest: A): Promise<R> => work((await known(id)).id, ...rest);
 
@@ -58,7 +63,22 @@ export function createSlate({ files, connections, readUpload, makePdf, findImage
     }),
 
     addText: on((topic, text, name = "Pasted text") => store.addSource(topic, name, text)),
-    addFile: on(async (topic, file) => store.addSource(topic, file.name, await readUpload(file, getProvider))),
+    addFile: on(async (topic, file) => {
+      const { text, type } = await readUpload(file, getProvider);
+      return store.addSource(topic, file.name, text, { ...file, type });
+    }),
+    sourceText: on(async (topic, sourceId) => (await store.sourceText(topic, await sourceOf(topic, sourceId))) ?? ""),
+    sourceFile: on(async (topic, sourceId) => {
+      const source = await sourceOf(topic, sourceId), data = await store.sourceFile(topic, source);
+      if (!data || !source.file) throw new SlateError("Slate has only the words of this file.", "missing");
+      return { name: source.name, type: source.file, data };
+    }),
+    keepFile: on(async (topic, sourceId, file) => {
+      const source = await sourceOf(topic, sourceId), differs = new SlateError(`That isn't the same file as ${source.name}. Choose the one you added to this topic.`, "invalid");
+      const { text, type } = await readUpload(file, () => Promise.reject(differs));
+      if (withoutSpace(text) !== withoutSpace((await store.sourceText(topic, source)) ?? "")) throw differs;
+      return store.keepFile(topic, source, { ...file, type });
+    }),
     build: on(async (topic) => {
       if (!(await store.sources(topic)).length) throw new SlateError("Add some material first.", "conflict");
       if (builder.busy(topic)) throw new SlateError("Slate is still writing for this topic. Try again when that has finished.", "conflict");
@@ -105,6 +125,8 @@ export function createSlate({ files, connections, readUpload, makePdf, findImage
     disconnect: (id) => connections.disconnect(id),
   };
 }
+
+const withoutSpace = (text: string) => text.replace(/\s+/g, "");
 
 function withoutAnswer(q: Question): OpenQuestion {
   const { id, type, categoryId, conceptId, marks, prompt, figure } = q;

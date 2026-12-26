@@ -14,6 +14,12 @@ export interface Api {
 
   addText(topic: string, text: string, name?: string): Promise<Source>;
   addFile(topic: string, file: FileData): Promise<Source>;
+  /** The words that Slate works with. */
+  sourceText(topic: string, sourceId: string): Promise<string>;
+  /** The file itself, just as it was added. */
+  sourceFile(topic: string, sourceId: string): Promise<FileData>;
+  /** Keeps the file of a source that has only its words. It has to be the same file, because nothing new is made from it. */
+  keepFile(topic: string, sourceId: string, file: FileData): Promise<Source>;
   /** Starts turning new material into questions, cards and notes. It returns at once: follow it with `topic`. */
   build(topic: string): Promise<void>;
 

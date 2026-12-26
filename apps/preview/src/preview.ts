@@ -52,10 +52,10 @@ export async function createPreview({ samples, preparing = [], pace, connections
 const inApp = (what: string): never => { throw new SlateError(`The app saves the ${what} on your computer. The preview can't.`, "unavailable"); };
 
 /** Text files are kept as they are. Opening the rest is the server's work. */
-async function readUpload({ data }: FileData): Promise<string> {
+async function readUpload({ data }: FileData): Promise<{ text: string; type: string }> {
   try {
     const text = new TextDecoder("utf-8", { fatal: true }).decode(data);
-    if (!text.includes("\0")) return text;
+    if (!text.includes("\0")) return { text, type: "text/plain" };
   } catch { /* It isn't text. */ }
   throw new SlateError("The preview only opens plain text files. The app opens PDF, Word and PowerPoint files and pictures too.", "invalid");
 }

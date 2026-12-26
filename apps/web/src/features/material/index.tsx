@@ -14,7 +14,7 @@ export function MaterialTab({ topic, reload }: TabProps) {
   const draft = draftFor(topic.id), dragging = useIncoming(draft);
   return <Page title="Material"><div className="material">
     <div className="adder-frame"><AddMaterial draft={draft} title="Add more" action="Add to this topic" dragging={dragging} onAdded={reload} onStopped={reload} /></div>
-    <Sources sources={topic.sources} />
+    <Sources topic={topic} reload={reload} />
     {topic.sources.length > 0 && <Made topic={topic} />}
     <Gaps topic={topic} reload={reload} />
     <Manage topic={topic} reload={reload} />

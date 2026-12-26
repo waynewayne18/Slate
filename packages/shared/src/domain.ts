@@ -6,7 +6,11 @@ import { ErrorKind } from "./errors.ts";
 export const Topic = z.object({ id: z.string(), name: z.string().min(1), createdAt: z.string() });
 export type Topic = z.infer<typeof Topic>;
 
-export const Source = z.object({ id: z.string(), name: z.string(), addedAt: z.string(), characters: z.number() });
+export const Source = z.object({
+  id: z.string(), name: z.string(), addedAt: z.string(), characters: z.number(),
+  /** What kind of file it was, as a media type. Pasted text has none, and neither has a file from before Slate kept them. */
+  file: z.string().optional(),
+});
 export type Source = z.infer<typeof Source>;
 
 export const Concept = z.object({ id: z.string(), name: z.string(), summary: z.string() });

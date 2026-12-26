@@ -30,11 +30,17 @@ export class DiskFiles implements Files {
     return names.map((name) => name.normalize("NFC")).filter((name) => NAME.test(name) && !isTemp(name)).sort();
   }
 
-  write(path: string, text: string): Promise<void> {
+  async readBytes(path: string): Promise<Uint8Array | undefined> {
+    return unlessMissing(readFile(await this.locate(path)));
+  }
+
+  write(path: string, text: string): Promise<void> { return this.replace(path, text); }
+  writeBytes(path: string, data: Uint8Array): Promise<void> { return this.replace(path, data); }
+  private replace(path: string, content: string | Uint8Array): Promise<void> {
     return this.inTurn(async () => {
       const file = await this.locate(path);
       await mkdir(dirname(file), OWN_FOLDER);
-      await replaceFile(file, text);
+      await replaceFile(file, content);
     });
   }
 

@@ -1,8 +1,8 @@
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Connections } from "@slate/core";
-import { Attempt, Card, defaultSettings, NoteSection, Session, SlateError, type Api, type ConnectionInfo, type TopicDetail } from "@slate/shared";
+import { Attempt, Card, defaultSettings, NoteSection, Session, SlateError, type Api, type ConnectionInfo, type Source, type TopicDetail } from "@slate/shared";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { z } from "zod";
 import { httpApi } from "../../web/src/app/http-api.ts";
@@ -96,6 +96,34 @@ describe("every part of Api, through the real server", () => {
     // This AI only repeats itself, so nothing new comes of it.
     expect(await api.moreQuestions(id, detail.outline.categories[0]!.id, "harder ones")).toBe(0);
     expect(ai.calls.some((call) => call.prompt.includes("harder ones"))).toBe(true);
+  });
+
+  it("keeps each file as it was added, beside the words in it", async () => {
+    const { id } = await api.createTopic("Files"), data = await makePdf("Lecture 3: queues", []);
+    const added = await api.addFile(id, { name: "Übung 3.PDF", type: "", data }), pasted = await api.addText(id, "Only words.");
+    expect([added.file, pasted.file]).toEqual(["application/pdf", undefined]);
+    expect(await api.sourceText(id, added.id)).toContain("Lecture 3: queues");
+    expect(await api.sourceText(id, pasted.id)).toBe("Only words.");
+    expect(await api.sourceFile(id, added.id)).toEqual({ name: "Übung 3.PDF", type: "application/pdf", data: new Uint8Array(data) });
+    await expect(api.sourceFile(id, pasted.id)).rejects.toMatchObject({ kind: "missing" });
+    await expect(api.sourceText(id, "another")).rejects.toMatchObject({ kind: "missing", message: "That material isn't in this topic." });
+  });
+
+  it("takes back the file of material from before files were kept, if it is the same one", async () => {
+    const { id } = await api.createTopic("Older"), data = await makePdf("Lecture 4: links", []);
+    const { id: source } = await api.addFile(id, { name: "links.pdf", type: "", data }), list = join(folder, "data", "topics", id, "sources.json");
+    const [{ file: _, ...old }] = JSON.parse(await readFile(list, "utf8")) as [Source];
+    await writeFile(list, JSON.stringify([old]));
+    await expect(api.sourceFile(id, source)).rejects.toMatchObject({ kind: "missing", message: "Slate has only the words of this file." });
+    const same = { name: "links.pdf", type: "" }, refused = { kind: "invalid", message: "That isn't the same file as links.pdf. Choose the one you added to this topic." };
+    await expect(api.keepFile(id, source, { ...same, data: await makePdf("Something else", []) })).rejects.toMatchObject(refused);
+    // A picture would need an AI to read it, so it is turned down before one is asked.
+    const asked = ai.calls.length;
+    await expect(api.keepFile(id, source, { ...same, data: new Uint8Array([0x89, 0x50, 0x4e, 0x47]) })).rejects.toMatchObject(refused);
+    expect(ai.calls).toHaveLength(asked);
+    expect(await api.keepFile(id, source, { ...same, data })).toMatchObject({ id: source, file: "application/pdf" });
+    expect((await api.topic(id)).sources).toEqual([expect.objectContaining({ id: source, file: "application/pdf" })]);
+    expect((await api.sourceFile(id, source)).data).toEqual(new Uint8Array(data));
   });
 
   it("hands over both downloads with their names", async () => {

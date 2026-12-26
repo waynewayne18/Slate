@@ -6,12 +6,12 @@ const TRIES = 8;
 export const isTemp = (name: string) => name.endsWith(".tmp");
 export const errorCode = (error: unknown) => (error as NodeJS.ErrnoException).code;
 
-/** Swaps the whole file in one step, so a crash or a power cut leaves the old text or the new, never half of one. Only this user can read it. */
-export async function replaceFile(path: string, text: string): Promise<void> {
+/** Swaps the whole file in one step, so a crash or a power cut leaves the old content or the new, never half of one. Only this user can read it. */
+export async function replaceFile(path: string, content: string | Uint8Array): Promise<void> {
   const temp = `${path}.${randomUUID()}.tmp`;
   try {
     const file = await open(temp, "wx", 0o600);
-    try { await file.writeFile(text); await file.sync(); } finally { await file.close(); }
+    try { await file.writeFile(content); await file.sync(); } finally { await file.close(); }
     await move(temp, path);
   } catch (error) {
     await rm(temp, { force: true });
