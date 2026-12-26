@@ -3,4 +3,4 @@
 /* It stays in sight while there is a clock in it. */
 .top-bar:has(.corner) { position: sticky; top: 0; z-index: 10; background: var(--ground); } .top-bar .corner { margin-left: 8px; }
 @media (max-width: 640px) { .top-bar:has(.corner) { flex-wrap: wrap; } .top-bar .corner { margin-left: auto; } }
-@media (max-width: 480px) { .top-bar .btn { padding-inline: 8px; } }
+@media (max-width: 480px) { .top-bar .btn { padding-inline: 8px; } .top-bar-word { display: none; } }

@@ -8,6 +8,7 @@ import { AddMaterial } from "../material/add-material.tsx";
 import { draftFor, useDraft } from "../material/draft.ts";
 import { useIncoming } from "../material/use-incoming.ts";
 import { Picture } from "./picture.tsx";
+import { ShareSlate } from "./share.tsx";
 import { TopBar } from "./top-bar.tsx";
 import { Topics } from "./topics.tsx";
 import "./home.css";
@@ -21,6 +22,7 @@ export function Home() {
   const other = settings.theme === "dark" ? "light" : "dark";
   return <div className="home">
     <TopBar>
+      <ShareSlate />
       <Link className="btn quiet" to={{ screen: "settings" }}><Icon name="settings" />Settings</Link>
       <Button look="quiet" icon={other} aria-label={`Use ${other} mode`} onClick={() => change({ theme: other })} />
     </TopBar>

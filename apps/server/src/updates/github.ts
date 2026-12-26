@@ -1,11 +1,10 @@
 import { isNewer, type FindRelease } from "@slate/core";
-import { SlateError } from "@slate/shared";
+import { RELEASES_PAGE, REPOSITORY, SlateError } from "@slate/shared";
 import { z } from "zod";
 
-const REPOSITORY = "waynewayne18/Slate";
 const RELEASES = `https://api.github.com/repos/${REPOSITORY}/releases?per_page=30`;
 /** Everything that is offered as a link starts with this, whatever the reply says. */
-const PAGES = `https://github.com/${REPOSITORY}/releases/`;
+const PAGES = `${RELEASES_PAGE}/`;
 
 /** One that is named after a version. A release made by hand can have any other name, and those are passed over. */
 const Versioned = z.object({

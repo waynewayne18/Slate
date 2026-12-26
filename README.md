@@ -38,6 +38,8 @@ The pictures show sample topics.
 2. Unzip it and open Slate. There is nothing else to install. Your computer warns you the first time, because Slate has no paid certificate from Apple or Microsoft. `README.txt` in the zip says what to press.
 3. Choose your AI in Settings.
 
+To tell a friend about Slate, press Share on the first page. It gives you the link to the downloads.
+
 To get a new version later, press Look now under Updates in Settings. Put the new app where the old one is. Your topics are kept in another folder, so they stay.
 
 ## Choose an AI
