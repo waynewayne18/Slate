@@ -31,7 +31,7 @@ export function KeyForm(props: ConnectionProps) {
   const [key, setKey] = useState("");
   const save = useAction(async () => { await connect(key.trim()); setKey(""); });
   return <form onSubmit={(e) => { e.preventDefault(); void save.run(); }}>
-    <label className="labelled">API key<span className="ai-key"><input className="field" type="password" autoComplete="off" spellCheck={false} value={key} onChange={(e) => setKey(e.target.value)} /><Button look={lookOf(props)} type="submit" disabled={!key.trim()} aria-disabled={save.busy}>{save.busy ? "Checking" : "Save key"}</Button></span></label>
+    <label className="labelled">{props.info.name} API key<span className="ai-key"><input className="field" type="password" autoComplete="off" spellCheck={false} value={key} onChange={(e) => setKey(e.target.value)} /><Button look={lookOf(props)} type="submit" disabled={!key.trim()} aria-disabled={save.busy}>{save.busy ? "Checking" : "Save key"}</Button></span></label>
     <Problem text={save.error} />
   </form>;
 }

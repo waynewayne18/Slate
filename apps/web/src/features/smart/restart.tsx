@@ -17,6 +17,6 @@ function Form({ total, unmarked, onRestart, close }: Omit<RestartProps, "onClose
     <p className="soft small">{unmarked ? `${unmarked === 1 ? "One answer hasn't" : `${unmarked} answers haven't`} been marked yet and won't be. Marks you already have stay in Progress.` : "Marks you already have stay in Progress."}</p>
     <HowMany total={total} />
     {restart.problem && <ProblemNotice problem={restart.problem} />}
-    <div className="row"><Button look="primary" disabled={restart.busy} onClick={restart.run}>Refresh questions</Button><Button onClick={close}>Keep going</Button></div>
+    <div className="row"><Button look="primary" disabled={restart.busy} onClick={restart.run}>{restart.busy ? "Writing your flashcards" : "Refresh questions"}</Button><Button onClick={close}>Keep going</Button></div>
   </>;
 }

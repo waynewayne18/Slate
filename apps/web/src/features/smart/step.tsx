@@ -8,6 +8,7 @@ import { Button, Loading } from "../../ui/index.tsx";
 import { Onward, ProblemNotice, QuestionForm, QuestionPage, Result } from "../../ui/question/index.tsx";
 import { SideListButton, useSideList } from "../../ui/side-list/index.tsx";
 import { MoreNews } from "../more/index.tsx";
+import { OpenNotes } from "../notes/pop-up.tsx";
 import type { TabProps } from "../tabs.ts";
 import { QuestionList } from "./list.tsx";
 import { answeredIn, placeIn, roundName, wayOn, whyAsked } from "./plan.ts";
@@ -20,11 +21,13 @@ interface StepProps extends TabProps { questions: readonly OpenQuestion[]; cards
 export function StepOnScreen({ play, ...rest }: StepProps) {
   const { session, result } = play, list = useSideList();
   const at = result?.at ?? session.position, { answered, questions } = answeredIn(session);
+  const step = session.steps[at]!;
+  const about = step.kind === "card" ? rest.cards.find((c) => c.id === step.cardId) : rest.questions.find((q) => q.id === step.questionId);
   useEffect(() => { scrollTo(0, 0); }, [at]);
   return <>
-    <QuestionPage title={roundName(session, at)} actions={<><span className="soft">{placeIn(session, at)}</span><SideListButton list={list}>{answered} of {questions} answered</SideListButton></>}>
+    <QuestionPage title={roundName(session, at)} actions={<><OpenNotes topic={rest.topic} concept={about?.conceptId} /><SideListButton list={list}>{answered} of {questions} answered</SideListButton></>}>
       <MoreNews topic={rest.topic} reload={rest.reload} />
-      <SessionMap session={session} now={at} />
+      <div className="smart-place"><p className="soft">{placeIn(session, at)}</p><SessionMap session={session} now={at} /></div>
       <Step key={at} play={play} at={at} {...rest} />
     </QuestionPage>
     <QuestionList list={list} play={play} at={at} {...rest} />

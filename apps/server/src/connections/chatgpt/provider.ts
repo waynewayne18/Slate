@@ -1,6 +1,7 @@
 import type { AiProvider, AiRequest, TextRequest } from "@slate/core";
 import { SlateError } from "@slate/shared";
 import { z } from "zod";
+import { readEventStream } from "../event-stream.ts";
 import { askForJson } from "../json-reply.ts";
 import { ChatGptError, lostConnection, toError, type ChatGptApi } from "./api.ts";
 
@@ -45,7 +46,8 @@ const Incomplete = z.object({ response: z.object({ incomplete_details: z.object(
 async function readReply(response: Response, onText?: (chunk: string) => void): Promise<string> {
   let text = "", refused = false;
   const sources = new Map<string, string>();
-  for await (const { type, event } of readEvents(response)) {
+  for await (const data of readEventStream(response, lostConnection)) {
+    const event = JSON.parse(data) as { type: string }, { type } = event;
     if (type === "response.output_text.delta") {
       const { delta } = Delta.parse(event);
       text += delta;
@@ -69,19 +71,3 @@ async function readReply(response: Response, onText?: (chunk: string) => void): 
   throw lostConnection();
 }
 const declined = () => new SlateError("ChatGPT declined to answer this.", "refused");
-
-/** Reads the `data:` lines of an event stream. */
-async function* readEvents(response: Response): AsyncGenerator<{ type: string; event: unknown }> {
-  let pending = "";
-  try {
-    for await (const chunk of response.body?.pipeThrough(new TextDecoderStream()) ?? []) {
-      const lines = (pending + chunk).split(/\r?\n/);
-      pending = lines.pop() ?? "";
-      for (const line of lines) {
-        if (!line.startsWith("data:")) continue;
-        const event = JSON.parse(line.slice(5)) as { type: string };
-        yield { type: event.type, event };
-      }
-    }
-  } catch { throw lostConnection(); }
-}

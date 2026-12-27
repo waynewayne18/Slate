@@ -18,7 +18,7 @@ export function SmartQuestions({ topic, reload }: TabProps) {
   if (!load.data) return <Page title="Smart questions"><Await load={load}>{() => null}</Await></Page>;
   const [questions, cards] = load.data;
   if (!questions.length) return <Page title="Smart questions"><NotReady topic={topic} reload={reload} what="questions" /></Page>;
-  if (!play) return <Welcome topic={topic} reload={reload} questions={questions} cards={cards} smart={smart} />;
+  if (!play) return <Welcome topic={topic} reload={reload} questions={questions} smart={smart} />;
   if (play.marked) return <End topic={topic} questions={questions} attempts={play.marked} onAgain={smart.begin} />;
   if (play.session.position === play.session.steps.length && !play.result) return <MarkingSession topic={topic} session={play.session} problem={play.problem} onAgain={() => smart.finish(play.session)} />;
   return <StepOnScreen topic={topic} reload={reload} questions={questions} cards={cards} play={play} smart={smart} />;

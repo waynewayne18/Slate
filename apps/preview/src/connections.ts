@@ -17,10 +17,35 @@ export const signedOut: ConnectionInfo[] = [
     help: { label: "Get Copilot free as a student", url: "https://docs.github.com/en/copilot/how-tos/copilot-on-github/set-up-copilot/enable-copilot/set-up-for-students" },
   },
   {
-    id: "claude-api", name: "Claude API key", setup: "key", ready: false, detail: "Paste a key here.",
+    id: "openrouter", name: "OpenRouter", setup: "sign-in", ready: false, waiting: false, detail: "Not signed in", models: [],
+    about: "One account for the models of many companies, such as Gemini, Kimi, Grok and GLM. You pay OpenRouter from credit that you add there. Some models are free, but may learn from what you send. Slate isn't made or endorsed by OpenRouter.",
+    help: { label: "See the models and prices", url: "https://openrouter.ai/models" },
+  },
+  {
+    id: "claude-api", name: "Claude", setup: "key", ready: false, detail: "Paste a key here.",
     about: "Pay Anthropic for what you use, with a key of your own.",
     help: { label: "Create a key", url: "https://platform.claude.com/settings/keys" },
     models: [{ id: "claude-opus-5-6", name: "Claude Opus 5.6" }, { id: "claude-sonnet-5-6", name: "Claude Sonnet 5.6" }],
+  },
+  {
+    id: "gemini", name: "Gemini", setup: "key", ready: false, detail: "Paste a key here.", models: [],
+    about: "Pay Google for what you use, with a key of your own. Google doesn't let other apps use a Gemini plan such as AI Pro. It wants you to be 18 or over, and to turn on billing for the key if you're in the UK, the EEA or Switzerland.",
+    help: { label: "Create a key", url: "https://aistudio.google.com/apikey" },
+  },
+  {
+    id: "kimi", name: "Kimi", setup: "key", ready: false, detail: "Paste a key here.", models: [],
+    about: "Pay Moonshot AI for what you use, with a key of your own. A Kimi membership doesn't work here, because it only covers Kimi's own apps and coding tools.",
+    help: { label: "Create a key", url: "https://platform.kimi.ai/console/api-keys" },
+  },
+  {
+    id: "openai", name: "OpenAI", setup: "key", ready: false, detail: "Paste a key here.", models: [],
+    about: "Pay OpenAI for what you use, with a key of your own. A ChatGPT plan doesn't cover this. If you have Plus or Pro, continue with ChatGPT above.",
+    help: { label: "Create a key", url: "https://platform.openai.com/api-keys" },
+  },
+  {
+    id: "deepseek", name: "DeepSeek", setup: "key", ready: false, detail: "Paste a key here.", models: [],
+    about: "Pay DeepSeek for what you use, with a key of your own.",
+    help: { label: "Create a key", url: "https://platform.deepseek.com/api_keys" },
   },
 ];
 const pretend: ConnectionInfo = { id: PREVIEW, name: "Preview", setup: "installed", ready: true, detail: "Marks by matching words. No AI is used.", models: [], about: "Stands in for your AI while you look around." };

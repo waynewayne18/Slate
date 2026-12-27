@@ -14,7 +14,7 @@ export function pretendConnections(ai: AiProvider, connected: boolean): Connecti
   return {
     list: async () => list.map((info) => ({ ...info })),
     connect: async (id, key) => {
-      if (key === "bad") throw new SlateError("Anthropic didn't accept this key. Check that you copied all of it.", "auth");
+      if (key === "bad") throw new SlateError("The company didn't accept this key. Check that you copied all of it.", "auth");
       if (key) { change(id, { ready: true, detail: `Key ending in ${key.slice(-4)}` }); return {}; }
       change(id, { waiting: true, detail: "Finish signing in on the page that opened" });
       setTimeout(() => signIn(id), SIGN_IN_MS);

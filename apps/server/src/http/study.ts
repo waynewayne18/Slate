@@ -17,7 +17,10 @@ const Message = z.object({ text: z.string().trim().min(1, "Write something to as
 /** Sessions, quickfire, results, study time and the chat with Perry. */
 export function studyRoutes(app: FastifyInstance, slate: Api): void {
   app.get("/api/topics/:topic/sessions", (request) => slate.sessions(topicOf(request)));
-  app.post("/api/topics/:topic/sessions", (request) => { const { mode, ...options } = check(Start, request.body); return slate.startSession(topicOf(request), mode, options); });
+  app.post("/api/topics/:topic/sessions", (request, reply) => {
+    const topic = topicOf(request), { mode, ...options } = check(Start, request.body);
+    return slowly(reply, () => slate.startSession(topic, mode, options));
+  });
   app.get("/api/topics/:topic/sessions/current", (request) => slate.currentSession(topicOf(request), check(Which, request.query).mode));
   app.post("/api/topics/:topic/sessions/:session/advance", (request, reply) => {
     const { topic, session } = sessionOf(request), { position, answer } = check(Step, request.body);

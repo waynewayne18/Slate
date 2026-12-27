@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { SlateError, type AskEvents, type NoteSection, type Outline } from "@slate/shared";
-import { lastAbove, sectionsOf, startersFor } from "../src/features/revise/sections.ts";
+import { sectionsOf } from "../src/features/notes/sections.ts";
+import { lastAbove, startersFor } from "../src/features/revise/sections.ts";
 import { ask, loadPast, newConversation, toExchanges, type Conversation } from "../src/features/revise/tutor/conversation.ts";
 import { joinQuote, splitQuote, tidyQuote } from "../src/features/revise/tutor/quote.ts";
 

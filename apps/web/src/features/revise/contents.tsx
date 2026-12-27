@@ -1,7 +1,7 @@
 import { Icon } from "../../ui/index.tsx";
-import type { ReviseSection } from "./sections.ts";
+import type { WrittenSection } from "../notes/sections.ts";
 
-interface ContentsProps { sections: ReviseSection[]; current: number; onGo: (index: number) => void }
+interface ContentsProps { sections: WrittenSection[]; current: number; onGo: (index: number) => void }
 
 /** All the sections, for a screen with room beside the notes. */
 export function SectionList({ sections, current, onGo }: ContentsProps) {

@@ -18,7 +18,7 @@ const mac = process.platform === "darwin", windows = process.platform === "win32
 const OPEN_WITHIN_MS = 60_000, CLOSE_WITHIN_MS = 20_000;
 
 /** The ways to reach an AI that every shared copy must have. */
-const AIS = ["ChatGPT", "GitHub Copilot", "Claude API key"];
+const AIS = ["ChatGPT", "GitHub Copilot", "OpenRouter", "Claude", "Gemini", "Kimi", "OpenAI", "DeepSeek"];
 /** A page that says "Hello". */
 const PDF = "%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj 2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj 3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 200 99]/Contents 4 0 R/Resources<</Font<</F<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>>>>>>>endobj 4 0 obj<</Length 33>>stream\nBT /F 9 Tf 9 50 Td (Hello) Tj ET \nendstream endobj trailer<</Root 1 0 R>>";
 

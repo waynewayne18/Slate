@@ -9,6 +9,7 @@
 /* It blinks when it moves, then keeps still so that it doesn't distract from the question. */
 .smart-cycle i.now { border-color: var(--ink); background: var(--ink); animation: blink 0.8s steps(1) 5; }
 
+.smart-place { display: grid; gap: 8px; }
 .smart-card { display: grid; gap: 16px; } .smart-card:focus { outline: 0; }
 .smart-plan { display: grid; gap: 18px; } .smart-plan li { display: grid; grid-template-columns: 90px minmax(0, 1fr); align-items: center; gap: 16px; } .smart-plan strong, .smart-plan strong + span { display: block; font-weight: 550; } .smart-plan strong + span { font-weight: 400; }
 .smart-amount { display: flex; flex-wrap: wrap; align-items: end; gap: 12px 24px; } .smart-own .field { width: 110px; }

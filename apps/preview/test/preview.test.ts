@@ -17,7 +17,7 @@ describe("the sample topics", () => {
     expect(gaps).toEqual([]);
     const concepts = sample.categories.flatMap((c) => c.concepts), wanted = concepts.flatMap((x) => x.ideas).flatMap((i) => i.questions);
     expect(await api.questions(id)).toHaveLength(wanted.length);
-    expect(await api.cards(id)).toHaveLength(concepts.reduce((n, x) => n + x.cards.length, 0));
+    expect((await api.cards(id)).filter((c) => !c.ideaId)).toHaveLength(concepts.reduce((n, x) => n + x.cards.length, 0));
     const links = (await api.notes(id)).flatMap((n) => [...n.blocks, ...n.related]).flatMap((b) => "sourceUrl" in b && b.sourceUrl ? [b.sourceUrl] : []);
     const written = sample.categories.flatMap((c) => [...(c.intro ?? []), ...c.concepts.flatMap((x) => x.notes), ...c.related]).flatMap((b) => "sourceUrl" in b && b.sourceUrl ? [b.sourceUrl] : []);
     expect(links).toEqual(written);

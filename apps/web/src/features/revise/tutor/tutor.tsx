@@ -2,13 +2,14 @@ import { useEffect, useEffectEvent, type KeyboardEvent, type RefObject } from "r
 import { TUTOR } from "@slate/shared";
 import { Button } from "../../../ui/index.tsx";
 import { ProblemNotice } from "../../../ui/question/problem.tsx";
-import { startersFor, type ReviseSection } from "../sections.ts";
+import type { WrittenSection } from "../../notes/sections.ts";
+import { startersFor } from "../sections.ts";
 import { Face } from "./face.tsx";
 import { Log } from "./log.tsx";
 import { useConversation } from "./use-conversation.ts";
 import "./tutor.css";
 
-interface TutorProps { topic: string; /** The section being read, which the suggestions are about. */ section: ReviseSection | undefined; box: RefObject<HTMLTextAreaElement | null>; /** Only when it can be closed. */ onClose?: () => void }
+interface TutorProps { topic: string; /** The section being read, which the suggestions are about. */ section: WrittenSection | undefined; box: RefObject<HTMLTextAreaElement | null>; /** Only when it can be closed. */ onClose?: () => void }
 
 /** The chat about the notes. */
 export function Tutor({ topic, section, box, onClose }: TutorProps) {

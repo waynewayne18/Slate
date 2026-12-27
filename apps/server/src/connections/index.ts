@@ -1,5 +1,6 @@
 import { SlateError } from "@slate/shared";
 import type { Connections } from "@slate/core";
+import { keyConnections, openRouterConnection } from "./chat-completions/index.ts";
 import { chatGptConnection } from "./chatgpt/index.ts";
 import { claudeApiConnection } from "./claude-api/index.ts";
 import { claudeCodeConnection } from "./claude-code/index.ts";
@@ -19,7 +20,9 @@ export const createConnections = ({ secrets, data, claudeCode }: ConnectionOptio
   ...(claudeCode ? [claudeCodeConnection()] : []),
   chatGptConnection({ secrets }),
   ...(copilotIncluded() ? [copilotConnection({ secrets, data })] : []),
+  openRouterConnection({ secrets }),
   claudeApiConnection({ secrets }),
+  ...keyConnections({ secrets }),
 ]);
 
 function joinConnections(all: readonly Connection[]): Connections & { close(): Promise<void> } {

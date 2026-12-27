@@ -5,8 +5,6 @@ import { shuffle, type Random } from "./random.ts";
 /** Marks of new material one cycle should hold before the next one starts. */
 const MARKS_PER_CYCLE = 14;
 export const MAX_CONCEPTS_PER_CYCLE = 4;
-/** With more, the questions are too long in coming. Another session picks again, so the rest get their turn. */
-export const MAX_CARDS_PER_CYCLE = 4;
 /** How many questions a session has if nobody says. It takes about half an hour. */
 export const SMART_QUESTIONS = 20;
 /** Enough to learn a concept, to be asked about it again, and to meet it once more at the end. */
@@ -16,7 +14,7 @@ export const FINAL_ONE_IN = 4;
 const RECALL_PER_CYCLE = 2;
 
 export interface SmartPlanInput {
-  outline: Outline; cards: readonly Card[]; questions: readonly Question[]; attempts: readonly Attempt[]; random: Random;
+  outline: Outline; questions: readonly Question[]; attempts: readonly Attempt[]; random: Random;
   /** How many questions to ask. There are fewer when the topic hasn't got that many. */
   count?: number;
   /** Takes the topic in another order than the one it is learned in. */
@@ -24,10 +22,10 @@ export interface SmartPlanInput {
 }
 
 /**
- * Cycle = a few cards, then questions on them, then recall questions from earlier cycles.
+ * Cycle = new questions, then recall questions from earlier cycles. `dealCards` puts the cards before them.
  * A final round goes back over concepts from the whole session. The number of cycles follows from how much is asked.
  */
-export function planSmartSession({ outline, cards, questions, attempts, random, count = SMART_QUESTIONS, mixed = false }: SmartPlanInput): { cycles: number; steps: Step[] } {
+export function planSmartSession({ outline, questions, attempts, random, count = SMART_QUESTIONS, mixed = false }: SmartPlanInput): { cycles: number; steps: Step[] } {
   const mastery = masteryByConcept(attempts), weakestFirst = (a: string, b: string) => masteryOf(mastery, a) - masteryOf(mastery, b);
   const pools = rankedPools(questions, attempts, random);
   const picks = pickQuestions(pools, count, weakestFirst);
@@ -40,7 +38,6 @@ export function planSmartSession({ outline, cards, questions, attempts, random, 
 
   const question = (cycle: number, purpose: "new" | "recall" | "final") => (q: Question): Step => ({ kind: "question", cycle, questionId: q.id, purpose });
   const steps = groups.flatMap((group, i): Step[] => [
-    ...pickCards(cards, group, random).map((card): Step => ({ kind: "card", cycle: i + 1, cardId: card.id })),
     ...group.flatMap((id) => picks.get(id)!).sort((a, b) => a.marks - b.marks).map(question(i + 1, "new")),
     ...recalls[i]!.map(question(i + 1, "recall")),
   ]);
@@ -77,11 +74,33 @@ function pickQuestions(pools: ReturnType<typeof rankedPools>, count: number, wea
   return picks;
 }
 
-/** Cards on these concepts, shared out between them and kept in the order they were written. */
-function pickCards(cards: readonly Card[], group: readonly string[], random: Random): Card[] {
-  const turns = group.flatMap((id) => shuffle(cards.filter((c) => c.conceptId === id), random).map((card, turn) => ({ card, turn })));
-  const picked = new Set(turns.sort((a, b) => a.turn - b.turn).slice(0, MAX_CARDS_PER_CYCLE).map(({ card }) => card));
-  return cards.filter((c) => picked.has(c));
+/** The questions a session asks on each idea, in the cycle where its concept is new. Those that come back later are there too, because the student has to have been taught them by then. */
+function ideasByCycle(steps: readonly Step[], questions: readonly Question[]): Map<number, Map<string, Question[]>> {
+  const bank = new Map(questions.map((q) => [q.id, q])), introduced = new Map<string, number>(), cycles = new Map<number, Map<string, Question[]>>();
+  for (const step of steps) {
+    const q = step.kind === "question" ? bank.get(step.questionId) : undefined;
+    if (!q) continue;
+    const cycle = introduced.get(q.conceptId) ?? step.cycle, ideas = cycles.get(cycle) ?? new Map<string, Question[]>();
+    introduced.set(q.conceptId, cycle);
+    ideas.set(q.ideaId, [...(ideas.get(q.ideaId) ?? []), q]);
+    cycles.set(cycle, ideas);
+  }
+  return cycles;
+}
+
+/** The ideas a session asks about, in the order it teaches them. */
+export const ideasIn = (steps: readonly Step[], questions: readonly Question[]): string[] => [...ideasByCycle(steps, questions).values()].flatMap((ideas) => [...ideas.keys()]);
+
+/** Puts the cards that teach a cycle's questions before them. An idea that has no such card gets another one on its concept, for as long as there are any. */
+export function dealCards(steps: readonly Step[], questions: readonly Question[], cards: readonly Card[], random: Random): Step[] {
+  const lessons = new Map(cards.flatMap((c) => (c.ideaId ? [[c.ideaId, c] as const] : [])));
+  const facts = Map.groupBy(shuffle(cards.filter((c) => !c.ideaId), random), (c) => c.conceptId);
+  const dealt = new Map([...ideasByCycle(steps, questions)].map(([cycle, ideas]) => {
+    // A concept's cards follow each other, whichever of its questions comes first.
+    const byConcept = Map.groupBy([...ideas], ([, [q]]) => q!.conceptId);
+    return [cycle, [...byConcept].flatMap(([concept, own]) => own.flatMap(([idea]) => lessons.get(idea) ?? facts.get(concept)?.pop() ?? []))] as const;
+  }));
+  return steps.flatMap((step, i) => (step.cycle === steps[i - 1]?.cycle ? [step] : [...(dealt.get(step.cycle) ?? []).map((card): Step => ({ kind: "card", cycle: step.cycle, cardId: card.id })), step]));
 }
 
 const sumOfMarks = (questions: readonly Question[]) => questions.reduce((sum, q) => sum + q.marks, 0);

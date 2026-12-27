@@ -36,7 +36,11 @@ export const Outline = z.object({
 });
 export type Outline = z.infer<typeof Outline>;
 
-export const Card = z.object({ id: z.string(), conceptId: z.string(), front: z.string(), back: z.string() });
+export const Card = z.object({
+  id: z.string(), conceptId: z.string(), front: z.string(), back: z.string(),
+  /** Only a card that teaches all that the questions on this idea ask. Any other holds one fact. */
+  ideaId: z.string().optional(),
+});
 export type Card = z.infer<typeof Card>;
 
 export const Figure = z.discriminatedUnion("kind", [

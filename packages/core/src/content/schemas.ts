@@ -30,6 +30,8 @@ export const QuestionsReply = z.object({
 });
 export type QuestionsReply = z.infer<typeof QuestionsReply>;
 
+export const LessonsReply = z.object({ lessons: z.array(z.object({ idea: z.number().int().describe("The number of the idea"), front: z.string(), back: z.string() })) });
+
 export const CardsReply = z.object({ cards: z.array(z.object({ concept: z.string(), front: z.string(), back: z.string() })) });
 
 const Reference = { sourceTitle: z.string().describe("Empty if there is no source"), sourceUrl: z.string().describe("Only a URL from the research list, else empty") };

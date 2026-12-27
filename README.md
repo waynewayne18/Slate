@@ -2,7 +2,7 @@
 
 Slate turns your lecture notes into flashcards, exam questions, revision notes and practice tests. It marks your answers against a real mark scheme, remembers what you find hard, and brings it back until you know it.
 
-It runs on your own computer, with an AI you already have: ChatGPT, GitHub Copilot or a Claude API key.
+It runs on your own computer, with an AI you already have: ChatGPT, GitHub Copilot, or an account with a company such as Anthropic, Google or Moonshot AI.
 
 ![Slate's first page. A box takes pasted notes and dropped files. Below it are a folder and five topics, each with a pixel creature that turns from blue to pink as the topic is learned.](docs/images/home.png)
 
@@ -15,7 +15,7 @@ The pictures show sample topics.
 ## What it does
 
 - **Topics.** Paste your notes or drop in PDFs, Word files, slides, pictures and code. They stay in the topic, and open inside Slate to read and search. Each topic keeps its own material, questions, marks and chat. If your AI can't tell what the material is for, it asks you once, and you can skip that. Put topics in folders to keep a year or a module together.
-- **Smart questions.** A few flashcards, questions on them, then questions from earlier cycles. You choose how many questions a session has. Slate picks them from the topic's saved questions, starting with those you haven't had. Close Slate at any point and it carries on from the same step.
+- **Smart questions.** Flashcards that teach what the next questions ask, the questions, then some from earlier cycles. The revision notes open over any question. You choose how many questions a session has. Slate picks them from the topic's saved questions, starting with those you haven't had. Close Slate at any point and it carries on from the same step.
 - **Quickfire.** Endless questions on what you've covered or on the whole topic, each marked at once. What you struggle with comes up more often.
 - **Flashcards.** Turn them, search them, or download them for Anki, Quizlet or Excel. Press Add flashcards or Add questions whenever you want more, on the whole topic or one part of it. Slate tells you first that this uses more tokens.
 - **A bar on the right.** Move the mouse to the right edge in any of these tabs, or in a test, to go straight to any question or card. Press Refresh there to start again in a new order, with new ones included. Lock the bar to keep it open.
@@ -48,11 +48,20 @@ To get a new version later, press Look now under Updates in Settings. Put the ne
 |---|---|---|
 | ChatGPT | A Plus or Pro plan. You sign in on OpenAI's own page. | It counts towards your plan's limits. |
 | GitHub Copilot | A GitHub account with Copilot, which is [free for students](https://docs.github.com/en/copilot/how-tos/copilot-on-github/set-up-copilot/enable-copilot/set-up-for-students). You sign in on GitHub's own page. | It counts towards your monthly allowance, which is small on the free plans. |
-| Claude API key | A key from the [Claude Console](https://platform.claude.com/settings/keys). | You pay Anthropic for what you use. We estimate $2 to $5 to prepare a topic of about three lectures with Claude Opus 5.6, half of that with Claude Sonnet 5.6, and 1 to 2 cents for each written answer. |
+| OpenRouter | An [OpenRouter](https://openrouter.ai) account, which reaches the models of many companies. You sign in on OpenRouter's own page. | You pay OpenRouter for what you use. Some models are free, but may learn from what you send. |
+| Claude, with an API key | A key from the [Claude Console](https://platform.claude.com/settings/keys). | You pay Anthropic for what you use. We estimate $2 to $5 to prepare a topic of about three lectures with Claude Opus 5.6, half of that with Claude Sonnet 5.6, and 1 to 2 cents for each written answer. |
+| Gemini, with an API key | A key from [Google AI Studio](https://aistudio.google.com/apikey). Google's [terms](https://ai.google.dev/gemini-api/terms) want you to be 18 or over, and to turn on billing for the key in the UK, the EEA and Switzerland. | You pay Google for what you use. |
+| Kimi, with an API key | A key from the [Kimi platform](https://platform.kimi.ai/console/api-keys). | You pay Moonshot AI for what you use. |
+| OpenAI, with an API key | A key from the [OpenAI platform](https://platform.openai.com/api-keys). | You pay OpenAI for what you use. |
+| DeepSeek, with an API key | A key from the [DeepSeek platform](https://platform.deepseek.com/api_keys). | You pay DeepSeek for what you use. |
+
+The notes get linked facts from the web with ChatGPT and Claude only. Slate can't search the web with the others.
+
+A Gemini plan such as AI Pro doesn't work, because Google [doesn't let other apps use it](https://github.com/google-gemini/gemini-cli/blob/main/docs/resources/faq.md). A Kimi membership covers only Kimi's own apps and coding tools.
 
 The downloads don't offer a Claude plan. Slate can use the Claude Code that is signed in on your computer, but Anthropic hasn't confirmed that an app shared with others may do that. It is there for a copy you run or build for yourself, [as shown below](#run-it-from-the-code).
 
-Slate isn't made or endorsed by OpenAI, GitHub or Anthropic.
+Slate isn't made or endorsed by any of these companies.
 
 ## Where your work goes
 

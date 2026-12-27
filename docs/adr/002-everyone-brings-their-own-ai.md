@@ -2,6 +2,7 @@
 
 **Status:** Accepted\
 **Date:** 2026-12-25\
+**Changed:** 2026-12-27, with more companies\
 **Deciders:** The maintainer
 
 ## Context
@@ -12,12 +13,20 @@ Slate needs an AI to write its content and mark written answers. Somebody has to
 - **GitHub** makes a [Copilot SDK](https://github.com/microsoft/copilot-sdk) for other apps. It works with every Copilot plan, including the [free one for students](https://docs.github.com/en/copilot/get-started/plans).
 - **Anthropic** asks developers to use API keys. It doesn't let other apps offer a Claude sign-in, or send their users' requests through a Claude plan ([legal and compliance](https://code.claude.com/docs/en/legal-and-compliance)). A person may sign in to an unmodified Claude Code with their own plan. Whether an app that is shared with others may then run that Claude Code isn't clear, and Anthropic's support couldn't confirm it when asked.
 
+On 2026-12-27 we looked at more of them:
+
+- **Google** calls it [a violation of its terms](https://github.com/google-gemini/gemini-cli/blob/main/docs/resources/faq.md) when other software uses the sign-in of its own Gemini program. An API key is allowed. Its [terms](https://ai.google.dev/gemini-api/terms) want an app for people in the UK, the EEA and Switzerland to use only the paid services, so Settings asks for billing to be turned on there.
+- **Moonshot AI** makes [API keys](https://platform.kimi.ai/docs/api/chat) for Kimi. The keys that come with a Kimi membership are for coding tools.
+- **OpenAI** and **DeepSeek** sell API keys too.
+- **OpenRouter** passes requests on to the models of many companies. It has [a sign-in for other apps](https://openrouter.ai/docs/guides/overview/auth/oauth), which needs no registration, and the student pays from credit of their own.
+
 ## Decision
 
 Each person connects an account of their own, by the way that company offers. Slate never pays for anyone and never passes anyone's requests on.
 
-- The downloads offer ChatGPT, GitHub Copilot and a Claude API key.
+- The downloads offer ChatGPT, GitHub Copilot, OpenRouter, and API keys for Claude, Gemini, Kimi, OpenAI and DeepSeek.
 - Claude Code is off unless someone switches it on in a copy they run or build for themselves. Its code isn't in the shared zips at all, a check makes sure of that, and a zip that has it says `personal` in its name.
+- Gemini, Kimi, OpenAI, DeepSeek and OpenRouter take the same kind of request, so they share the folder `chat-completions`. `companies.ts` holds what differs between them. The models come from each company's own list.
 - Every way is a `Connection` in a folder of its own under `apps/server/src/connections`. The rest of Slate only sees `AiProvider`, which has two methods.
 
 ## Options considered
@@ -45,9 +54,10 @@ Leaving Claude plans out of the shared download disappoints people who have one.
 
 ## Consequences
 
-- Easier: adding an AI. It is one folder and one line, and no screen changes.
+- Easier: adding an AI. A company that takes "chat completions" requests is one entry in `companies.ts`. Any other is one folder and one line. No screen changes.
 - Easier: leaving. Keys and sign-ins stay on the computer, in files that only that user can read.
-- Harder: three companies can change their rules or their programs. Each connection is tested against a stand-in, which can't notice such a change.
+- Harder: these companies can change their rules or their programs. Each connection is tested against a stand-in, which can't notice such a change.
+- Missing: only ChatGPT and Claude search the web for the notes. The others would each need a way of their own.
 - To look at again: Claude Code in the shared download, if Anthropic says yes in writing. A local model, when ordinary laptops can run a good one.
 
 ## Action items

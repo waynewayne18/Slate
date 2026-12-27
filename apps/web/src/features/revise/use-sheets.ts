@@ -2,7 +2,7 @@ import { useEffect, useState, type RefObject } from "react";
 import { lastAbove } from "./sections.ts";
 
 const topOf = (element: Element) => element.getBoundingClientRect().top;
-const sheetsIn = (area: HTMLElement | null) => [...(area?.querySelectorAll<HTMLElement>(".revise-sheet") ?? [])];
+const sheetsIn = (area: HTMLElement | null) => [...(area?.querySelectorAll<HTMLElement>(".notes-sheet") ?? [])];
 
 /**
  * Which sheet inside `area` is being read, and a way to go to another.
@@ -22,7 +22,7 @@ export function useSheets(area: RefObject<HTMLElement | null>, ready: boolean): 
       // A third of the way down the window is about where people read.
       const line = innerHeight / 3, all = sheetsIn(element), index = lastAbove(all.map(topOf), line), sheet = all[index];
       if (!sheet) return;
-      const parts = [sheet, ...sheet.querySelectorAll(".revise-body > *")], part = parts[lastAbove(parts.map(topOf), line)]!;
+      const parts = [sheet, ...sheet.querySelectorAll(".notes-body > *")], part = parts[lastAbove(parts.map(topOf), line)]!;
       reading = { part, top: topOf(part) };
       setCurrent(index);
     };

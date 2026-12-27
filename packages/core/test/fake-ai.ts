@@ -1,6 +1,6 @@
 import type { z } from "zod";
 import type { AiProvider, AiRequest, TextRequest } from "@slate/core";
-import { CardsReply, DoubtReply, NotesReply, OutlineReply, QuestionsReply } from "../src/content/schemas.ts";
+import { CardsReply, DoubtReply, LessonsReply, NotesReply, OutlineReply, QuestionsReply } from "../src/content/schemas.ts";
 
 const none = { kind: "none" as const, value: "", alt: "" };
 const written = (prompt: string) => ({ type: "written" as const, difficulty: "easy" as const, prompt, options: [], answerIndex: -1, markScheme: [{ point: "says why", marks: 2 }], modelAnswer: "Because", figure: none });
@@ -29,6 +29,7 @@ export class FakeAi implements AiProvider {
       : schema === OutlineReply ? this.outlines.shift()
       : schema === QuestionsReply ? { ideas: concepts.map((c) => ({ concept: c, idea: `why ${c}`, variants: [mcq(`${c} one`), written(`${c} two`), { ...mcq(`${c} broken`), answerIndex: 9 }] })) }
       : schema === CardsReply ? { cards: concepts.map((c) => ({ concept: c, front: `${c}?`, back: "=1+1" })) }
+      : schema === LessonsReply ? { lessons: [...request.prompt.matchAll(/<idea number="(\d+)">\n(.+)/g)].map(([, idea, name]) => ({ idea: Number(idea), front: `About ${name}`, back: "All of it" })) }
       : schema === NotesReply ? {
           blocks: [
             { ...note, kind: "paragraph", text: "Body with ∀x" }, { ...note, kind: "code", text: "int main() {\n  return 0;\n}" },

@@ -23,7 +23,7 @@ export function claudeApiConnection({ secrets, fetch }: ClaudeApiOptions): Conne
     async info() {
       const ready = Boolean(await secrets.get(id));
       return {
-        id, name: "Claude API key", about: "Pay Anthropic for what you use, with a key of your own.", setup: "key", ready, models,
+        id, name: "Claude", about: "Pay Anthropic for what you use, with a key of your own.", setup: "key", ready, models,
         detail: ready ? "Your key is saved on this computer." : "Paste a key here.",
         help: { label: "Create a key", url: "https://platform.claude.com/settings/keys" },
       };

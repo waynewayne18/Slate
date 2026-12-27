@@ -1,0 +1,8 @@
+.notes-pop-up { width: min(880px, 100vw - 24px); max-width: none; height: calc(100dvh - 48px); max-height: none; margin: auto; padding: 0; border: var(--px) solid var(--line); background: var(--ground); color: var(--ink); overflow: clip; }
+.notes-pop-up[open] { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); }
+.notes-pop-up::backdrop { background: conic-gradient(var(--ground) 25%, transparent 0 50%, var(--ground) 0 75%, transparent 0) 0 0 / 4px 4px; }
+/* The page behind it keeps its place. */
+:root:has(.notes-pop-up[open]) { overflow: hidden; }
+.notes-pop-up-head { display: flex; align-items: center; gap: 12px; padding: 6px 12px 6px 20px; border-bottom: var(--px) solid var(--line); } .notes-pop-up-head h2 { flex: 1; font: 400 var(--text-large)/1.4 var(--pixel); }
+.notes-pop-up-pages { overflow-y: auto; overscroll-behavior: contain; padding: clamp(12px, 3vw, 24px); } .notes-pop-up-pages:focus { outline: 0; }
+.notes-pop-up-pages > div { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }

@@ -5,7 +5,7 @@ import type { Session } from "@slate/shared";
 import { cardsToCsv } from "../src/content/cards-csv.ts";
 import { Forecast } from "../src/content/forecast.ts";
 import { toNotes } from "../src/content/normalise.ts";
-import { CardsReply, NotesReply, OutlineReply, QuestionsReply } from "../src/content/schemas.ts";
+import { CardsReply, LessonsReply, NotesReply, OutlineReply, QuestionsReply } from "../src/content/schemas.ts";
 import { uniqueId } from "../src/names.ts";
 import { FakeAi } from "./fake-ai.ts";
 
@@ -197,6 +197,21 @@ describe("a smart session", () => {
     await study.finish(T, session.id);
     expect(await study.current(T, "smart")).toBeUndefined();
     await expect(study.advance(T, session.id, 0)).rejects.toThrow("finished");
+  });
+  it("opens with cards written for its own questions, and writes each of them once", async () => {
+    const { id, steps } = await study.start(T, "smart", { questions: "all" }), cards = new Map((await store.cards(T)).map((c) => [c.id, c]));
+    expect(steps.flatMap((s) => (s.kind === "card" ? [cards.get(s.cardId)!.front] : [])).toSorted()).toEqual(["About why TCP", "About why UDP"]);
+    const [request] = ai.asked(LessonsReply);
+    expect(request!.prompt).toContain("Question: TCP two\nFull marks: says why. Because");
+    expect(request!.prompt).toContain("Full marks: right. right");
+    await study.start(T, "smart", { restart: true });
+    expect(ai.asked(LessonsReply)).toHaveLength(1);
+    expect(id).not.toBe((await study.current(T, "smart"))!.id);
+  });
+  it("uses the other cards when no new ones can be written", async () => {
+    ai.failOn = LessonsReply;
+    const { steps } = await study.start(T, "smart", { questions: "all" }), cards = new Map((await store.cards(T)).map((c) => [c.id, c]));
+    expect(steps.flatMap((s) => (s.kind === "card" ? [cards.get(s.cardId)!.front] : [])).toSorted()).toEqual(["TCP?", "UDP?"]);
   });
   it("goes to any step, comes back to what was skipped, and won't take a second answer to a marked question", async () => {
     const { id, steps } = await study.start(T, "smart", { questions: "all" }), questions = steps.flatMap((s, i) => (s.kind === "question" ? [i] : [])), last = questions.at(-1)!;

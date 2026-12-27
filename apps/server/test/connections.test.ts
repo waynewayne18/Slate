@@ -15,7 +15,7 @@ it("offers Claude Code only to someone who switched it on", async () => {
   const connections = createConnections({ secrets: new MemorySecrets(), data, claudeCode: false });
   const ids = (await connections.list()).map((c) => c.id);
   // npm has no Copilot program for a few systems.
-  expect(ids).toEqual(["chatgpt", ...(copilotIncluded() ? ["copilot"] : []), "claude-api"]);
+  expect(ids).toEqual(["chatgpt", ...(copilotIncluded() ? ["copilot"] : []), "openrouter", "claude-api", "gemini", "kimi", "openai", "deepseek"]);
   await expect(connections.open("claude-code")).rejects.toMatchObject({ kind: "missing", message: expect.stringContaining("Choose another in Settings") as string });
   await connections.close();
 });
