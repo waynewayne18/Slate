@@ -53,7 +53,7 @@ const TOPS: string[][] = [
   ["...#....", "...##..."],                    // horns
 ];
 /** Each is drawn from the body's eye row, starting at the column given. */
-const EYES: { at: number; rows: string[] }[] = [
+const EYES: Part[] = [
   { at: 3, rows: ["ooo", "oxx", "oxx"] },
   { at: 4, rows: ["oo", "ox", "ox"] },
   { at: 4, rows: [".x", "x."] },
@@ -61,7 +61,7 @@ const EYES: { at: number; rows: string[] }[] = [
   { at: 6, rows: ["oo", "ox", "oo"] },         // one eye, in the middle
   { at: 2, rows: ["xxxxxx", "xoxxxx"] },       // visor
 ];
-const MOUTHS: { at: number; rows: string[] }[] = [
+const MOUTHS: Part[] = [
   { at: 5, rows: ["x..", ".xx"] },
   { at: 6, rows: ["xx"] },
   { at: 5, rows: ["xxx", ".o."] },
@@ -82,15 +82,26 @@ function hash(text: string): number {
   return (h ^ (h >>> 12)) >>> 0;
 }
 
+/** Takes the place of a creature's own eyes and mouth. Rows are the left half here too, and count from the creature's eye row and mouth row. */
+export interface Face {
+  eyes: Part; mouth: Part;
+  /** What isn't the same on both sides, such as a tear or a wink. It is drawn last, at a column of the whole picture and a row from the top. */
+  extra?: Part[];
+}
+interface Part { at: number; /** Counts from the row the part belongs to. */ down?: number; rows: string[] }
+
 /** The finished picture as rows of the characters above. */
-export function drawCreature(name: string): string[] {
+export function drawCreature(name: string, face?: Face): string[] {
   let seed = hash(name);
   const pick = <T>(items: readonly T[]): T => { const item = items[seed % items.length]!; seed = Math.floor(seed / items.length); return item; };
   const body = pick(BODIES), top = pick(TOPS), eyes = pick(EYES), mouth = pick(MOUTHS), marked = pick(MARKINGS);
   const half = body.rows.map((row, y) => [...row].map((c, x) => (c === "#" && marked(y, x) ? "%" : c)));
   const stamp = (rows: string[], y: number, x: number) => rows.forEach((row, dy) => [...row].forEach((c, dx) => { if (c !== "." && half[y + dy]) half[y + dy]![x + dx] = c; }));
   stamp(top, body.top - top.length, 0);
-  stamp(eyes.rows, body.eyes, eyes.at);
-  stamp(mouth.rows, body.mouth + 1, mouth.at);
-  return half.map((row) => row.slice(0, HALF).join("") + row.slice(0, HALF).reverse().join(""));
+  const { eyes: look, mouth: lips, extra = [] } = face ?? { eyes, mouth };
+  stamp(look.rows, body.eyes + (look.down ?? 0), look.at);
+  stamp(lips.rows, body.mouth + 1 + (lips.down ?? 0), lips.at);
+  const whole = half.map((row) => [...row.slice(0, HALF), ...row.slice(0, HALF).reverse()]);
+  for (const { rows, at, down = 0 } of extra) rows.forEach((row, dy) => [...row].forEach((c, dx) => { if (c !== ".") whole[down + dy]![at + dx] = c; }));
+  return whole.map((row) => row.join(""));
 }

@@ -3,15 +3,16 @@ import { TUTOR } from "@slate/shared";
 import { useApi } from "../../app/api-context.tsx";
 import { saveFile } from "../../app/save-file.ts";
 import { useAction, useLoad } from "../../app/use-load.ts";
+import { usePerry } from "../../app/use-perry.ts";
 import { useRewrites } from "../../app/use-rewrites.ts";
 import { Await, Button, Notice } from "../../ui/index.tsx";
+import { Perry } from "../../ui/perry/index.tsx";
 import { sectionsOf } from "../notes/sections.ts";
 import { Sheet } from "../notes/sheet.tsx";
 import { NotReady } from "../not-ready.tsx";
 import type { TabProps } from "../tabs.ts";
 import { AskAbout } from "./ask-about.tsx";
 import { SectionList, SectionPicker } from "./contents.tsx";
-import { Face } from "./tutor/face.tsx";
 import { Tutor } from "./tutor/tutor.tsx";
 import { useConversation } from "./tutor/use-conversation.ts";
 import { useColumns } from "./use-columns.ts";
@@ -26,7 +27,7 @@ export function Revise({ topic, reload }: TabProps) {
   const page = useRef<HTMLDivElement>(null), area = useRef<HTMLDivElement>(null), box = useRef<HTMLTextAreaElement>(null);
   const fitting = useColumns(page);
   const hasTutor = topic.sources.length > 0, columns = hasTutor ? fitting : 1;
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(false), { mood } = usePerry(open);
   const { pickQuote } = useConversation(topic.id);
   // Kept while the tutor writes and the student types, so that the sheets aren't drawn again for each letter.
   const sections = useMemo(() => sectionsOf(topic.outline, load.data ?? []), [topic.outline, load.data]);
@@ -43,7 +44,7 @@ export function Revise({ topic, reload }: TabProps) {
       {download.error && <Notice role="alert">{download.error}</Notice>}
       {columns < 3 && (written || (hasTutor && columns === 1)) && <div className="revise-bar">
         {written && <SectionPicker {...contents} />}
-        {hasTutor && columns === 1 && <Button onClick={() => setOpen(true)}><Face size={32} />Ask {TUTOR}</Button>}
+        {hasTutor && columns === 1 && <Button onClick={() => setOpen(true)}><Perry mood={mood} size={32} />Ask {TUTOR}</Button>}
       </div>}
       <Await load={load}>{(notes) => notes.length ? <div ref={area} className="revise-sheets">
         {sections.map((section) => <Sheet key={section.id} document={topic.name} section={section} of={sections.length} />)}

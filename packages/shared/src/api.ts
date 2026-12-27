@@ -1,4 +1,4 @@
-import type { Amount, Attempt, BuildStatus, Card, ChatMessage, ConnectionInfo, Folder, Mode, NoteSection, Outline, Question, QuickfireFrom, Rating, Session, Settings, Source, StudyTime, Topic } from "./domain.ts";
+import type { Amount, Attempt, BuildStatus, Card, ChatMessage, ConnectionInfo, Folder, Mode, NoteSection, Outline, Perry, Question, QuickfireFrom, Rating, Session, Settings, Source, StudyTime, Topic } from "./domain.ts";
 
 /**
  * Everything the screens can ask for. It is described once and offered twice:
@@ -78,6 +78,11 @@ export interface Api {
   chat(topic: string): Promise<ChatMessage[]>;
   /** Asks Perry, the tutor. The full reply is returned at the end, and `onText` gets it piece by piece. */
   ask(topic: string, text: string, events?: AskEvents): Promise<string>;
+
+  /** How Perry feels. It depends on when the student last studied, in any topic. */
+  perry(): Promise<Perry>;
+  /** Says that the student has been reading notes or cards, which counts as studying. */
+  noteReading(): Promise<void>;
 
   /** The student's own instructions for the AI, for all topics. */
   slateMd(): Promise<SlateMd>;

@@ -10,10 +10,12 @@ const Key = z.object({ key: z.string().max(1000).optional() });
 const SlateMdText = z.object({ text: z.string().max(200_000, "That's too long for slate.md. Put your notes in Material.") });
 const connectionOf = (request: FastifyRequest) => check(ConnectionPath, request.params).connection;
 
-/** The settings, slate.md, the ways to reach an AI, and new versions. A key goes in here and never comes back out. */
+/** The settings, slate.md, how Perry feels, the ways to reach an AI, and new versions. A key goes in here and never comes back out. */
 export function settingsRoutes(app: FastifyInstance, slate: Api): void {
   app.get("/api/settings", () => slate.settings());
   app.patch("/api/settings", (request) => slate.saveSettings(check(Settings.partial(), request.body)));
+  app.get("/api/perry", () => slate.perry());
+  app.post("/api/perry/reading", async (_request, reply) => { await slate.noteReading(); return reply.send(); });
   app.get("/api/slate-md", () => slate.slateMd());
   app.put("/api/slate-md", (request, reply) => { const { text } = check(SlateMdText, request.body); return slowly(reply, () => slate.saveSlateMd(text)); });
   app.post("/api/slate-md/suggestion", (_request, reply) => slowly(reply, () => slate.suggestion()));

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toPaths } from "../art/bitmap.ts";
 import { useSettings } from "../app/settings.tsx";
-import { drawCreature, SIZE } from "../art/creature.ts";
+import { drawCreature, SIZE, type Face } from "../art/creature.ts";
 import { drawDiscs } from "../art/discs.ts";
 import { drawHourglass, HEIGHT, WIDTH } from "../art/hourglass.ts";
 import { icons, logo, type IconName } from "../art/icons.ts";
@@ -21,16 +21,16 @@ export function Logo({ width = 52 }: { width?: number }) {
 const INKS: Record<string, string> = { "#b": "var(--ahead)", "%b": "var(--ahead-deep)", "#p": "var(--learned)", "%p": "var(--learned-deep)", o: "var(--creature-eye)", x: "var(--creature-hole)" };
 
 /** A topic's own creature. It fills with the colour of what is learned, feet first, as `fill` goes from 0 to 1. */
-export function Creature({ name, fill = 0, size = 64, motion }: { name: string; fill?: number; size?: number; motion?: "hop" | "idle" }) {
+export function Creature({ name, face, fill = 0, size = 64, motion }: { name: string; /** Instead of its own. */ face?: Face | undefined; fill?: number; size?: number; motion?: "hop" | "idle" }) {
   const parts = useMemo(() => {
     const edge = SIZE - Math.round(fill * SIZE);
     const isLearned = (x: number, y: number) => y >= edge || (fill > 0 && y === edge - 1 && (x + y) % 2 === 0);
     // Each skin pixel gets a letter of its own for its colour, so the paths can be joined up.
     const letters: Record<string, string> = { "#b": "a", "%b": "c", "#p": "d", "%p": "e" };
-    const rows = drawCreature(name).map((row, y) => [...row].map((c, x) => letters[c + (isLearned(x, y) ? "p" : "b")] ?? c).join(""));
+    const rows = drawCreature(name, face).map((row, y) => [...row].map((c, x) => letters[c + (isLearned(x, y) ? "p" : "b")] ?? c).join(""));
     const paths = toPaths(rows);
     return Object.entries(INKS).map(([key, ink]) => ({ ink, d: paths[letters[key] ?? key] })).filter((p) => p.d);
-  }, [name, fill]);
+  }, [name, face, fill]);
   return <svg className={motion ? `creature ${motion}` : "creature"} viewBox={`0 0 ${SIZE} ${SIZE}`} width={size} height={size} shapeRendering="crispEdges" aria-hidden="true">{parts.map(({ ink, d }) => <path key={ink} d={d} fill={ink} />)}</svg>;
 }
 

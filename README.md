@@ -23,7 +23,8 @@ The pictures show sample topics.
 - **Test.** A university-style paper on the whole topic. The timer is optional.
 - **Timer.** Set 30 minutes, an hour or any length, or use the stopwatch. A small clock stays at the top right of every page, and the time you study is kept with the topic. The stopwatch pauses when you've been away for five minutes, unless you turn that off.
 - **Progress.** What you've covered, your marks, and what to work on first.
-- **slate.md.** A page of instructions for your AI, such as your course or how detailed you want the questions. Press Customise your agent directly to change what a topic already has, such as every question in more detail. Slate checks both against [its guidelines](packages/shared/src/guidelines.ts), and Perry has a temper.
+- **slate.md.** A page of instructions for your AI, such as your course or how detailed you want the questions. Press Customise your agent directly to change what a topic already has, such as every question in more detail. Slate checks both against [its guidelines](packages/shared/src/guidelines.ts).
+- **Perry has feelings.** Perry is sad when you haven't studied for three days, glad when you're back, and cross with anyone who tries to break Slate. Other moods come and go.
 - **An agent that adapts.** Give questions, flashcards and notes a thumbs up or down. Your AI goes by that when it writes more, and suggests lines for slate.md. It can also read new questions a second time and repair the weak ones, which uses more tokens. You can turn each of these on or off in Settings.
 - **Minigames.** Pong, Snake and a dinosaur run, in the colours you chose.
 
@@ -75,6 +76,7 @@ topics/<topic>/                                 material, flashcards, notes, ses
 questions/<topic>/<category>/<concept>.json     the question bank
 folders.json                                    the names of your folders
 slate.md, slate-md.json, feedback.json          your instructions for the AI, and your ratings
+perry.json                                      when you last read notes or flashcards, for Perry's mood
 settings.json
 secrets.json, copilot/                          your keys and sign-ins: never share these
 trash/                                          topics you deleted, until you remove them yourself
@@ -157,6 +159,7 @@ flowchart LR
 | Type, spacing, black and white | `apps/web/src/styles/tokens.css` |
 | The pairs of colours | `apps/web/src/styles/palettes.css`, and `Colors` in `packages/shared/src/domain.ts` |
 | Creatures and icons | `apps/web/src/art` |
+| Perry's moods | `packages/core/src/perry`, and the faces in `apps/web/src/art/moods.ts` |
 
 The reasons behind the main choices are in [docs/adr](docs/adr).
 

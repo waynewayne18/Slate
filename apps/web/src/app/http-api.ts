@@ -77,6 +77,8 @@ export function httpApi(base = ""): Api {
     chat: (topic) => get(at(topic, "/chat")),
     ask: (topic, text, events) => post(at(topic, "/chat"), { text }, events),
 
+    perry: () => get("/perry"),
+    noteReading: () => post("/perry/reading"),
     slateMd: () => get("/slate-md"),
     saveSlateMd: (text) => call("PUT", "/slate-md", { text }),
     suggestion: () => post("/slate-md/suggestion"),

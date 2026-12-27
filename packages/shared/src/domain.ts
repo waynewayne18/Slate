@@ -150,6 +150,12 @@ export type StudyTime = z.infer<typeof StudyTime>;
 /** What the tutor in the Revise tab is called. */
 export const TUTOR = "Perry";
 
+/** Sad after a long time without studying, glad when that is over, cross after a trick. The others come along by themselves. */
+export const Mood = z.enum(["calm", "sad", "glad", "cross", "happy", "excited", "sleepy", "grumpy", "silly", "cool"]);
+export type Mood = z.infer<typeof Mood>;
+/** How the tutor feels right now, and a line about it unless there is nothing to say. */
+export interface Perry { mood: Mood; says?: string }
+
 export const ChatMessage = z.object({ role: z.enum(["user", "assistant"]), text: z.string(), at: z.string() });
 export type ChatMessage = z.infer<typeof ChatMessage>;
 

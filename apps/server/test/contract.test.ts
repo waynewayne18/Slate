@@ -2,7 +2,7 @@ import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Connections } from "@slate/core";
-import { Attempt, Card, defaultSettings, NoteSection, Session, SlateError, type Api, type ConnectionInfo, type Source, type TopicDetail } from "@slate/shared";
+import { Attempt, Card, defaultSettings, Mood, NoteSection, Session, SlateError, type Api, type ConnectionInfo, type Source, type TopicDetail } from "@slate/shared";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { z } from "zod";
 import { httpApi } from "../../web/src/app/http-api.ts";
@@ -204,6 +204,11 @@ describe("every part of Api, through the real server", () => {
     await api.removeStudyTime(id, "b");
     expect(await api.studyTimes(id)).toHaveLength(1);
     await expect(api.saveStudyTime(id, { ...second, seconds: 0 })).rejects.toMatchObject({ kind: "invalid" });
+  });
+
+  it("knows how Perry feels", async () => {
+    await api.noteReading();
+    expect(Mood.options).toContain((await api.perry()).mood);
   });
 
   it("checks slate.md before it is used", async () => {

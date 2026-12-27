@@ -2,7 +2,8 @@ import { TUTOR, type AskEvents, type Category, type More } from "@slate/shared";
 import type { ContentBuilder } from "../content/builder.ts";
 import { readMaterial } from "../content/material.ts";
 import { SAFE_RULE } from "../content/prompts.ts";
-import type { Temper } from "../customise/temper.ts";
+import { inMood, type Moods } from "../perry/mood.ts";
+import type { Temper } from "../perry/temper.ts";
 import type { GetProvider } from "../ports.ts";
 import { byName, type TopicStore } from "../storage/topic-store.ts";
 
@@ -28,13 +29,13 @@ Categories: ${categories.map((c) => c.name).join("; ")}`;
 
 /** The chatbot beside the notes. It explains, and it can add questions and flashcards when asked. */
 export class Tutor {
-  constructor(private readonly store: TopicStore, private readonly getProvider: GetProvider, private readonly builder: ContentBuilder, private readonly temper: Temper, private readonly now = () => Date.now()) {}
+  constructor(private readonly store: TopicStore, private readonly getProvider: GetProvider, private readonly builder: ContentBuilder, private readonly temper: Temper, private readonly moods: Moods, private readonly now = () => Date.now()) {}
 
   async reply(topic: string, text: string, events: AskEvents): Promise<string> {
     const { categories } = await this.store.outline(topic);
     const past = (await this.store.chat(topic)).slice(-HISTORY).map((m) => `${m.role === "user" ? "Student" : TUTOR}: ${m.text}`).join("\n\n");
     const answer = await (await this.getProvider()).text({
-      customisable: true, system: system(categories), material: await readMaterial(this.store, topic),
+      customisable: true, system: `${system(categories)}${inMood(await this.moods.get())}`, material: await readMaterial(this.store, topic),
       prompt: `${past ? `Conversation so far:\n${past}\n\n` : ""}Student: ${text}\n\nReply as ${TUTOR}.`,
       ...(events.onText ? { onText: hideCommand(events.onText) } : {}),
     });

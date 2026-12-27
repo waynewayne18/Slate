@@ -1,0 +1,4 @@
+/* The words come out of Perry's mouth, by way of three pixels. */
+.perry-says { display: flex; align-items: center; gap: 16px; overflow-wrap: anywhere; } .perry-says .creature { flex: none; }
+.perry-says > span { position: relative; padding: 10px 14px; background: var(--raise); }
+.perry-says > span::before { content: ""; position: absolute; top: calc(50% - var(--px) * 1.5); right: 100%; width: calc(var(--px) * 2); height: calc(var(--px) * 3); background: var(--raise); clip-path: polygon(50% 0, 100% 0, 100% 100%, 50% 100%, 50% 66.6%, 0 66.6%, 0 33.3%, 50% 33.3%); }

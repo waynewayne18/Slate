@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { ContentBuilder, MemoryFiles, SettingsStore, StudyService, Temper, TopicStore, Tutor } from "@slate/core";
+import { ContentBuilder, MemoryFiles, Moods, SettingsStore, StudyService, Temper, TopicStore, Tutor } from "@slate/core";
 import { seeded } from "@slate/engine";
 import type { Session } from "@slate/shared";
 import { cardsToCsv } from "../src/content/cards-csv.ts";
@@ -313,7 +313,7 @@ it("never awards more than the mark scheme allows, and doesn't ask an AI about a
 describe("the tutor", () => {
   let tutor: Tutor, shown: string, status: string[];
   const ask = (text: string) => tutor.reply(T, text, { onText: (chunk) => { shown += chunk; }, onStatus: (s) => status.push(s) });
-  beforeEach(async () => { await builder.start(T); tutor = new Tutor(store, async () => ai, builder, new Temper()); shown = ""; status = []; });
+  beforeEach(async () => { await builder.start(T); tutor = new Tutor(store, async () => ai, builder, new Temper(), new Moods(new MemoryFiles(), store, new Temper(), Date.now)); shown = ""; status = []; });
 
   it("streams a reply and remembers the conversation", async () => {
     expect(await ask("Why?")).toBe("Hello there");

@@ -1,5 +1,5 @@
 .tutor { height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; background: var(--panel); }
-.tutor-head { display: flex; align-items: center; gap: 12px; padding: 12px 20px 10px; border-bottom: var(--px) solid var(--line); } .tutor-head h2 { flex: 1; font-size: var(--title-small); }
+.tutor-head { display: flex; align-items: center; gap: 12px; padding: 12px 20px 10px; border-bottom: var(--px) solid var(--line); } .tutor-head > div { flex: 1; min-width: 0; } .tutor-head h2 { font-size: var(--title-small); }
 .tutor.busy .tutor-head .creature { animation: hop 0.5s steps(5) infinite; }
 
 .tutor-window { position: relative; min-height: 0; }

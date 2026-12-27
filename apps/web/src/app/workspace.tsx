@@ -14,6 +14,7 @@ import { useSettings } from "./settings.tsx";
 import { useEdge } from "./use-edge.ts";
 import { useLoad, useRepeat } from "./use-load.ts";
 import { timeLeft } from "./time-left.ts";
+import { useReading } from "./use-perry.ts";
 import { useTitle } from "./use-title.ts";
 import "./shell.css";
 
@@ -31,6 +32,7 @@ export function Workspace({ topic, tab: tabId }: { topic: string; tab: string })
   const running = detail?.build.state === "running";
   useRepeat(load.reload, POLL_MS, running);
   const inSettings = tabId === "settings", tab = tabs.find((t) => t.id === tabId) ?? tabs[0]!;
+  useReading(!inSettings && Boolean(tab.reading), topic);
   useTitle(inSettings ? "Settings" : tab.label, detail?.name);
 
   const openByHand = () => {

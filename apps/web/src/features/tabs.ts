@@ -16,11 +16,11 @@ import { TimerTab } from "./timer/index.tsx";
 export interface TabProps { topic: TopicDetail; /** Call after changing the topic's material or name. */ reload: () => void }
 
 /** The sidebar, in order. A new tab is a new folder and one line here. The first one opens by default. */
-export const tabs: { id: string; label: string; icon: IconName; Screen: ComponentType<TabProps> }[] = [
+export const tabs: { id: string; label: string; icon: IconName; Screen: ComponentType<TabProps>; /** Being there for a while is studying, though nothing is answered. */ reading?: true }[] = [
   { id: "smart", label: "Smart questions", icon: "smart", Screen: SmartQuestions },
   { id: "quickfire", label: "Quickfire", icon: "quickfire", Screen: Quickfire },
-  { id: "flashcards", label: "Flashcards", icon: "flashcards", Screen: Flashcards },
-  { id: "revise", label: "Revise", icon: "revise", Screen: Revise },
+  { id: "flashcards", label: "Flashcards", icon: "flashcards", Screen: Flashcards, reading: true },
+  { id: "revise", label: "Revise", icon: "revise", Screen: Revise, reading: true },
   { id: "test", label: "Test", icon: "test", Screen: TestTab },
   { id: "timer", label: "Timer", icon: "timer", Screen: TimerTab },
   { id: "progress", label: "Progress", icon: "progress", Screen: ProgressTab },

@@ -4,7 +4,7 @@ import { InOrder } from "../in-order.ts";
 import type { AiProvider, AiRequest, Files, GetProvider } from "../ports.ts";
 import { JsonFiles } from "../storage/json-files.ts";
 import { check, isTrick, limit, visible } from "./check.ts";
-import type { Temper } from "./temper.ts";
+import type { Temper } from "../perry/temper.ts";
 
 /** What the student wrote last. It is a plain file, so it can be opened and copied like any other. */
 const TEXT = "slate.md";

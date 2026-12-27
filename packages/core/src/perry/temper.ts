@@ -12,6 +12,7 @@ const MOST = 20;
 /** How cross Perry is with a student who keeps trying to break it. All in fun: it never insults anyone, and it cools down again. The words are here, so a trick can't change them. */
 export class Temper {
   private tries = 0;
+  get isUp(): boolean { return this.tries > 0; }
   /** What Perry says to one more attempt. */
   rise(): string {
     const cross = ++this.tries;

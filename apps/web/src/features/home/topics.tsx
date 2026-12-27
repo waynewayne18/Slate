@@ -6,7 +6,9 @@ import { colorNames } from "../../app/color-names.ts";
 import { Link } from "../../app/router.tsx";
 import { useSettings } from "../../app/settings.tsx";
 import { useAction, useLoad, useRepeat } from "../../app/use-load.ts";
+import { usePerry } from "../../app/use-perry.ts";
 import { Await, Button, Notice } from "../../ui/index.tsx";
+import { PerrySays } from "../../ui/perry/index.tsx";
 import { DeleteTopic } from "../material/delete-topic.tsx";
 import { draftFor, topicName, useDraft } from "../material/draft.ts";
 import { DropPlace } from "./drag.tsx";
@@ -24,10 +26,12 @@ export function Topics() {
   const [deleting, setDeleting] = useState<TopicSummary>();
   const move = useAction(async (topic: string, folder: string) => { await api.changeTopic(topic, { folder }); reload(); });
   const toggle = (id: string) => change({ closedFolders: closedFolders.includes(id) ? closedFolders.filter((other) => other !== id) : [...closedFolders, id] });
+  const { mood, says } = usePerry();
   const other = topicView === "grid" ? "list" : "grid";
 
   return <section className="home-topics">
     <header className="row"><h2>Your topics</h2>{Boolean(data?.[0].length || data?.[1].length) && <div className="row push"><Button look="quiet" icon="folder" onClick={() => setAsking("new")}>New folder</Button><Button look="quiet" icon={other === "grid" ? "topics" : "list"} onClick={() => change({ topicView: other })}>Show as a {other}</Button></div>}</header>
+    {says && <PerrySays mood={mood}>{says}</PerrySays>}
     <Hint topic={data?.[0][0]} />
     {move.error && <Notice role="alert">{move.error}</Notice>}
     <Await load={load}>{([topics, folders]) => {

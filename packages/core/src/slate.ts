@@ -6,7 +6,8 @@ import { cardsToCsv } from "./content/cards-csv.ts";
 import { findGaps } from "./content/normalise.ts";
 import { planChange } from "./customise/plan.ts";
 import { following, SlateMdFile } from "./customise/slate-md.ts";
-import { Temper } from "./customise/temper.ts";
+import { Moods } from "./perry/mood.ts";
+import { Temper } from "./perry/temper.ts";
 import { Learner, taste } from "./feedback/learn.ts";
 import { RatingStore } from "./feedback/ratings.ts";
 import { isNewer } from "./newer.ts";
@@ -30,7 +31,7 @@ export interface SlateDeps {
 export function createSlate({ files, connections, readUpload, makePdf, findImage, findRelease, version, random = Math.random, now = Date.now, onBug = console.error }: SlateDeps): Api {
   const settings = new SettingsStore(files);
   const store = new TopicStore(files, now), folders = new FolderStore(files), temper = new Temper(), slateMd = new SlateMdFile(files, temper);
-  const ratings = new RatingStore(files, store);
+  const ratings = new RatingStore(files, store), moods = new Moods(files, store, temper, now);
   const getProvider: GetProvider = async () => {
     const { connection, models } = await settings.get();
     // A program that was already signed in works without being picked first.
@@ -43,7 +44,7 @@ export function createSlate({ files, connections, readUpload, makePdf, findImage
     taste: async (topic, what) => ((await settings.get()).ratings ? taste((await ratings.get()).ratings, topic, what) : ""),
   }), learner = new Learner(ratings, slateMd, getProvider);
   const study = new StudyService(store, getProvider, random, now);
-  const tutor = new Tutor(store, getProvider, builder, temper, now);
+  const tutor = new Tutor(store, getProvider, builder, temper, moods, now);
 
   const known = async (id: string): Promise<Topic> => {
     const topic = await store.topic(id);
@@ -149,6 +150,9 @@ export function createSlate({ files, connections, readUpload, makePdf, findImage
     removeStudyTime: on((topic, id) => store.removeStudyTime(topic, id)),
     chat: on((topic) => store.chat(topic)),
     ask: on((topic, text, events = {}) => tutor.reply(topic, text, events)),
+
+    perry: () => moods.get(),
+    noteReading: () => moods.noteReading(),
 
     slateMd: () => slateMd.get(),
     saveSlateMd: (text) => slateMd.save(text, getProvider),

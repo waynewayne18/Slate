@@ -2,7 +2,7 @@ import { CHANGE_MAX, type ChangePlan, type Outline } from "@slate/shared";
 import { z } from "zod";
 import type { GetProvider } from "../ports.ts";
 import { isTrick, limit, Problems, RULES, secretsIn, toRefused, visible } from "./check.ts";
-import type { Temper } from "./temper.ts";
+import type { Temper } from "../perry/temper.ts";
 
 export const PlanReply = z.object({
   problems: Problems.describe("Empty if the request may be done"),
