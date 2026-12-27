@@ -2,6 +2,8 @@
 
 Snow Study is a personal tutor that fits the way you study. Give it a PDF, a Word file, a PowerPoint or even a photo of a whiteboard. It turns them into flashcards, exam questions, revision notes and practice tests for any subject. Then it marks your answers and brings back what you find hard until you know it.
 
+The website is [snowstudy.app](https://snowstudy.app), with help and downloads for Windows, Mac and Linux.
+
 It runs on your own computer with an AI you already have. That can be ChatGPT, GitHub Copilot or an account with a company such as Anthropic, Google or Moonshot AI.
 
 ![Snow Study's first page. A box takes pasted notes and dropped files. Below it are a folder and five topics, each with a pixel creature that turns from blue to pink as the topic is learned.](docs/images/home.png)
