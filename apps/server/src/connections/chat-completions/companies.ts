@@ -12,6 +12,8 @@ export interface Company {
   about: string;
   /** Where the student makes a key. */
   help: NonNullable<ConnectionInfo["help"]>;
+  /** For a company that has models which cost nothing. */
+  free?: NonNullable<ConnectionInfo["free"]>;
   /** Always there to choose, whatever its list says. */
   always?: ConnectionInfo["models"];
   /** Where the student adds credit. */
@@ -62,13 +64,20 @@ export const companies: Record<string, Company> = {
   },
 };
 
+/** What OpenRouter calls its own choice among the free models: https://openrouter.ai/docs/guides/routing/routers/free-router */
+export const FREE_MODELS = "openrouter/free";
 /** Not in the table, because it has a sign-in: https://openrouter.ai/docs/guides/overview/auth/oauth */
 export const openRouter: Company = {
   name: "OpenRouter", api: "https://openrouter.ai/api/v1", billing: "openrouter.ai/settings/credits",
-  about: "One account for the models of many companies, such as Gemini, Kimi, Grok and GLM. You pay OpenRouter from credit that you add there. For the free ones, pick \"Free models\" once you're connected. They allow 50 requests a day, which one topic can use up and may learn from what you send. Snow Study isn't made or endorsed by OpenRouter.",
+  about: "One account for the models of many companies, such as Gemini, Kimi, Grok and GLM. The free ones may learn from what you send. For the paid ones you add credit at OpenRouter, then pick one here. Snow Study isn't made or endorsed by OpenRouter.",
   help: { label: "See the models and prices", url: "https://openrouter.ai/models" },
-  // Free ones are seldom in the part of the list that is asked for. https://openrouter.ai/docs/guides/routing/routers/free-router
-  always: [{ id: "openrouter/free", name: "Free models, picked by OpenRouter" }],
+  // https://openrouter.ai/pricing
+  free: {
+    gives: "50 requests a day without adding credit. Preparing a topic can take most of them and each written answer takes one.",
+    steps: [{ label: "Make an OpenRouter account", url: "https://openrouter.ai/sign-up" }],
+  },
+  // Free ones are seldom in the part of the list that is asked for.
+  always: [{ id: FREE_MODELS, name: "Free models, picked by OpenRouter" }],
   // The whole list has hundreds.
   list: "/models?sort=most-popular&output_modalities=text&limit=80", writes: /./, first: ["~google/gemini-flash-latest", "google/gemini-3.8-flash"], thinking: (effort) => ({ reasoning: { effort } }),
 };

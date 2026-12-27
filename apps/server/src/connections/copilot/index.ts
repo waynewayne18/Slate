@@ -109,6 +109,11 @@ export function copilotConnection({ secrets, data, program: source, env = proces
         id: "copilot", name: "GitHub Copilot", setup: "sign-in", ready: Boolean(name) && trouble?.kind !== "auth", waiting, ...(fetching === undefined ? {} : { fetching }),
         about: `Uses your GitHub Copilot plan, including the free ones. What Snow Study asks counts towards your monthly allowance, which is small on the free plans and GitHub may train AI on it unless you turn that off in your Copilot settings. GitHub's page asks you to let in GitHub Copilot CLI, the program Snow Study uses, with wide access to your account. Snow Study uses it only for Copilot and keeps the sign-in on this computer.${program.path ? "" : ` It downloads that program from GitHub when you continue, which is about ${SIZE}.`} Snow Study isn't made or endorsed by GitHub.`,
         plan: { name: "GitHub Copilot plan", usageUrl: "https://github.com/settings/copilot" },
+        // https://docs.github.com/en/copilot/get-started/plans
+        free: {
+          gives: "A small allowance each month. Students can get GitHub's student plan for free as well.",
+          steps: [{ label: "Make a GitHub account", url: "https://github.com/signup" }, { label: "Turn on Copilot Free", url: "https://github.com/copilot" }],
+        },
         help: { label: "Get Copilot free as a student", url: "https://docs.github.com/en/copilot/how-tos/copilot-on-github/set-up-copilot/enable-copilot/set-up-for-students" },
         detail: fetching !== undefined ? "Downloading GitHub's program. Your browser opens when it's here." : waiting ? "Finish signing in on the page that opened in your browser. When it tells you to go back to your terminal, come back here."
           : name ? trouble?.message ?? `Signed in as ${name}`

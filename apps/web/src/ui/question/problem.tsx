@@ -17,7 +17,7 @@ export function ProblemNotice({ problem, children }: { problem: Problem; childre
 
 /** Said before a student starts something they couldn't finish. */
 export const MissingAi = () => useAi().missing && <ConnectAi>Written answers are marked by your AI, and none is connected yet.</ConnectAi>;
-export const ConnectAi = ({ children }: { children: string }) => <Notice><div className="row"><span className="grow">{children}</span><ToSettings>Connect an AI</ToSettings></div></Notice>;
+export const ConnectAi = ({ children }: { children: string }) => <Notice><div className="row"><span className="grow">{children} There are free ones.</span><ToSettings>Connect an AI</ToSettings></div></Notice>;
 
 /** The topic's own settings when there is a topic, so that its sidebar stays. */
 function ToSettings({ children }: { children: string }) {

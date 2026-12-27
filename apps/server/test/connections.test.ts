@@ -15,7 +15,7 @@ it("offers Claude Code only to someone who switched it on", async () => {
   const connections = createConnections({ secrets: new MemorySecrets(), data, claudeCode: false });
   const ids = (await connections.list()).map((c) => c.id);
   // npm has no Copilot program for a few systems.
-  expect(ids).toEqual(["chatgpt", ...(installedByNpm() ? ["copilot"] : []), "openrouter", "claude-api", "gemini", "kimi", "openai", "deepseek"]);
+  expect(ids).toEqual(["chatgpt", "openrouter", ...(installedByNpm() ? ["copilot"] : []), "claude-api", "gemini", "kimi", "openai", "deepseek"]);
   // A copy that can fetch the program offers Copilot without having it.
   const fetching = createConnections({ secrets: new MemorySecrets(), data, claudeCode: false, copilotProgram: { version: "1", url: "http://127.0.0.1:1/", integrity: "" } });
   expect((await fetching.list()).map((c) => c.id)).toContain("copilot");

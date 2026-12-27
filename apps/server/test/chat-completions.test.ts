@@ -11,11 +11,14 @@ type Answer = (url: string) => Response;
 /** What the company sends back, one entry for each request. The last one is used again. */
 let replies: Answer[], sent: { url: string; authorization: string | null; body: Json }[], secrets: MemorySecrets;
 let listed: Json[];
-beforeEach(() => { replies = [says("Hello")]; sent = []; secrets = new MemorySecrets(); listed = [{ id: "kimi-k3.1-pro" }]; });
+/** What OpenRouter says about the student's account. */
+let account: Json | undefined;
+beforeEach(() => { replies = [says("Hello")]; sent = []; secrets = new MemorySecrets(); listed = [{ id: "kimi-k3.1-pro" }]; account = undefined; });
 
 const network: typeof fetch = async (input, init) => {
   const url = String(input);
   if (url.includes("/models")) { if (new Headers(init?.headers).get("authorization") !== `Bearer ${key}`) return failure(401, {})(url); return Response.json({ object: "list", data: listed }); }
+  if (url.endsWith("/key")) return account ? Response.json({ data: account }) : failure(500, {})(url);
   sent.push({ url, authorization: new Headers(init?.headers).get("authorization"), body: JSON.parse(String(init?.body)) as Json });
   return (replies.length > 1 ? replies.shift()! : replies[0]!)(url);
 };
@@ -98,6 +101,8 @@ describe("what goes wrong", () => {
     ["a bad key, as Google says it", () => Response.json([{ error: { code: 400, status: "INVALID_ARGUMENT", message: "API key not valid. Please pass a valid API key." } }], { status: 400 }), "auth", /didn't accept your key/, 1],
     ["no credit, as Kimi says it", failure(429, { type: "exceeded_current_quota_error", message: "private" }), "limit", /run out of credit.*platform\.kimi\.ai/, 1],
     ["no credit, as OpenRouter says it", failure(402, { code: 402, message: "private" }), "limit", /run out of credit/, 1],
+    ["today's free requests used up", failure(429, { code: 429, message: "Rate limit exceeded: free-models-per-day. Add 10 credits to unlock more" }), "limit", /all of today's free requests/, 1],
+    ["free models that the account doesn't allow", failure(404, { code: 404, message: "No endpoints found matching your data policy (Free model publication)" }), "missing", /settings\/privacy/, 1],
     ["too many requests", failure(429, { type: "rate_limit_reached_error" }), "limit", /limit of your Kimi account/, 3],
     ["a long wait", failure(429, {}, { "retry-after": "3600" }), "limit", /limit of your Kimi account/, 1],
     ["a missing model", failure(404, { type: "resource_not_found_error" }), "missing", /can't use this model/, 1],
@@ -141,13 +146,30 @@ describe("OpenRouter's sign-in", () => {
     expect(sent[0]).toMatchObject({ url: "https://openrouter.ai/api/v1/auth/keys", authorization: null, body: { code: "c", code_challenge_method: "S256" } });
     const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(sent[0]!.body.code_verifier)));
     expect(Buffer.from(hash).toString("base64url")).toBe(from.searchParams.get("code_challenge"));
-    await vi.waitFor(async () => expect(await router.info()).toMatchObject({ ready: true, waiting: false, detail: "Signed in", models: [{ id: "~google/gemini-flash-latest" }, { id: "openrouter/free" }, { id: "moonshotai/kimi" }, { id: "z-ai/glm" }] }));
+    await vi.waitFor(async () => expect(await router.info()).toMatchObject({ ready: true, waiting: false, detail: "Signed in.", models: [{ id: "~google/gemini-flash-latest" }, { id: "openrouter/free" }, { id: "moonshotai/kimi" }, { id: "z-ai/glm" }] }));
     replies = [says("Hello")];
     expect(await (await router.open()).text({ system: "s", prompt: "p", effort: "low" })).toBe("Hello");
     expect(sent[1]).toMatchObject({ authorization: `Bearer ${key}`, body: { model: "~google/gemini-flash-latest", reasoning: { effort: "low" } } });
     await router.disconnect();
     expect(await router.info()).toMatchObject({ ready: false, detail: expect.stringContaining("delete Snow Study's key") as string });
     expect(secrets.values.size).toBe(0);
+  });
+  it("starts someone without credit on the free models and says how many requests are left", async () => {
+    account = { is_free_tier: true, free_model_daily_requests: { limit: 50, used: 13, remaining: 37 } };
+    secrets.values.set("openrouter", key);
+    const { detail, models } = await router.info();
+    expect(detail).toBe("Signed in. 37 of 50 free requests left today.");
+    expect(models.map((m) => m.id)).toEqual(["openrouter/free", "~google/gemini-flash-latest", "moonshotai/kimi", "z-ai/glm"]);
+    await (await router.open()).text({ system: "s", prompt: "p" });
+    await (await router.open("z-ai/glm")).text({ system: "s", prompt: "p" });
+    expect(sent.map(({ body }) => body.model)).toEqual(["openrouter/free", "z-ai/glm"]);
+  });
+  it("starts someone with credit on a paid model, even when OpenRouter says nothing about today", async () => {
+    account = { is_free_tier: false, free_model_daily_requests: null };
+    secrets.values.set("openrouter", key);
+    expect(await router.info()).toMatchObject({ detail: "Signed in.", models: [{ id: "~google/gemini-flash-latest" }, { id: "openrouter/free" }, {}, {}] });
+    await (await router.open()).text({ system: "s", prompt: "p" });
+    expect(sent[0]).toMatchObject({ body: { model: "~google/gemini-flash-latest" } });
   });
   it("connects nothing when OpenRouter turns the code down", async () => {
     const from = await page();
