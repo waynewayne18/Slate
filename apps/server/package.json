@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "tsx watch src/main.ts",
     "start": "tsx src/main.ts",
-    "try-ai": "tsx scripts/try-ai.ts"
+    "try-ai": "tsx scripts/try-ai.ts",
+    "measure-ai": "tsx scripts/measure-ai.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.25.0",
