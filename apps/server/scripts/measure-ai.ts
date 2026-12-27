@@ -17,6 +17,8 @@ mkdirSync(out, { recursive: true });
 // The sample topics of the preview serve as material. They were written for Snow Study.
 const { samples, databases } = await import("../../preview/src/samples/index.ts" as string), { sourceText } = await import("../../preview/src/sample.ts" as string);
 const networks = samples[0].categories, text = (categories: unknown[]) => categories.map(sourceText).join("\n\n\n");
+/** Dollars for a million tokens: new to it, read again, and written. https://platform.claude.com/docs/en/about-claude/pricing */
+const PRICES: Record<string, [number, number, number]> = { haiku: [0.125, 0.01, 0.5], sonnet: [2.5, 0.1, 10], opus: [5, 0.2, 20] };
 const MATERIAL: Record<string, string> = { short: text([networks[2]]), medium: text(networks), long: text([...samples, databases].flatMap((s: { categories: unknown[] }) => s.categories)) };
 
 /** Another program can stand in for Claude Code, to try this script without an AI. */
@@ -91,7 +93,7 @@ async function likeTheApp(run: string, ai: AiProvider, material: string): Promis
   for (const card of cards.slice(0, 3)) console.log(`CARD ${card.front} => ${card.back}`);
 }
 
-/** The same in a chat that has all of it in one conversation, as with any chatbot. What was said so far is marked for reuse, which is the cheapest a chat can be. */
+/** The same in a chat that has all of it in one conversation, as with any chatbot. Nothing that was said before is reused here, so report() also works out what it would cost if all of it were. */
 async function likeAChat(ai: AiProvider, material: string): Promise<void> {
   let past = `Here are my lecture notes:\n\n${material}`;
   const say = async (job: string, text: string) => {
@@ -108,14 +110,19 @@ async function likeAChat(ai: AiProvider, material: string): Promise<void> {
 
 function report(run: string): void {
   if (!existsSync(log)) return;
-  const jobs = new Map<string, number[]>();
+  const jobs = new Map<string, number[]>(), prompts: number[] = [];
   for (const line of readFileSync(log, "utf8").trim().split("\n").map((l) => JSON.parse(l))) {
-    if (line.run !== run) continue;
-    const u = line.usage ?? {}, row = jobs.get(line.job) ?? [0, 0, 0, 0, 0, 0, 0];
-    [1, u.input_tokens ?? 0, u.cache_creation_input_tokens ?? 0, u.cache_read_input_tokens ?? 0, u.output_tokens ?? 0, u.server_tool_use?.web_search_requests ?? 0, line.usd ?? 0].forEach((n, i) => { row[i]! += n; });
-    jobs.set(line.job, row);
+    const { input_tokens: input = 0, cache_creation_input_tokens: written = 0, cache_read_input_tokens: read = 0, output_tokens: output = 0 } = line.usage ?? {};
+    // Claude Code can say twice that it is done. The second time it has used nothing.
+    if (line.run !== run || !(line.usd || output)) continue;
+    // A search is done by another model for Claude Code, so it is only counted there.
+    const searches = (Object.values(line.models ?? {}) as { webSearchRequests?: number }[]).reduce((n, model) => n + (model.webSearchRequests ?? 0), 0);
+    jobs.set(line.job, (jobs.get(line.job) ?? [0, 0, 0, 0, 0, 0, 0]).map((n, i) => n + [1, input, written, read, output, searches, line.usd ?? 0][i]!));
+    prompts.push(input + written + read);
   }
   console.log("requests | input | cache write | cache read | output | searches | usd | job");
   for (const [job, row] of jobs) console.log([...row.slice(0, 6), row[6]!.toFixed(4), job].join(" | "));
-  console.log(`total usd ${[...jobs.values()].reduce((n, row) => n + row[6]!, 0).toFixed(4)}`);
+  const sum = (i: number) => [...jobs.values()].reduce((n, row) => n + row[i]!, 0), [fresh, again, reply] = PRICES[run.replace("chat-", "").split(":")[0]!]!, last = prompts.at(-1) ?? 0;
+  console.log(`total usd ${sum(6).toFixed(4)}`);
+  if (run.startsWith("chat-")) console.log(`with everything said before reused, usd ${((last * fresh + (prompts.reduce((n, p) => n + p, 0) - last) * again + sum(4) * reply) / 1e6).toFixed(4)}`);
 }
