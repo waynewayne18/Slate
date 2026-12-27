@@ -18,8 +18,8 @@ export function settingsRoutes(app: FastifyInstance, snow: Api): void {
   app.post("/api/perry/reading", async (_request, reply) => { await snow.noteReading(); return reply.send(); });
   app.get("/api/snow-md", () => snow.snowMd());
   app.put("/api/snow-md", (request, reply) => { const { text } = check(SnowMdText, request.body); return slowly(reply, () => snow.saveSnowMd(text)); });
-  app.post("/api/snow-md/suggestion", (_request, reply) => slowly(reply, () => snow.suggestion()));
-  app.post("/api/snow-md/suggestion/answer", (request, reply) => { const { accept } = check(z.object({ accept: z.boolean() }), request.body); return slowly(reply, () => snow.settleSuggestion(accept)); });
+  app.post("/api/snow-md/learned", (_request, reply) => slowly(reply, () => snow.learned()));
+  app.post("/api/snow-md/unlearn", (request, reply) => { const { line } = check(z.object({ line: z.string().max(10_000) }), request.body); return slowly(reply, () => snow.unlearn(line)); });
   app.get("/api/connections", () => snow.connections());
   app.post("/api/connections/:connection/connect", (request) => snow.connect(connectionOf(request), check(Key, request.body).key));
   app.post("/api/connections/:connection/disconnect", async (request, reply) => { await snow.disconnect(connectionOf(request)); return reply.send(); });

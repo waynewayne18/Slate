@@ -1,11 +1,14 @@
 .revise { --top: var(--topbar); --space: clamp(12px, 3vw, 32px); display: grid; grid-template-columns: minmax(0, 1fr); }
 .revise[data-columns="2"] { grid-template-columns: minmax(0, 1fr) clamp(350px, 34%, 420px); }
 .revise[data-columns="3"] { grid-template-columns: minmax(200px, 2fr) minmax(0, 824px) minmax(0, 1fr) clamp(380px, 26vw, 460px); }
+.revise.alone[data-columns="2"] { grid-template-columns: minmax(0, 1fr); }
+.revise.alone[data-columns="3"] { grid-template-columns: minmax(200px, 1fr) minmax(0, 824px) minmax(0, 1fr); }
 .revise-notes { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-content: start; justify-items: center; padding: clamp(16px, 4vw, 40px) var(--space) 80px; }
 .revise-notes > * { width: 100%; max-width: 760px; }
 
 /* The tutor stays in view and keeps its own scroll. Its box ends at the bottom of the window even before the page is scrolled. */
 .revise-side { grid-column: -2; background: var(--panel); border-left: var(--px) solid var(--line); }
+.revise-side { animation: revise-side var(--move); } @keyframes revise-side { from { opacity: 0; transform: translateX(40px); } }
 .revise-side > div { position: sticky; top: var(--top); height: calc(100dvh - var(--above)); }
 .revise-drawer { width: min(440px, 100%); max-width: none; height: 100dvh; max-height: none; margin: 0 0 0 auto; padding: 0; border: 0; border-left: var(--px) solid var(--line); background: var(--panel); color: var(--ink); overflow: hidden; }
 .revise-drawer[open] { animation: revise-drawer var(--move); } @keyframes revise-drawer { from { transform: translateX(100%); } }
@@ -18,6 +21,8 @@
 
 .revise-bar { position: sticky; top: var(--top); z-index: 5; display: flex; align-items: center; gap: 12px; padding: 8px 0; background: var(--ground); border-bottom: var(--px) solid var(--line); }
 .revise-bar .btn { flex: none; padding-block: 3px; }
+.revise-opener { margin-left: auto; }
+.revise > .revise-opener { position: sticky; top: calc(var(--top) + 40px); align-self: start; justify-self: end; margin: 40px var(--space) 0 0; padding-block: 3px; }
 .revise-picker { position: relative; flex: 0 1 auto; min-width: 0; margin-right: auto; display: flex; align-items: center; gap: 8px; min-height: 38px; }
 .revise-picker:hover { color: var(--ahead-text); }
 .revise-picker strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 var(--text)/1.4 var(--pixel); } .revise-picker strong span { margin-right: 0.6em; color: var(--ahead-text); }

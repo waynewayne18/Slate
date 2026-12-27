@@ -1,9 +1,8 @@
-import type { Rewrite, SnowMd, TopicDetail } from "@snow/shared";
+import { withLine, type Rewrite, type SnowMd, type TopicDetail } from "@snow/shared";
 import { useApi } from "../../app/api-context.tsx";
 import { problemOf, type Problem } from "../../app/problem.ts";
 import { useKept } from "../../app/use-kept.ts";
 import { useRewrites } from "../../app/use-rewrites.ts";
-import { withLine } from "./line.ts";
 import { useSnowDraft } from "./use-draft.ts";
 
 type What = Rewrite["what"];

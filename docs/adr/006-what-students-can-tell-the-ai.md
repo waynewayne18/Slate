@@ -16,7 +16,7 @@ Snow Study runs on the student's own computer, with the student's own AI. Nobody
 - Code looks first: it removes hidden characters, and refuses text that is too long or holds a key or password before anything is sent. Then the AI judges the rest. Only text that passed is used, and it is checked again after each change.
 - What passed goes along as the student's wishes, below Snow Study's own rules. Only requests that write, mark or explain something get it. The check itself never does.
 - The AI has no tools for files, programs or settings, and the screens never run what it writes. So the most that a trick can change is words.
-- Ratings change what is asked of the AI. They don't train a model. Snow Study suggests a line for `snow.md` when it sees a pattern, and the student decides.
+- Ratings change what is asked of the AI. They don't train a model. When the AI sees a pattern, Snow Study adds a line to `snow.md`, after the same check. The student sees each of these lines and can undo it, and there are never more than eight. Up to 1.9 it only suggested the line. All of this stays on the student's computer. A database of everybody's ratings was the other option, and would have needed accounts, consent and somebody to look after the data.
 - Each part that learns can be switched off in Settings.
 
 ## Options considered

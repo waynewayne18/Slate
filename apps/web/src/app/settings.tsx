@@ -2,7 +2,7 @@ import { createContext, use, useCallback, useEffect, useLayoutEffect, useState, 
 import { Colors, defaultSettings, type Settings } from "@snow/shared";
 import { useApi } from "./api-context.tsx";
 
-interface Value { settings: Settings; change: (patch: Partial<Settings>) => void; reload: () => void; error?: string }
+interface Value { settings: Settings; change: (patch: Partial<Settings>) => void; reload: () => void; /** Whether these are the saved ones. */ ready: boolean; error?: string }
 const Context = createContext<Value | null>(null);
 
 export function SettingsProvider({ children }: { children: ReactNode }) {
@@ -12,8 +12,8 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     const { theme, colors } = document.documentElement.dataset;
     return { ...defaultSettings, theme: theme === "light" ? "light" : "dark", colors: Colors.catch(defaultSettings.colors).parse(colors) };
   });
-  const [error, setError] = useState<string>();
-  const load = useCallback(() => api.settings().then(setSettings), [api]);
+  const [error, setError] = useState<string>(), [ready, setReady] = useState(false);
+  const load = useCallback(() => api.settings().then((saved) => { setSettings(saved); setReady(true); }), [api]);
   const reload = useCallback(() => { load().then(() => setError(undefined), (e: Error) => setError(e.message)); }, [load]);
   useEffect(reload, [reload]);
   // Before the other effects, because a picture that is painted by one of them reads its colours from the page.
@@ -28,7 +28,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     // If it can't be saved, the screen goes back to what is saved and says why.
     api.saveSettings(patch).then(() => setError(undefined), (e: Error) => { setError(e.message); load().catch(() => undefined); });
   };
-  return <Context value={{ settings, change, reload, ...(error ? { error } : {}) }}>{children}</Context>;
+  return <Context value={{ settings, change, reload, ready, ...(error ? { error } : {}) }}>{children}</Context>;
 }
 export function useSettings(): Value {
   const value = use(Context);

@@ -2,6 +2,7 @@ import { useRef } from "react";
 import { flushSync } from "react-dom";
 import type { BuildStatus, Folder, TopicSummary } from "@snow/shared";
 import { isWaiting, usePrepare } from "../features/prepare.tsx";
+import { useBare } from "../features/flashcards/use-bare.ts";
 import { pages } from "../features/pages.ts";
 import { tabs, type TabProps } from "../features/tabs.ts";
 import { Await, Blocks, Icon, Notice } from "../ui/index.tsx";
@@ -25,7 +26,7 @@ const NONE: [TopicSummary[], Folder[]] = [[], []];
 /** One topic: the sidebar, how far its preparation has got, and the tab that is open. The pages that aren't about one topic open here too, so the sidebar stays. */
 export function Workspace({ topic, tab: tabId }: { topic: string; tab: string }) {
   const api = useApi(), { settings } = useSettings();
-  const edge = useEdge();
+  const edge = useEdge(), [bare] = useBare();
   const opener = useRef<HTMLButtonElement>(null), main = useRef<HTMLElement>(null);
   // Perry can have added something since the last tab.
   const load = useLoad(() => api.topic(topic), topic, tabId), detail = load.data;
@@ -42,7 +43,7 @@ export function Workspace({ topic, tab: tabId }: { topic: string; tab: string })
   };
   const choose = () => { edge.change(false); main.current?.focus(); };
   const progress = running && <Underway build={detail.build} />;
-  return <div className={settings.sidebarLocked ? "workspace locked" : "workspace"}>
+  return <div className={settings.sidebarLocked && !(bare && open === "flashcards") ? "workspace locked" : "workspace"}>
     <Sidebar topic={topic} tab={open} topics={topics} folders={folders} edge={edge} opener={opener} onChoose={choose}>{progress}</Sidebar>
     <main ref={main} tabIndex={-1}>
       <div className="topbar">

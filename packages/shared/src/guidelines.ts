@@ -6,6 +6,9 @@ export interface Guideline { title: string; rule: string; /** Going against it i
 
 /** The most that snow.md can hold. It goes along with every request, so its length is paid for each time, and an AI follows a short page better than a long one. */
 export const SNOW_MD_MAX = 6000;
+/** snow.md with one more line at its end, or without one of its lines. */
+export const withLine = (text: string, line: string) => [text.trimEnd(), line].filter(Boolean).join("\n");
+export const withoutLine = (text: string, line: string) => { const lines = text.split("\n"), at = lines.lastIndexOf(line); return at < 0 ? text : [...lines.slice(0, at), ...lines.slice(at + 1)].join("\n").trimEnd(); };
 /** The most that one request in "Customise your agent directly" can hold. */
 export const CHANGE_MAX = 1000;
 

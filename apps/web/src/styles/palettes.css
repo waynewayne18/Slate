@@ -2,6 +2,7 @@
  * The pairs of colours a student can choose from, each for light and for dark mode.
  * "learned" is what the student knows, and "ahead" is what is still to come. Each has a fill, a darker edge for it, text and a wash for backgrounds.
  * "on" is for what stands on a fill: black, unless the fill is too dark for that. "lift" is how much white a button gains under the mouse.
+ * The calm ones at the end are for long sessions. They also soften the page itself, which the rest take from tokens.css.
  * test/palettes.test.ts holds every pair to the contrast that text and shapes need, and checks that colour-blind students can tell the two apart.
  */
 @property --learned { syntax: "<color>"; inherits: true; initial-value: #ff4fa0; }
@@ -43,4 +44,53 @@
 [data-colors="darkred-gold"] {
   --learned: light-dark(#9a1220, #bb1521); --learned-deep: light-dark(#640711, #820c15); --learned-text: light-dark(#9a1220, #ff7f79); --learned-wash: light-dark(#fbe7e6, #240606); --on-learned: #fff; --lift: 6%;
   --ahead: light-dark(#c28a10, #ffcf47); --ahead-deep: light-dark(#8a6000, #bd9312); --ahead-text: light-dark(#805600, #ffd768); --ahead-wash: light-dark(#fbeed4, #1a1300);
+}
+
+[data-colors="sand-denim"] {
+  --learned: light-dark(#a67c45, #d0ae7c); --learned-deep: light-dark(#77572c, #967a50); --learned-text: light-dark(#73511f, #d6b78a); --learned-wash: light-dark(#f1e4cf, #2c2417);
+  --ahead: light-dark(#56759c, #7492ba); --ahead-deep: light-dark(#3b5472, #4d678a); --ahead-text: light-dark(#3f5f86, #9db5d4); --ahead-wash: light-dark(#e2e8f0, #1c232d); --on-ahead: light-dark(#fff, #000); --lift: 6%;
+}
+:root[data-colors="sand-denim"] {
+  --ground: light-dark(#f7f3ec, #1a1815); --panel: light-dark(#efe9df, #22201c); --raise: light-dark(#e4dccf, #2f2c27); --line: light-dark(#cfc5b5, #403c35);
+  --ink: light-dark(#26221c, #ebe6dc); --soft: light-dark(#5f574b, #b3ab9d);
+}
+[data-colors="sage-clay"] {
+  --learned: light-dark(#6a8f69, #96b894); --learned-deep: light-dark(#48684a, #668665); --learned-text: light-dark(#406143, #a3c3a1); --learned-wash: light-dark(#dfebdc, #1d2a1e);
+  --ahead: light-dark(#a8583f, #bf7259); --ahead-deep: light-dark(#793b28, #87492f); --ahead-text: light-dark(#8c452f, #dca08a); --ahead-wash: light-dark(#f4e3db, #2d1e18); --on-ahead: light-dark(#fff, #000); --lift: 6%;
+}
+:root[data-colors="sage-clay"] {
+  --ground: light-dark(#f3f5ef, #161a17); --panel: light-dark(#e9ede4, #1d221e); --raise: light-dark(#dce2d5, #2a302b); --line: light-dark(#c2cbb9, #3a423b);
+  --ink: light-dark(#1f2520, #e3e9e2); --soft: light-dark(#525c51, #a6b0a5);
+}
+[data-colors="plum-mist"] {
+  --learned: light-dark(#84587f, #ab7ba6); --learned-deep: light-dark(#5e3b5a, #7a5276); --learned-text: light-dark(#764a71, #cda3c8); --learned-wash: light-dark(#efe2ed, #2a1e29); --on-learned: light-dark(#fff, #000); --lift: 6%;
+  --ahead: light-dark(#6590a0, #92bac8); --ahead-deep: light-dark(#446773, #628592); --ahead-text: light-dark(#38606f, #a0c5d2); --ahead-wash: light-dark(#dfebef, #1a2529);
+}
+:root[data-colors="plum-mist"] {
+  --ground: light-dark(#f4f3f6, #18171b); --panel: light-dark(#ebe9ef, #201e24); --raise: light-dark(#dfdce6, #2d2a32); --line: light-dark(#c7c3d1, #3e3a45);
+  --ink: light-dark(#24212a, #e7e4eb); --soft: light-dark(#595463, #aca6b5);
+}
+[data-colors="rose-stone"] {
+  --learned: light-dark(#b56a78, #d497a1); --learned-deep: light-dark(#854655, #9b616c); --learned-text: light-dark(#86404f, #dfa8b1); --learned-wash: light-dark(#f5e1e4, #2d1d20);
+  --ahead: light-dark(#675f5a, #857b75); --ahead-deep: light-dark(#453f3b, #5b534e); --ahead-text: light-dark(#554d48, #b9aea7); --ahead-wash: light-dark(#e9e4e0, #272321); --on-ahead: light-dark(#fff, #000); --lift: 6%;
+}
+:root[data-colors="rose-stone"] {
+  --ground: light-dark(#f6f3f2, #1a1818); --panel: light-dark(#eeeae8, #211f1f); --raise: light-dark(#e2dcd9, #2e2b2b); --line: light-dark(#cdc4c0, #3f3b3b);
+  --ink: light-dark(#282221, #ece5e4); --soft: light-dark(#5e5553, #b2a9a7);
+}
+[data-colors="wheat-pine"] {
+  --learned: light-dark(#a3823a, #d3b873); --learned-deep: light-dark(#755a20, #98814a); --learned-text: light-dark(#6d5419, #d8bf7e); --learned-wash: light-dark(#f2e7c9, #2a2414);
+  --ahead: light-dark(#3f6f5f, #5c917e); --ahead-deep: light-dark(#28493e, #3d6556); --ahead-text: light-dark(#2f5c4d, #8dbba9); --ahead-wash: light-dark(#dcebe5, #172620); --on-ahead: light-dark(#fff, #000); --lift: 6%;
+}
+:root[data-colors="wheat-pine"] {
+  --ground: light-dark(#f5f4ec, #171814); --panel: light-dark(#ecebdf, #1e201a); --raise: light-dark(#e0dfd0, #2b2d26); --line: light-dark(#c9c8b4, #3b3e34);
+  --ink: light-dark(#22231c, #e8e8dd); --soft: light-dark(#575a4b, #adaf9f);
+}
+[data-colors="silver-steel"] {
+  --learned: light-dark(#7f8896, #ccd1d8); --learned-deep: light-dark(#59616d, #8e949d); --learned-text: light-dark(#4d5561, #ccd1d8); --learned-wash: light-dark(#e4e7ec, #26292e);
+  --ahead: light-dark(#414a58, #7d8898); --ahead-deep: light-dark(#272e39, #566070); --ahead-text: light-dark(#3b4452, #a5b0c0); --ahead-wash: light-dark(#dfe3e9, #1e242c); --on-ahead: light-dark(#fff, #000); --lift: 6%;
+}
+:root[data-colors="silver-steel"] {
+  --ground: light-dark(#f3f4f6, #17191c); --panel: light-dark(#eaecef, #1f2125); --raise: light-dark(#dee1e6, #2b2e33); --line: light-dark(#c6cad2, #3c4047);
+  --ink: light-dark(#1f2329, #e5e7ea); --soft: light-dark(#535a66, #a7acb5);
 }

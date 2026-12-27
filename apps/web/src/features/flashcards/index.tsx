@@ -16,6 +16,7 @@ import { AllCards } from "./all-cards.tsx";
 import { groupCards, inOrder } from "./cards.ts";
 import { Deck } from "./deck.tsx";
 import { CardList } from "./list.tsx";
+import { useBare } from "./use-bare.ts";
 import { useMouse } from "./use-mouse.ts";
 import "./flashcards.css";
 
@@ -33,27 +34,28 @@ export function Flashcards({ topic, reload }: TabProps) {
   const ratings = useRatings();
   /** One with a thumbs down stays until the student moves on, so that they can say why. */
   const wanted = (one: Card) => one.id === card || ratings?.of("cards", one.id)?.good !== false;
+  const [bare, setBare] = useBare(), alone = bare && view === "deck" && Boolean(load.data?.length);
   const [saved, setSaved] = useState(false), list = useSideList();
   const mix = (cards: readonly Card[]) => shuffle(cards, Math.random).map((c) => c.id);
   const download = useAction(async () => { saveFile(await api.exportCards(topic.id)); setSaved(true); });
 
-  return <div {...useMouse()}><Page title="Flashcards" actions={load.data?.length ? <><SideListButton list={list}>All flashcards</SideListButton><MoreButton key={category} topic={topic} reload={reload} what="cards" category={category} /><Button icon="download" title="For Anki, Quizlet or Excel" disabled={download.busy} onClick={download.run}>Download</Button></> : null}>
-    <MoreNews topic={topic} reload={reload} here="cards" />
+  return <div {...useMouse()} className={alone ? "flashcards-bare" : undefined}><Page title="Flashcards" actions={load.data?.length && !alone ? <><SideListButton list={list}>All flashcards</SideListButton><MoreButton key={category} topic={topic} reload={reload} what="cards" category={category} /><Button icon="download" title="For Anki, Quizlet or Excel" disabled={download.busy} onClick={download.run}>Download</Button></> : null}>
+    {!alone && <MoreNews topic={topic} reload={reload} here="cards" />}
     {download.error && <Notice role="alert">{download.error}</Notice>}
-    {saved && <Notice><div className="row"><span className="grow">Saved. In Anki open it with File and then Import. For Quizlet open it in Excel and copy both columns into Import.</span><Button look="quiet" icon="close" aria-label="Close this message" onClick={() => setSaved(false)} /></div></Notice>}
+    {saved && !alone && <Notice><div className="row"><span className="grow">Saved. In Anki open it with File and then Import. For Quizlet open it in Excel and copy both columns into Import.</span><Button look="quiet" icon="close" aria-label="Close this message" onClick={() => setSaved(false)} /></div></Notice>}
     <Await load={load}>{(all) => {
       const cards = all.filter(wanted);
       const groups = groupCards(cards, topic.outline), one = groups.find((g) => g.id === category);
       const chosen = one ? [one] : groups, deck = chosen.flatMap((g) => g.cards);
       if (!deck.length) return <NotReady topic={topic} reload={reload} what="flashcards" />;
       return <>
-        <div className="flashcards-choices">
+        {!alone && <div className="flashcards-choices">
           {groups.length > 1 && <select className="field" aria-label="Category" value={one?.id ?? ""} onChange={(e) => change({ category: e.target.value, card: "" })}><option value="">All categories</option>{groups.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}</select>}
           {view === "deck" && <Button icon="shuffle" aria-pressed={!!order} onClick={() => change({ order: order ? undefined : mix(cards), card: "" })}>Shuffle</Button>}
           <Choice legend="View" options={VIEWS} value={view} onChange={(next) => change({ view: next })} />
-        </div>
-        <CardList topic={topic} reload={reload} list={list} groups={chosen} shuffled={order && inOrder(deck, order)} current={view === "deck" ? card : ""} category={category} onGo={(id) => change({ view: "deck", card: id })} onRefresh={() => change({ view: "deck", order: mix(cards), card: "" })} />
-        {view === "deck" ? <Deck cards={order ? inOrder(deck, order) : deck} current={card} onShow={(id) => change({ card: id })} /> : <AllCards groups={chosen} />}
+        </div>}
+        {!alone && <CardList topic={topic} reload={reload} list={list} groups={chosen} shuffled={order && inOrder(deck, order)} current={view === "deck" ? card : ""} category={category} onGo={(id) => change({ view: "deck", card: id })} onRefresh={() => change({ view: "deck", order: mix(cards), card: "" })} />}
+        {view === "deck" ? <Deck alone={alone} onAlone={setBare} cards={order ? inOrder(deck, order) : deck} current={card} onShow={(id) => change({ card: id })} /> : <AllCards groups={chosen} />}
       </>;
     }}</Await>
   </Page></div>;

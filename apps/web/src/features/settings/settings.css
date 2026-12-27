@@ -1,7 +1,6 @@
 .settings { display: grid; gap: 40px 56px; }
 .settings-column { display: grid; grid-template-columns: minmax(0, 1fr); gap: 48px; align-content: start; } .settings-column > section { display: grid; gap: 20px; }
 @media (min-width: 1000px) { .settings { grid-template-columns: minmax(0, 1fr) 380px; } }
-.color-pairs { display: grid; grid-template-columns: repeat(3, 1fr); } .color-pairs legend .soft { margin-left: 8px; font-weight: 400; } .choice.color-pairs label { justify-content: center; padding: 8px; }
 
 /* Its own margin would set the button in from the words. */
 .updates { justify-items: start; } .updates .switch { width: 100%; } .updates > .btn { margin-left: var(--px); } .updates [role="status"]:empty { display: none; }

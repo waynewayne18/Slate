@@ -158,8 +158,8 @@ export function createSnow({ files, connections, readUpload, makePdf, findImage,
 
     snowMd: () => snowMd.get(),
     saveSnowMd: (text) => snowMd.save(text, getProvider),
-    suggestion: async () => { const { ratings: rated, suggestions } = await settings.get(); return rated && suggestions ? learner.suggestion() : null; },
-    settleSuggestion: (accept) => learner.settle(accept),
+    learned: async () => { const { ratings: rated, suggestions } = await settings.get(); return learner.lines(rated && suggestions); },
+    unlearn: (line) => learner.unlearn(line),
 
     settings: () => settings.get(),
     saveSettings: (change) => settings.update(change),

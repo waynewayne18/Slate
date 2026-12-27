@@ -1,9 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createSnow, MemoryFiles } from "@snow/core";
-import { inUse, type Api, type Rate } from "@snow/shared";
+import { inUse, SnowError, type Api, type Rate } from "@snow/shared";
 import { review, reviewed, ReviewReply } from "../src/content/review.ts";
 import { CardsReply, QuestionsReply } from "../src/content/schemas.ts";
-import { SuggestionReply } from "../src/feedback/learn.ts";
+import { CheckReply } from "../src/customise/check.ts";
+import { PatternReply } from "../src/feedback/learn.ts";
 import { FakeAi } from "./fake-ai.ts";
 
 let ai: FakeAi, snow: Api, topic: string;
@@ -85,44 +86,73 @@ describe("thumbs up and down", () => {
   });
 });
 
-describe("a suggestion for snow.md", () => {
-  const rateFive = async () => { for (const [i, item] of [...await snow.questions(topic), ...await snow.cards(topic)].slice(0, 5).entries()) await snow.rate(topic, { what: i < 4 ? "questions" : "cards", id: item.id, good: false, why: "easy" }); };
-  beforeEach(async () => { await build(); ai.pattern = { line: "Ask harder\nquestions.", why: "Five were too easy." }; ai.calls = []; });
-  it("comes only after enough ratings, and waits for an answer without asking again", async () => {
+describe("what the agent learns for snow.md", () => {
+  const rateFive = async () => { for (const [i, item] of [...await snow.questions(topic), ...await snow.cards(topic)].slice(0, 5).entries()) { const rating = { what: i < 4 ? "questions" as const : "cards" as const, id: item.id }; await snow.rate(topic, { ...rating, good: null }); await snow.rate(topic, { ...rating, good: false, why: "easy" }); } };
+  const line = "Ask harder questions.", why = "Five were too easy.";
+  beforeEach(async () => { await build(); ai.pattern = { line: "Ask harder\nquestions.", why }; ai.calls = []; });
+  it("comes only after enough ratings, goes below what is there, and through the same check", async () => {
+    await snow.saveSnowMd("Short ones.");
+    ai.calls = [];
     await snow.rate(topic, { what: "cards", id: (await snow.cards(topic))[1]!.id, good: true });
-    expect(await snow.suggestion()).toBeNull();
+    expect(await snow.learned()).toEqual([]);
     expect(ai.calls).toEqual([]);
     await rateFive();
-    const suggested = { line: "Ask harder questions.", why: "Five were too easy." };
-    expect(await snow.suggestion()).toEqual(suggested);
-    expect(await snow.suggestion()).toEqual(suggested);
-    expect(ai.asked(SuggestionReply)).toHaveLength(1);
-    expect((await snow.snowMd()).inUse).toBe("");
+    expect(await snow.learned()).toEqual([{ line, why }]);
+    expect(await snow.learned()).toEqual([{ line, why }]);
+    expect(ai.asked(PatternReply)).toHaveLength(1);
+    expect(ai.asked(CheckReply)).toHaveLength(1);
+    expect(await snow.snowMd()).toMatchObject({ text: `Short ones.\n${line}`, inUse: `Short ones.\n${line}` });
   });
-  it("goes into snow.md only when the student says so, and through the same check", async () => {
+  it("can be undone without an AI, and then it doesn't come back", async () => {
     await snow.saveSnowMd("Short ones.");
-    await rateFive(); await snow.suggestion();
-    expect(await snow.settleSuggestion(true)).toMatchObject({ inUse: "Short ones.\nAsk harder questions." });
-    expect(await snow.suggestion()).toBeNull();
+    await rateFive(); await snow.learned();
+    ai.calls = [];
+    expect(await snow.unlearn(line)).toMatchObject({ text: "Short ones.", inUse: "Short ones." });
+    expect(ai.calls).toEqual([]);
+    expect(await snow.learned()).toEqual([]);
+    await rateFive(); await snow.learned();
+    expect(ai.asked(PatternReply).at(-1)!.prompt).toContain(`don't come back with them: "${line}"`);
   });
-  it("isn't made again once it was turned down", async () => {
-    await rateFive(); await snow.suggestion();
-    expect(await snow.settleSuggestion(false)).toMatchObject({ text: "" });
-    for (const { id } of await snow.cards(topic)) await snow.rate(topic, { what: "cards", id, good: null });
-    for (const q of await snow.questions(topic)) { await snow.rate(topic, { what: "questions", id: q.id, good: null }); await snow.rate(topic, { what: "questions", id: q.id, good: false }); }
-    for (const { id } of await snow.cards(topic)) await snow.rate(topic, { what: "cards", id, good: false });
-    await snow.suggestion();
-    expect(ai.asked(SuggestionReply).at(-1)!.prompt).toContain('don\'t suggest them again: "Ask harder questions."');
+  it("takes out only its own lines", async () => {
+    await snow.saveSnowMd("Short ones.");
+    expect(await snow.unlearn("Short ones.")).toMatchObject({ text: "Short ones." });
   });
-  it("stays away when it is turned off, or when there is no pattern", async () => {
+  it("counts a line that the student deletes by hand as undone", async () => {
+    await rateFive(); await snow.learned();
+    await snow.saveSnowMd("Short ones.");
+    expect(await snow.learned()).toEqual([]);
+    await rateFive(); await snow.learned();
+    expect(ai.asked(PatternReply).at(-1)!.prompt).toContain(line);
+  });
+  it("waits while snow.md has something to put right, and isn't used if it breaks a guideline", async () => {
+    ai.problems = [{ line: "Rude.", guideline: 1, why: "No." }];
+    await snow.saveSnowMd("Rude.");
+    await rateFive();
+    expect(await snow.learned()).toEqual([]);
+    expect((await snow.snowMd()).text).toBe("Rude.");
+    ai.problems = [];
+    await snow.saveSnowMd("Short ones.");
+    ai.problems = [{ line, guideline: 1, why: "No." }];
+    expect(await snow.learned()).toEqual([]);
+    expect(await snow.snowMd()).toEqual({ text: "Short ones.", inUse: "Short ones.", refused: [] });
+    expect(ai.asked(PatternReply)).toHaveLength(1);
+  });
+  it("keeps the newest eight", async () => {
+    for (let n = 1; n <= 9; n++) { ai.pattern = { line: `Line ${n}.`, why }; await rateFive(); await snow.learned(); }
+    expect((await snow.snowMd()).inUse).toBe([2, 3, 4, 5, 6, 7, 8, 9].map((n) => `Line ${n}.`).join("\n"));
+    expect((await snow.learned()).map((l) => l.line)).toEqual([2, 3, 4, 5, 6, 7, 8, 9].map((n) => `Line ${n}.`));
+  });
+  it("stays away when it is turned off, when there is no pattern and when the AI fails", async () => {
     await rateFive();
     await snow.saveSettings({ suggestions: false });
-    expect(await snow.suggestion()).toBeNull();
+    expect(await snow.learned()).toEqual([]);
     expect(ai.calls).toEqual([]);
     await snow.saveSettings({ suggestions: true });
+    vi.spyOn(ai, "generate").mockRejectedValueOnce(new SnowError("Your plan is used up.", "limit"));
+    expect(await snow.learned()).toEqual([]);
     ai.pattern = { line: "", why: "" };
-    expect(await snow.suggestion()).toBeNull();
-    expect(await snow.suggestion()).toBeNull();
-    expect(ai.asked(SuggestionReply)).toHaveLength(1);
+    expect(await snow.learned()).toEqual([]);
+    expect(await snow.learned()).toEqual([]);
+    expect(ai.asked(PatternReply)).toHaveLength(1);
   });
 });

@@ -12,7 +12,7 @@
 .not-allowed { display: grid; gap: 10px; } .not-allowed ul { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
 .not-allowed li { display: grid; gap: 2px; padding-left: 12px; border-left: var(--px) solid var(--ahead); } .not-allowed q { font: 0.9em/1.5 var(--code); }
 
-.suggested { display: grid; gap: 12px; justify-items: start; } .suggested q { font: 0.95em/1.5 var(--code); }
+.learned { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; } .learned li { display: flex; align-items: center; gap: 12px 20px; } .learned li > div { flex: 1; min-width: 0; display: grid; gap: 4px; overflow-wrap: anywhere; } .learned q { font: 0.95em/1.5 var(--code); } .learned .btn { flex: none; }
 
 .snow-md-now { display: flex; align-items: center; gap: 16px; } .snow-md-now .loading { flex: none; padding: 0; }
 

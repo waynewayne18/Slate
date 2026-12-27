@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { Rating } from "@snow/shared";
-import { useRatings, useSuggestion } from "../../app/ratings.tsx";
+import { useRatings } from "../../app/ratings.tsx";
 import { Link, usePlace } from "../../app/router.tsx";
 import type { Problem } from "../../app/problem.ts";
 import { Button } from "../index.tsx";
@@ -12,7 +12,7 @@ const NAMES = { questions: "question", cards: "flashcard", notes: "section" } sa
 
 /** Thumbs up or down. A thumbs down asks for the reason, which can be left out. In a list, the hint would only repeat itself. */
 export function Rate({ what, id, text, inList }: { what: Rating["what"]; id: string; /** For a report. */ text: string; inList?: boolean | undefined }) {
-  const ratings = useRatings(), [suggestion] = useSuggestion(), place = usePlace(), [problem, setProblem] = useState<Problem>();
+  const ratings = useRatings(), place = usePlace(), [problem, setProblem] = useState<Problem>();
   if (!ratings) return null;
   const rating = ratings.of(what, id), name = NAMES[what];
   const rate = async (good: boolean | null, why?: Rating["why"]) => setProblem(await ratings.rate({ what, id, good, ...(why ? { why } : {}) }));
@@ -28,6 +28,6 @@ export function Rate({ what, id, text, inList }: { what: Rating["what"]; id: str
       {what !== "notes" && <span className="soft small">You won't get this {name} again. Press the thumb once more to keep it.</span>}
     </div>}
     {problem && <p className="small" role="alert">{problem.message}</p>}
-    {rating && suggestion && place.screen === "topic" && <p className="small">Your agent has spotted a pattern in your ratings. <Link to={{ ...place, tab: "snow-md" }}>See its suggestion</Link></p>}
+    {rating && ratings.news && place.screen === "topic" && <p className="small">Your agent learned something from your ratings and added it to snow.md. <Link to={{ ...place, tab: "snow-md" }}>See what it added</Link></p>}
   </div>;
 }

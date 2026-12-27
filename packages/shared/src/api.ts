@@ -1,4 +1,4 @@
-import type { Amount, Attempt, BuildStatus, Card, ChatMessage, ConnectionInfo, Folder, Mode, NoteSection, Outline, Perry, Question, QuickfireFrom, Rating, Session, Settings, Source, StudyTime, Topic } from "./domain.ts";
+import type { Amount, Attempt, BuildStatus, Card, ChatMessage, ConnectionInfo, Folder, Learned, Mode, NoteSection, Outline, Perry, Question, QuickfireFrom, Rating, Session, Settings, Source, StudyTime, Topic } from "./domain.ts";
 
 /**
  * Everything the screens can ask for. It is described once and offered twice:
@@ -88,10 +88,10 @@ export interface Api {
   snowMd(): Promise<SnowMd>;
   /** Saves them, and has the AI check them against the guidelines before they are used. */
   saveSnowMd(text: string): Promise<SnowMd>;
-  /** A line for snow.md that the ratings point to, if there is one. Now and then this asks the AI. */
-  suggestion(): Promise<Suggestion | null>;
-  /** Adds the suggested line to snow.md, or drops it. */
-  settleSuggestion(accept: boolean): Promise<SnowMd>;
+  /** The lines in snow.md that came from the ratings, the newest last. After enough new ratings this asks the AI for another and adds it. */
+  learned(): Promise<Learned[]>;
+  /** Takes one of those lines out of snow.md, for good. */
+  unlearn(line: string): Promise<SnowMd>;
 
   settings(): Promise<Settings>;
   saveSettings(change: Partial<Settings>): Promise<Settings>;
@@ -133,7 +133,6 @@ export interface Rewrite {
   request: string;
 }
 export type Rate = Omit<Rating, "good"> & { good: boolean | null };
-export interface Suggestion { line: string; why: string }
 /** Something the student wrote that the guidelines don't allow. */
 export interface Refused { line: string; /** Of the guideline. */ title: string; why: string }
 export interface ChangePlan {

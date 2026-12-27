@@ -1,4 +1,4 @@
-import { SNOW_MD_MAX, type SnowMd } from "@snow/shared";
+import { SNOW_MD_MAX, withLine, withoutLine, type SnowMd } from "@snow/shared";
 import { z } from "zod";
 import { InOrder } from "../in-order.ts";
 import type { AiProvider, AiRequest, Files, GetProvider } from "../ports.ts";
@@ -34,6 +34,24 @@ export class SnowMdFile {
       await this.json.put(PASSED, { inUse: text } satisfies z.infer<typeof Passed>);
       return { text, inUse: text, refused: [] };
     });
+  }
+
+  /** Adds a line for the student, and takes out an older one to make room. It has to pass the same check. Says whether it's in use now. */
+  add(line: string, getProvider: GetProvider, instead?: string): Promise<boolean> {
+    return this.saving.run(TEXT, async () => {
+      const before = await this.inUse(), text = withLine(instead === undefined ? before : withoutLine(before, instead), line);
+      if (text.length > SNOW_MD_MAX || (await check(text, getProvider)).length) return false;
+      await this.put(text, text);
+      return true;
+    });
+  }
+  /** Takes a line out. What is left has been checked before. */
+  drop(line: string): Promise<void> {
+    return this.saving.run(TEXT, async () => { const { text, inUse } = await this.get(); await this.put(withoutLine(text, line), withoutLine(inUse, line)); });
+  }
+  private async put(text: string, inUse: string): Promise<void> {
+    await this.files.write(TEXT, text);
+    await this.json.put(PASSED, { inUse } satisfies z.infer<typeof Passed>);
   }
 }
 

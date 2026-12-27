@@ -8,7 +8,7 @@ import type { TabProps } from "../tabs.ts";
 import { Customise } from "./customise.tsx";
 import { Guidelines, NotAllowed } from "./guidelines.tsx";
 import { News } from "./news.tsx";
-import { ImproveButton, Suggested } from "./suggested.tsx";
+import { ImproveButton, LearnedLines } from "./learned.tsx";
 import { useSnowDraft } from "./use-draft.ts";
 import { useRewrite } from "./use-rewrite.ts";
 import "./snow-md.css";
@@ -38,7 +38,7 @@ export function SnowMdTab({ topic, reload }: TabProps) {
       <Button look="primary" icon="chat" disabled={Boolean(rewrite.now)} onClick={() => setAsking(true)}>Customise your agent directly</Button>
       <p className="soft small">hint: you can change how the agent behaves. For example regenerate the questions with more or less detail, turn every flashcard into one short fact or have Perry explain with everyday examples first.</p>
     </div>
-    <Suggested onSaved={load.set} />
+    <LearnedLines onChanged={load.reload} />
     <News {...rewrite} />
     <Guidelines />
     <Await load={load}>{(saved) => <Editor saved={saved} onSaved={load.set} onStopped={load.reload} />}</Await>

@@ -10,7 +10,7 @@ import { Log } from "./log.tsx";
 import { useConversation } from "./use-conversation.ts";
 import "./tutor.css";
 
-interface TutorProps { topic: string; /** The section being read, which the suggestions are about. */ section: WrittenSection | undefined; box: RefObject<HTMLTextAreaElement | null>; /** Only when it can be closed. */ onClose?: () => void }
+interface TutorProps { topic: string; /** The section being read, which the suggestions are about. */ section: WrittenSection | undefined; box: RefObject<HTMLTextAreaElement | null>; onClose: () => void }
 
 /** The chat about the notes. */
 export function Tutor({ topic, section, box, onClose }: TutorProps) {
@@ -26,7 +26,7 @@ export function Tutor({ topic, section, box, onClose }: TutorProps) {
     send();
   };
   return <div className={pending ? "tutor busy" : "tutor"}>
-    <header className="tutor-head"><Perry mood={mood} size={48} /><div><h2>{TUTOR}</h2>{says && <p className="soft small">{says}</p>}</div>{onClose && <Button look="quiet" icon="close" aria-label="Close the chat" onClick={onClose} />}</header>
+    <header className="tutor-head"><Perry mood={mood} size={48} /><div><h2>{TUTOR}</h2>{says && <p className="soft small">{says}</p>}</div><Button look="quiet" icon="close" aria-label="Close the chat" onClick={onClose} /></header>
     {past || pending ? <Log key={past ? "loaded" : "loading"} past={past ?? []} pending={pending} starters={section ? startersFor(section, asked) : []} onAsk={askNow} />
       : problem ? <div className="tutor-log"><Button onClick={load}>Load the conversation again</Button></div>
       : <div className="loading" role="status"><i /><i /><i /><span className="sr">Loading the conversation</span></div>}

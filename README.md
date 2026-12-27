@@ -26,7 +26,7 @@ The pictures show sample topics.
 - **Timer.** Set 30 minutes or an hour or any length you like. Or use the stopwatch. A small clock stays at the top right of every page and the time you study is kept with the topic. The stopwatch pauses when you've been away for five minutes, unless you turn that off.
 - **Progress.** What you've covered, your marks and what to work on first.
 - **snow.md.** A page of instructions for your AI, such as your course or how detailed you want the questions. Press Customise your agent directly to change what a topic already has, such as every question in more detail. Snow Study checks both against [its guidelines](packages/shared/src/guidelines.ts).
-- **An agent that adapts.** Give questions, flashcards and notes a thumbs up or down. Your AI goes by that when it writes more and suggests lines for snow.md. It can also read new questions a second time and repair the weak ones, which uses more tokens. You can turn each of these on or off in Settings.
+- **An agent that adapts.** Give questions, flashcards and notes a thumbs up or down. Your AI goes by that when it writes more and adds what it learned to snow.md, where you can undo it. It can also read new questions a second time and repair the weak ones, which uses more tokens. You can turn each of these on or off in Settings.
 - **Minigames.** Pong, Snake and a dinosaur run in the colours you chose. You can play for 10 minutes a day and 5 more for every half hour of studying with the timer.
 
 ## Get it

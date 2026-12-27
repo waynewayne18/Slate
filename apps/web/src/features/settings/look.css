@@ -1,0 +1,2 @@
+.color-pairs { display: grid; gap: 14px; } .color-pairs legend .soft { margin-left: 8px; font-weight: 400; }
+.color-pairs > div { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; } .color-pairs > div > p { grid-column: 1 / -1; } .choice.color-pairs label { justify-content: center; padding: 8px; }

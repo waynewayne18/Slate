@@ -43,8 +43,9 @@ function difference(a: string, b: string, sight: Rgb[]): number {
 }
 
 describe.each(Colors.options.flatMap((colors) => (["light", "dark"] as const).map((mode) => ({ colors, mode }))))("$colors in $mode mode", ({ colors, mode }) => {
-  const block = blockOf(palettes, `[data-colors="${colors}"]`), grounds = blockOf(tokens, mode === "light" ? `:root[data-theme="light"]` : ":root");
-  const ground = (name: string) => value(grounds, name, mode);
+  const block = blockOf(palettes, `\n[data-colors="${colors}"]`), grounds = blockOf(tokens, mode === "light" ? `:root[data-theme="light"]` : ":root");
+  // A calm pair brings a page of its own.
+  const own = blockOf(palettes, `:root[data-colors="${colors}"]`), ground = (name: string) => value(own || grounds, name, mode);
 
   it.each(["--learned", "--ahead"])("%s can be read, and seen on the page", (name) => {
     // Black goes on a fill unless the pair says otherwise.
@@ -53,7 +54,7 @@ describe.each(Colors.options.flatMap((colors) => (["light", "dark"] as const).ma
     expect(contrast(fill, ground("--ground"))).toBeGreaterThanOrEqual(3);
     for (const under of [ground("--ground"), ground("--panel"), ground("--raise"), wash]) expect(contrast(text, under)).toBeGreaterThanOrEqual(4.5);
     expect(contrast(ground("--ink"), wash)).toBeGreaterThanOrEqual(7);
-    expect(contrast(ground("--soft"), wash)).toBeGreaterThanOrEqual(4.5);
+    for (const under of [ground("--ground"), ground("--panel"), ground("--raise"), wash]) expect(contrast(ground("--soft"), under)).toBeGreaterThanOrEqual(4.5);
   });
   it.each(Object.keys(SIGHT))("tells what is learned from what is ahead with %s", (sight) => {
     expect(difference(value(block, "--learned", mode), value(block, "--ahead", mode), SIGHT[sight]!)).toBeGreaterThan(0.08);

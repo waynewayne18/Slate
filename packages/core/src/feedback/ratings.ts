@@ -1,4 +1,4 @@
-import { Rating, SnowError, type Rate } from "@snow/shared";
+import { Learned, Rating, SnowError, type Rate } from "@snow/shared";
 import { z } from "zod";
 import type { Files } from "../ports.ts";
 import { JsonFiles } from "../storage/json-files.ts";
@@ -12,13 +12,15 @@ const Feedback = z.object({
   ratings: z.array(Kept),
   /** How many were added since the AI last looked for a pattern. */
   fresh: z.number(),
-  /** A line for snow.md that waits for the student's answer. */
-  waiting: z.object({ line: z.string(), why: z.string() }).optional(),
+  /** A line that couldn't go into snow.md yet. */
+  waiting: Learned.optional(),
+  /** The lines that the agent put in snow.md, the newest last. */
+  learned: z.array(Learned).default([]),
   /** The lines that the student didn't want. */
   declined: z.array(z.string()),
 });
 type Feedback = z.infer<typeof Feedback>;
-const NONE: Feedback = { ratings: [], fresh: 0, declined: [] };
+const NONE: Feedback = { ratings: [], fresh: 0, learned: [], declined: [] };
 
 /** What the student thought of the questions, cards and notes, in all topics together. It stays on this computer, apart from what goes along with a request to the AI. */
 export class RatingStore {

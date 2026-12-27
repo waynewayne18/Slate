@@ -5,12 +5,17 @@
 .flashcards-choices .btn[aria-pressed="true"] { --fill: var(--ahead); --edge-below: var(--ahead-deep); color: var(--on-ahead); }
 
 .flashcards-deck { display: grid; gap: 16px; }
-.flashcards-place { display: flex; align-items: center; gap: 16px; } .flashcards-place strong { font: 400 var(--title-small)/1 var(--pixel); white-space: nowrap; } .flashcards-place .blocks { flex: 1; }
+.flashcards-place { display: flex; align-items: center; gap: 16px; } .flashcards-place .btn { margin-block: -10px; } .flashcards-place strong { font: 400 var(--title-small)/1 var(--pixel); white-space: nowrap; } .flashcards-place .blocks { flex: 1; }
 /* In reach however tall the card is. */
 .flashcards-moves { position: sticky; bottom: 0; z-index: 1; display: grid; grid-template-columns: auto 1fr auto; gap: 12px; margin-block: -8px; padding-block: 8px; background: var(--ground); }
 .flashcards-moves .btn { min-height: 48px; }
 /* The button has the colour of the side it turns to. */
 .flashcards-moves .btn.to-question { --fill: var(--ahead); --edge-below: var(--ahead-deep); color: var(--on-ahead); } .flashcards-moves .btn.to-question:hover { --fill: color-mix(in oklab, var(--ahead), white var(--lift)); }
+/* Only the card, in the middle of the window. The bars at the sides still come out for the mouse, and a running clock stays. */
+.flashcards-bare .page-head { position: absolute; opacity: 0; pointer-events: none; }
+.flashcards-bare .flashcards-place { justify-content: flex-end; } .flashcards-bare .flashcards-place .btn:not(:hover, :focus-visible) { opacity: 0.6; }
+.flashcards-bare .flashcards-deck { min-height: calc(100dvh - var(--topbar) - 130px); align-content: center; }
+.workspace:has(.flashcards-bare) .topbar { justify-content: flex-end; } .workspace:has(.flashcards-bare) .topbar > :not(.corner) { display: none; } .workspace:has(.flashcards-bare) .edge::before { visibility: hidden; }
 @media (hover: none) { .flashcards-keys { display: none; } }
 
 .flashcards-all, .flashcards-group { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; overflow-wrap: anywhere; } .flashcards-all { gap: 40px; }

@@ -3,7 +3,7 @@ import type { AiProvider, AiRequest, TextRequest } from "@snow/core";
 import { CheckReply } from "../src/customise/check.ts";
 import { PlanReply } from "../src/customise/plan.ts";
 import { ReviewReply } from "../src/content/review.ts";
-import { SuggestionReply } from "../src/feedback/learn.ts";
+import { PatternReply } from "../src/feedback/learn.ts";
 import { CardsReply, DoubtReply, LessonsReply, NotesReply, OutlineReply, QuestionsReply } from "../src/content/schemas.ts";
 
 const none = { kind: "none" as const, value: "", alt: "" };
@@ -36,7 +36,7 @@ export class FakeAi implements AiProvider {
     const reply = schema === DoubtReply ? this.doubt
       : schema === CheckReply ? { problems: this.problems }
       : schema === ReviewReply ? { weak: this.weak }
-      : schema === SuggestionReply ? this.pattern
+      : schema === PatternReply ? this.pattern
       : schema === PlanReply ? { problems: this.problems, ...this.plan }
       : schema === OutlineReply ? this.outlines.shift()
       : schema === QuestionsReply ? { ideas: concepts.map((c) => ({ concept: c, idea: `why ${c}`, variants: [mcq(`${c} one`), written(`${c} two`), { ...mcq(`${c} broken`), answerIndex: 9 }] })) }

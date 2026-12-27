@@ -81,8 +81,8 @@ export function httpApi(base = ""): Api {
     noteReading: () => post("/perry/reading"),
     snowMd: () => get("/snow-md"),
     saveSnowMd: (text) => call("PUT", "/snow-md", { text }),
-    suggestion: () => post("/snow-md/suggestion"),
-    settleSuggestion: (accept) => post("/snow-md/suggestion/answer", { accept }),
+    learned: () => post("/snow-md/learned"),
+    unlearn: (line) => post("/snow-md/unlearn", { line }),
 
     settings: () => get("/settings"),
     saveSettings: (change) => call("PATCH", "/settings", change),

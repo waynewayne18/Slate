@@ -169,8 +169,15 @@ export const BuildStatus = z.object({
 });
 export type BuildStatus = z.infer<typeof BuildStatus>;
 
+/** A line that the AI added to snow.md, and what it saw in the ratings. */
+export const Learned = z.object({ line: z.string(), why: z.string() });
+export type Learned = z.infer<typeof Learned>;
+
 /** A pair of colours: what is learned, then what is still ahead. Snow Study's screens have the tones of each in palettes.css. */
-export const Colors = z.enum(["pink-blue", "orange-violet", "green-purple", "mint-indigo", "coral-teal", "gold-blue", "cherry-darkred", "cherry-sky", "darkred-gold"]);
+const BRIGHT = ["pink-blue", "orange-violet", "green-purple", "mint-indigo", "coral-teal", "gold-blue", "cherry-darkred", "cherry-sky", "darkred-gold"] as const;
+/** Softer ones, for looking at for a long time. */
+export const CALM = ["sand-denim", "sage-clay", "plum-mist", "rose-stone", "wheat-pine", "silver-steel"] as const;
+export const Colors = z.enum([...BRIGHT, ...CALM]);
 export type Colors = z.infer<typeof Colors>;
 
 /** A number of questions, or all there are. */
@@ -210,7 +217,7 @@ export const Settings = z.object({
   checkQuestions: z.boolean(),
   /** Whether there are thumbs beside questions, cards and notes, and the AI learns from them. */
   ratings: z.boolean(),
-  /** Whether the AI may suggest lines for snow.md when it sees a pattern in the ratings. */
+  /** Whether the AI adds a line to snow.md when it sees a pattern in the ratings. */
   suggestions: z.boolean(),
   /** Messages that are shown once and have been read. */
   dismissed: z.array(z.string()),

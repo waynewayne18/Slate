@@ -236,7 +236,7 @@ describe("every part of Api, through the real server", () => {
     await expect(api.rewrite(id, { what: "cards", request: " " })).rejects.toMatchObject({ kind: "invalid", message: "Say what should be different." });
   });
 
-  it("remembers what the student thought of a question, and suggests what follows from that", async () => {
+  it("remembers what the student thought of a question, and what the AI learned from that", async () => {
     const id = await prepared(), questions = await api.questions(id);
     await api.rate(id, { what: "questions", id: questions[0]!.id, good: false, why: "vague" });
     expect(await api.ratings(id)).toEqual([{ what: "questions", id: questions[0]!.id, good: false, why: "vague" }]);
@@ -244,8 +244,8 @@ describe("every part of Api, through the real server", () => {
     await api.rate(id, { what: "questions", id: questions[0]!.id, good: null });
     expect(await api.ratings(id)).toEqual([]);
     expect(await api.questions(id)).toEqual(questions);
-    expect(await api.suggestion()).toBeNull();
-    expect(await api.settleSuggestion(false)).toMatchObject({ refused: [] });
+    expect(await api.learned()).toEqual([]);
+    expect(await api.unlearn("a line that isn't there")).toMatchObject({ refused: [] });
     await expect(api.rate(id, { what: "cards", id: "another", good: true })).rejects.toMatchObject({ kind: "missing" });
   });
 
