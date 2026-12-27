@@ -1,13 +1,15 @@
 {
   "name": "@slate/desktop",
   "productName": "Slate",
-  "version": "1.7.1",
+  "version": "1.8.0",
   "private": true,
   "type": "module",
   "scripts": {
     "start": "tsx scripts/start.ts",
     "package": "tsx scripts/package.ts",
-    "check-start": "tsx scripts/check-start.ts"
+    "check-start": "tsx scripts/check-start.ts",
+    "store": "tsx scripts/store.ts",
+    "check-store": "tsx scripts/check-store.ts"
   },
   "devDependencies": {
     "@electron/asar": "^4.3.4",

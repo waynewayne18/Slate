@@ -66,6 +66,7 @@ describe("every part of Api, through the real server", () => {
     expect((await api.connections())[0]!.ready).toBe(true);
     expect(await api.disconnect("fake")).toBeNull();
     expect((await api.connections())[0]!.ready).toBe(false);
+    expect(await api.about()).toEqual({ version: "0.1.0", store: false });
     expect(await api.lookForUpdate()).toEqual({ version: "0.1.0", newer: { version: "0.2.0", page: "https://example.org/new" } });
   });
 

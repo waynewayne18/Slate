@@ -2,7 +2,7 @@ import { randomBytes } from "node:crypto";
 import { join } from "node:path";
 import { getCACertificates, setDefaultCACertificates } from "node:tls";
 import { startServer } from "@slate/server/src/start.ts";
-import type { Started } from "./server.ts";
+import type { Started, STORE_COPY } from "./server.ts";
 
 /** Fixed when the app is built: see scripts/build.ts. */
 declare const CLAUDE_CODE: boolean, VERSION: string;
@@ -12,7 +12,7 @@ const PORT = 4313;
 
 const main = process.parentPort, key = randomBytes(32).toString("base64url");
 const tell = (message: Started) => main.postMessage(message);
-const open = (port: number) => startServer({ data: process.argv[2]!, web: join(import.meta.dirname, "web"), version: VERSION, port, key, claudeCode: CLAUDE_CODE });
+const open = (port: number) => startServer({ data: process.argv[2]!, web: join(import.meta.dirname, "web"), version: VERSION, port, key, claudeCode: CLAUDE_CODE, store: process.argv[3] === ("--store" satisfies typeof STORE_COPY) });
 try {
   const server = await open(PORT).catch(() => open(0));
   main.once("message", () => { void server.close().finally(() => process.exit()); });

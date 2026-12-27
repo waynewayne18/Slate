@@ -15,6 +15,9 @@ const MAC: Drawing = { grid: 32, disc: 14, distance: 8 };
 
 /** Elsewhere the tile reaches the edges, so the discs can be larger. The finest grid that fits a size is used. */
 const TILES: Drawing[] = [{ grid: 16, disc: 8, distance: 6 }, { grid: 20, disc: 10, distance: 6 }, { grid: 24, disc: 12, distance: 8 }, { grid: 32, disc: 16, distance: 10 }];
+/** For the Microsoft Store: what each file is called, and its size. Windows puts the second kind straight on the taskbar, without a tile of its own behind it. */
+const STORE_TILES = { StoreLogo: 50, "StoreLogo.scale-200": 100, Square150x150Logo: 150, "Square150x150Logo.scale-200": 300, Square44x44Logo: 44, "Square44x44Logo.scale-200": 88 };
+const STORE_TASKBAR = [16, 24, 32, 48, 256];
 const WINDOWS = [16, 20, 24, 32, 40, 48, 64, 96, 128, 256];
 
 /** Writes icon.icns for a Mac, icon.ico for Windows and icon.png for Linux into `folder`. */
@@ -25,6 +28,13 @@ export async function drawIcons(folder: string): Promise<void> {
   await writeFile(join(folder, "icon.png"), png(tileIcon(512)));
 }
 
+/** The pictures of a package for the Microsoft Store. */
+export async function drawStoreIcons(folder: string): Promise<void> {
+  await mkdir(folder, { recursive: true });
+  for (const [name, size] of Object.entries(STORE_TILES)) await writeFile(join(folder, `${name}.png`), png(tileIcon(size)));
+  for (const size of STORE_TASKBAR) await writeFile(join(folder, `Square44x44Logo.targetsize-${size}_altform-unplated.png`), png(tileIcon(size)));
+}
+
 function macIcon(size: number): Picture {
   const picture = new Picture(size);
   picture.shape(roundedSquare(size, MAC_PLATE[size]!), BLACK);
@@ -32,21 +42,23 @@ function macIcon(size: number): Picture {
   return picture;
 }
 
+/** What is left over at the edges when the cells of a grid are as large as they can be. */
+const spare = (size: number, { grid }: Drawing) => size % grid;
 /** A black tile with Slate's notched corners. */
 function tileIcon(size: number): Picture {
-  const picture = new Picture(size), drawing = TILES.findLast((tile) => size % tile.grid === 0)!;
-  const { grid } = drawing, cell = size / grid, notch = grid < 24 ? [1] : [2, 1];
+  const picture = new Picture(size), least = Math.min(...TILES.map((tile) => spare(size, tile))), drawing = TILES.findLast((tile) => spare(size, tile) === least)!;
+  const { grid } = drawing, cell = Math.floor(size / grid), notch = grid < 24 ? [1] : [2, 1], edge = Math.floor(least / 2);
   for (let y = 0; y < grid; y++) {
     const cut = notch[Math.min(y, grid - 1 - y)] ?? 0;
-    for (let x = cut; x < grid - cut; x++) picture.square(x * cell, y * cell, cell, BLACK);
+    for (let x = cut; x < grid - cut; x++) picture.square(edge + x * cell, edge + y * cell, cell, BLACK);
   }
   discs(picture, drawing);
   return picture;
 }
 
 function discs(picture: Picture, { grid, disc, distance }: Drawing): void {
-  const cell = picture.size / grid;
-  drawDiscs(grid, grid, { radius: disc / 2, distance, solid: true }, (x, y, colour) => picture.square(x * cell, y * cell, cell, colour === "learned" ? PINK : BLUE));
+  const cell = Math.floor(picture.size / grid), edge = Math.floor((picture.size % grid) / 2);
+  drawDiscs(grid, grid, { radius: disc / 2, distance, solid: true }, (x, y, colour) => picture.square(edge + x * cell, edge + y * cell, cell, colour === "learned" ? PINK : BLUE));
 }
 
 /** Apple's corners flatten out sooner than a quarter circle does, hence the power above 2. */

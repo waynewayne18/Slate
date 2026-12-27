@@ -15,7 +15,7 @@ export const Sheet = memo(function Sheet({ document, section: { number, title, c
       {concepts.length > 0 && <p className="notes-concepts soft">{concepts.join(", ")}</p>}
       <div className="notes-body">{notes.blocks.map((block, i) => <Block key={i} block={block} />)}</div>
       {notes.related.length > 0 && <section className="notes-related"><h4>Related, outside your material</h4>{notes.related.map((item, i) => <div key={i}><Prose text={item.text} /><Reference of={item} /></div>)}</section>}
-      <Rate what="notes" id={notes.categoryId} inList={number > 1} />
+      <Rate what="notes" id={notes.categoryId} text={title} inList={number > 1} />
       <footer className="notes-foot soft small"><span>{document}</span><span>{number} of {of}</span></footer>
     </> : <p className="soft">This section isn't written yet.</p>}
   </article>;

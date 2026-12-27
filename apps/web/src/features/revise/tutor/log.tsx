@@ -1,6 +1,7 @@
 import { memo, useDeferredValue, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { TUTOR } from "@slate/shared";
 import { Button, Icon } from "../../../ui/index.tsx";
+import { Report } from "../../../ui/report.tsx";
 import type { Exchange, Pending } from "./conversation.ts";
 import { splitQuote } from "./quote.ts";
 import { Reply } from "./reply.tsx";
@@ -40,7 +41,7 @@ export function Log({ past, pending, starters, onAsk }: { past: Exchange[]; pend
   return <div className="tutor-window">
     <div ref={log} className="tutor-log" role="log" aria-label="Conversation" aria-busy={!!pending} tabIndex={0}>
       {first > 0 && <Button look="quiet" onClick={earlier}>Show earlier messages</Button>}
-      {past.slice(first).map((exchange, i) => <Turn key={first + i} {...exchange} held={first + i === held}>{first + i === last && suggestions}</Turn>)}
+      {past.slice(first).map((exchange, i) => <Turn key={first + i} {...exchange} held={first + i === held} done>{first + i === last && suggestions}</Turn>)}
       {pending && <Turn key={past.length} question={pending.question} reply={pending.reply} held>{!pending.reply && <Waiting status={pending.status} />}</Turn>}
       {!past.length && !pending && <div className="tutor-hello"><p>I'm {TUTOR}, your tutor. Ask me about anything in your notes. I can put it another way, give examples, or write more questions for this topic.</p>{suggestions}</div>}
       <div ref={end} />
@@ -49,13 +50,14 @@ export function Log({ past, pending, starters, onAsk }: { past: Exchange[]; pend
   </div>;
 }
 
-const Turn = memo(function Turn({ question, reply, held, children }: Exchange & { held: boolean; children?: ReactNode }) {
+const Turn = memo(function Turn({ question, reply, held, done, children }: Exchange & { held: boolean; /** Nothing more is coming. */ done?: boolean; children?: ReactNode }) {
   const { quote, text } = splitQuote(question ?? "");
   // Reading Markdown takes longer than a piece of text takes to arrive, so typing and scrolling go first.
   const written = useDeferredValue(reply);
   return <div className={held ? "tutor-turn held" : "tutor-turn"}>
     {question && <div className="tutor-question"><span className="sr">You asked: </span>{quote && <blockquote>{quote}</blockquote>}{text && <p>{text}</p>}</div>}
     {written && <Reply text={written} />}
+    {done && reply && <Report what={`something ${TUTOR} said`} text={reply} />}
     {children}
   </div>;
 });

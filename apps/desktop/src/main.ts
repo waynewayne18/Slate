@@ -3,11 +3,14 @@ import { app, BrowserWindow, dialog } from "electron";
 import type { TopicSummary } from "@slate/shared";
 import { setMenu } from "./menu.ts";
 import { startServer, type Server } from "./server.ts";
+import { bringWork, storeData } from "./store.ts";
 import { openWindow } from "./window.ts";
 
 const mac = process.platform === "darwin";
+/** Whether this copy came from the Microsoft Store. */
+const store = Boolean(process.windowsStore);
 /** Apart from the browser's own files, so the folder holds only the student's work and is easy to back up. */
-const data = join(app.getPath("userData"), "data");
+const usual = join(app.getPath("userData"), "data"), data = store ? storeData(process.env.LOCALAPPDATA!) : usual;
 let server: Server | undefined;
 let leaving: "no" | "asking" | "yes" = "no";
 
@@ -17,7 +20,8 @@ else app.quit();
 
 async function start(): Promise<void> {
   setMenu(data);
-  server = await startServer(data, stoppedWorking);
+  if (store) await bringWork(usual, data);
+  server = await startServer({ data, store }, stoppedWorking);
   showWindow();
 }
 

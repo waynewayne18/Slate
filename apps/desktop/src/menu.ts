@@ -1,11 +1,11 @@
 import { app, clipboard, Menu, shell, type MenuItemConstructorOptions, type WebContents } from "electron";
 import { join } from "node:path";
+import { PRIVACY_PAGE, SOURCE_PAGE } from "@slate/shared";
 import { webPage } from "./addresses.ts";
 
 type Item = MenuItemConstructorOptions;
 const mac = process.platform === "darwin";
 const line: Item = { type: "separator" };
-const SITE = "https://github.com/waynewayne18/Slate";
 
 export function setMenu(data: string): void {
   const about: Item = { role: "about", label: "About Slate" };
@@ -31,12 +31,13 @@ export function setMenu(data: string): void {
     { label: "&View", submenu: view },
     ...(mac ? [{ role: "windowMenu", label: "Window", submenu: [{ role: "minimize", label: "Minimise" }, { role: "zoom", label: "Zoom" }, line, { role: "front", label: "Bring all to front" }] } satisfies Item] : []),
     { role: "help", label: "&Help", submenu: [
-      { label: "Slate on GitHub", click: () => { void shell.openExternal(SITE); } },
+      { label: "Slate on GitHub", click: () => { void shell.openExternal(SOURCE_PAGE); } },
+      { label: "Privacy", click: () => { void shell.openExternal(PRIVACY_PAGE); } },
       { label: "Licences", click: () => { void shell.openPath(join(process.resourcesPath, "THIRD-PARTY-LICENCES.txt")); } },
       ...(mac ? [] : [line, about]),
     ] },
   ]));
-  app.setAboutPanelOptions({ applicationName: "Slate", applicationVersion: app.getVersion(), version: "", copyright: "Free and open source, under the MIT licence.", website: SITE });
+  app.setAboutPanelOptions({ applicationName: "Slate", applicationVersion: app.getVersion(), version: "", copyright: "Free and open source, under the MIT licence.", website: SOURCE_PAGE });
 }
 
 /** Electron has no right-click menu of its own, and many people paste their notes with one. */

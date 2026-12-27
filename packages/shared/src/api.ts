@@ -100,7 +100,9 @@ export interface Api {
   connect(connectionId: string, key?: string): Promise<{ url?: string }>;
   disconnect(connectionId: string): Promise<void>;
 
-  /** Goes online to see whether there is a newer version of Slate. */
+  /** What kind of copy of Slate this is. */
+  about(): Promise<About>;
+  /** Goes online to see whether there is a newer version of Slate, unless a store takes care of that. */
   lookForUpdate(): Promise<Update>;
 }
 
@@ -170,6 +172,7 @@ export interface Release {
   /** The zip that can take the place of this copy, if there is one. */
   download?: string;
 }
+export interface About { version: string; /** It came from the Microsoft Store, which also keeps it up to date. */ store: boolean }
 export interface Update { /** Of this copy. */ version: string; newer?: Release }
 export interface FileData { name: string; type: string; data: Uint8Array }
 export interface AskEvents { onText?: (chunk: string) => void; onStatus?: (text: string) => void }

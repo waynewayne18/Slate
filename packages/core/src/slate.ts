@@ -22,13 +22,15 @@ export interface SlateDeps {
   files: Files; connections: Connections; readUpload: ReadUpload; makePdf: MakePdf; findImage: FindImage; findRelease: FindRelease;
   /** Of this copy of Slate, such as 0.1.0. */
   version: string;
+  /** Whether it came from a store, which then looks for new versions itself. */
+  store?: boolean;
   random?: Random; now?: () => number;
   /** Is told of a mistake in Slate itself that happened in work nobody is waiting for. */
   onBug?: (error: unknown) => void;
 }
 
 /** The whole app without its screens. Give it adapters for the outside world and it answers everything in `Api`. */
-export function createSlate({ files, connections, readUpload, makePdf, findImage, findRelease, version, random = Math.random, now = Date.now, onBug = console.error }: SlateDeps): Api {
+export function createSlate({ files, connections, readUpload, makePdf, findImage, findRelease, version, store: fromStore = false, random = Math.random, now = Date.now, onBug = console.error }: SlateDeps): Api {
   const settings = new SettingsStore(files);
   const store = new TopicStore(files, now), folders = new FolderStore(files), temper = new Temper(), slateMd = new SlateMdFile(files, temper);
   const ratings = new RatingStore(files, store), moods = new Moods(files, store, temper, now);
@@ -169,8 +171,9 @@ export function createSlate({ files, connections, readUpload, makePdf, findImage
       return result;
     },
     disconnect: (id) => connections.disconnect(id),
+    about: async () => ({ version, store: fromStore }),
     lookForUpdate: async () => {
-      const newest = await findRelease();
+      const newest = fromStore ? undefined : await findRelease();
       return { version, ...(newest && isNewer(newest.version, version) ? { newer: newest } : {}) };
     },
   };

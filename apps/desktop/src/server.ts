@@ -12,13 +12,15 @@ export type Started = { url: string; key: string } | { error: string };
 
 /** Long enough for any save to finish. After it, whatever is stuck is stopped. */
 const CLOSE_WITHIN_MS = 5000;
+/** Tells the server that this copy came from the Microsoft Store. */
+export const STORE_COPY = "--store";
 
 /**
  * Runs Slate's server in a process of its own, because reading a long PDF keeps it busy for seconds,
  * and the window would freeze if it had to wait. `onCrash` is called if it stops without being asked to.
  */
-export function startServer(data: string, onCrash: () => void): Promise<Server> {
-  const child = utilityProcess.fork(join(import.meta.dirname, "server-process.js"), [data], { serviceName: "Slate server" });
+export function startServer({ data, store }: { data: string; store: boolean }, onCrash: () => void): Promise<Server> {
+  const child = utilityProcess.fork(join(import.meta.dirname, "server-process.js"), [data, ...(store ? [STORE_COPY] : [])], { serviceName: "Slate server" });
   let closing = false;
   const ended = new Promise<void>((resolve) => child.once("exit", () => resolve()));
   const close = async () => {

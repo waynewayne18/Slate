@@ -1,0 +1,34 @@
+name: Report what an AI wrote
+description: Something harmful, offensive or dangerous that the AI wrote in Slate
+title: "AI report: "
+body:
+  - type: markdown
+    attributes:
+      value: Anyone can read this. Take out names, private details and anything from your course that you may not share.
+  - type: textarea
+    id: text
+    attributes:
+      label: What did the AI write?
+    validations:
+      required: true
+  - type: dropdown
+    id: matter
+    attributes:
+      label: What is the matter with it?
+      options:
+        - Hateful or abusive
+        - Sexual, violent or dangerous
+        - About self-harm
+        - Something else
+    validations:
+      required: true
+  - type: input
+    id: ai
+    attributes:
+      label: Which AI did you use?
+      placeholder: Such as ChatGPT or Gemini
+  - type: textarea
+    id: more
+    attributes:
+      label: What did you ask it, and what is in your slate.md?
+      description: Only if you want to say.

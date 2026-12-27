@@ -46,6 +46,8 @@ To tell a friend about Slate, press Share on the first page. It gives you the li
 
 To get a new version later, press Look now under Updates in Settings. Put the new app where the old one is. Your topics are kept in another folder, so they stay.
 
+A copy from the Microsoft Store, where it is called Slate Study, updates by itself. The first time it opens, it copies the topics of a zip you used before. Uninstalling it deletes its data folder, so copy that first if you want to keep your work.
+
 ## Choose an AI
 
 | | What you need | What it costs |
@@ -89,11 +91,12 @@ Only two things leave your computer by themselves:
 
 Slate can also ask GitHub for the number of its newest version. It does that when you press Look now in Settings, or each time it opens if you turn that on there.
 
-Slate has no accounts, no server of its own and no tracking.
+Slate has no accounts, no server of its own and no tracking. [PRIVACY.md](PRIVACY.md) has the details.
 
 ## Good to know
 
 - An AI can be wrong, in what it writes and in how it marks. You see the mark scheme and a reason for each mark, so you can judge for yourself.
+- If an AI writes something harmful or offensive, press Report it. It is under Perry's replies, under a thumbs down, and in Settings. It opens a form on GitHub that anyone can read.
 - A scanned PDF has no text in it. Add its pages as pictures instead.
 - A file can be up to 50 MB.
 - The PDF of your notes can't show Chinese, Japanese, Korean and some other scripts. It puts a box there and says so. Slate itself shows them.
@@ -181,6 +184,8 @@ npm run check-start -w @slate/desktop
 ```
 
 To release a version, set its number in `apps/desktop/package.json`, then run the Downloads workflow on GitHub. It makes all the zips, opens each on its own kind of computer, and puts them in a draft release that only maintainers see. Publish the draft when you're happy with it.
+
+For the Microsoft Store, run the Microsoft Store workflow. It makes the package, installs it on a Windows computer, checks it, and puts it in a draft release of its own. Upload that file in Partner Center, and leave the draft as it is. The names the Store knows Slate by are in `apps/desktop/src/store.ts`.
 
 ## Licence
 

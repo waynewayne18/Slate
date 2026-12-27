@@ -24,7 +24,7 @@ export function Result({ question, attempt, note, justMarked, inList }: ResultPr
     <Marks attempt={attempt} justMarked={justMarked} />
     {attempt.points.length > 0 && <ul className="points">{attempt.points.map((point, i) => <Point key={i} {...point} />)}</ul>}
     <Section title={question.options ? "Why" : "Model answer"} heading={heading}><Prose text={attempt.modelAnswer} className="model-answer" /></Section>
-    <Rate what="questions" id={question.id} inList={inList} />
+    <Rate what="questions" id={question.id} text={`${question.prompt}\n\n${attempt.modelAnswer}`} inList={inList} />
   </Ask></article>;
 }
 

@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { TUTOR, type ConnectionInfo } from "@slate/shared";
+import { PRIVACY_PAGE, TUTOR, type ConnectionInfo } from "@slate/shared";
 import { useAi } from "../../app/use-ai.ts";
 import { Await, Choice, Icon } from "../../ui/index.tsx";
 import { OutsideLink } from "../../ui/outside-link.tsx";
+import { Report } from "../../ui/report.tsx";
 import { FreeHint } from "./free-hint.tsx";
 import { Ready } from "./ready.tsx";
 import { CheckAgain, KeyForm, SignIn } from "./set-up.tsx";
@@ -15,6 +16,8 @@ export function YourAi() {
     <h2>Your AI</h2>
     <p className="soft">Slate uses it to write your questions and notes, mark your answers and run {TUTOR}, your tutor.</p>
     <FreeHint />
+    <p className="small">An AI can get things wrong, or write something it shouldn't. <Report what="something the AI wrote" text="" /></p>
+    <p className="small">Your notes and answers go to the AI you choose. <OutsideLink href={PRIVACY_PAGE}>How Slate treats your data</OutsideLink></p>
     <Await load={load}>{(connections) => {
       const props = (info: ConnectionInfo) => ({ info, used: info === ai && !missing, missing, reload: load.reload });
       const keys = connections.filter(needsKey);

@@ -1,6 +1,6 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import { createSlate, MemoryFiles } from "@slate/core";
-import { SlateError, type Api, type ConnectionInfo, type Release } from "@slate/shared";
+import { reportPage, SlateError, type Api, type ConnectionInfo, type Release } from "@slate/shared";
 import { CardsReply, DoubtReply, OutlineReply, QuestionsReply } from "../src/content/schemas.ts";
 import { FakeAi } from "./fake-ai.ts";
 
@@ -10,13 +10,14 @@ const built = async (state: string) => vi.waitFor(async () => expect((await slat
 
 beforeEach(async () => {
   ai = new FakeAi(); ways = [way("phone", false), way("laptop", true)]; opened = []; bugs = []; release = undefined;
-  slate = createSlate({
-    files: new MemoryFiles(),
-    connections: { list: async () => ways, connect: async () => ({}), disconnect: async () => {}, open: async (id) => { opened.push(id); return ai; } },
-    readUpload: async () => ({ text: "", type: "text/plain" }), makePdf: async () => new Uint8Array(), findImage: async () => undefined, findRelease: async () => release, version: "0.9.0", onBug: (error) => bugs.push(error),
-  });
+  slate = createSlate(deps());
   topic = (await slate.createTopic("Computer networks")).id;
   await slate.addText(topic, "TCP and UDP");
+});
+const deps = (): Parameters<typeof createSlate>[0] => ({
+  files: new MemoryFiles(),
+  connections: { list: async () => ways, connect: async () => ({}), disconnect: async () => {}, open: async (id) => { opened.push(id); return ai; } },
+  readUpload: async () => ({ text: "", type: "text/plain" }), makePdf: async () => new Uint8Array(), findImage: async () => undefined, findRelease: async () => release, version: "0.9.0", onBug: (error) => bugs.push(error),
 });
 
 it("uses the AI that was picked, or else the first that is ready", async () => {
@@ -31,6 +32,20 @@ it("tells of a version only when it is newer than this one", async () => {
   expect(await slate.lookForUpdate()).toEqual({ version: "0.9.0" });
   release = { version: "0.10.0", page: "" };
   expect(await slate.lookForUpdate()).toEqual({ version: "0.9.0", newer: release });
+});
+it("leaves updates to the Microsoft Store in a copy that came from there", async () => {
+  const findRelease = vi.fn(async () => ({ version: "2.0.0", page: "" }));
+  const bought = createSlate({ ...deps(), findRelease, store: true });
+  expect(await bought.about()).toEqual({ version: "0.9.0", store: true });
+  expect(await bought.lookForUpdate()).toEqual({ version: "0.9.0" });
+  expect(findRelease).not.toHaveBeenCalled();
+});
+it("puts what an AI wrote in the form for reports, however odd or long it is", () => {
+  const form = new URL(reportPage("flashcard", `50% & rising? #1 ${"🙂".repeat(5000)}`)), text = form.searchParams.get("text")!;
+  expect(form.searchParams.get("title")).toBe("AI report: flashcard");
+  expect(text.startsWith("50% & rising? #1 🙂")).toBe(true);
+  // GitHub refuses an address of more than about 8,000 characters.
+  expect(form.href.length).toBeLessThan(8000);
 });
 it("asks for an AI when none is ready", async () => {
   ways = [way("phone", false)];

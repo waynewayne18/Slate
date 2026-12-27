@@ -20,15 +20,17 @@ export interface StartOptions {
   port: number;
   /** Adds the Claude Code already signed in on this computer. It is off by default: see docs/adr/002. */
   claudeCode?: boolean;
+  /** It came from the Microsoft Store. */
+  store?: boolean;
   /** Only requests that bring this get an answer. Without it, anyone who is logged in to this computer can reach Slate while it runs. */
   key?: string;
 }
 
 /** Starts Slate on this computer only. The desktop app and `npm start` both use this. A test can swap any of the `parts`. */
-export async function startServer({ data, web, version, port, claudeCode = false, key }: StartOptions, parts: Partial<SlateDeps> = {}): Promise<{ url: string; close(): Promise<void> }> {
+export async function startServer({ data, web, version, port, claudeCode = false, store = false, key }: StartOptions, parts: Partial<SlateDeps> = {}): Promise<{ url: string; close(): Promise<void> }> {
   const files = await DiskFiles.open(data);
   const connections = createConnections({ secrets: new SecretsFile(data), data, claudeCode });
-  const app = createApp(createSlate({ files, connections, readUpload, makePdf, findImage: findOnCommons(), findRelease: findOnGitHub({ replaceable: !claudeCode }), version, onBug: noteBug, ...parts }), web, key);
+  const app = createApp(createSlate({ files, connections, readUpload, makePdf, findImage: findOnCommons(), findRelease: findOnGitHub({ replaceable: !claudeCode }), version, store, onBug: noteBug, ...parts }), web, key);
   const close = async () => {
     await app.close();
     await connections.close();

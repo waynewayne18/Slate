@@ -23,5 +23,6 @@ export function settingsRoutes(app: FastifyInstance, slate: Api): void {
   app.get("/api/connections", () => slate.connections());
   app.post("/api/connections/:connection/connect", (request) => slate.connect(connectionOf(request), check(Key, request.body).key));
   app.post("/api/connections/:connection/disconnect", async (request, reply) => { await slate.disconnect(connectionOf(request)); return reply.send(); });
+  app.get("/api/about", () => slate.about());
   app.get("/api/update", () => slate.lookForUpdate());
 }

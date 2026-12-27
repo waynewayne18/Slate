@@ -63,7 +63,7 @@ function CardStep({ card, concept, onward, play, onNext, onSkip }: CardStepProps
   useEffect(() => { box.current?.focus({ preventScroll: true }); }, [flipped]);
   return <div className="smart-card" ref={box} tabIndex={-1}>
     <Flashcard card={card} flipped={flipped} onFlip={flip} label={concept} />
-    {flipped && <Rate what="cards" id={card.id} />}
+    {flipped && <Rate what="cards" id={card.id} text={`${card.front}\n\n${card.back}`} />}
     {play.problem && <ProblemNotice problem={play.problem} />}
     <div className="question-actions">
       {flipped ? <><Button look="primary" onClick={next}>{onward}</Button><Button look="quiet" onClick={flip}>Turn it back</Button></>

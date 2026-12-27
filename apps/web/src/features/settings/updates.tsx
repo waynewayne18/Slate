@@ -10,6 +10,11 @@ import "./settings.css";
 
 /** Whether Slate may go online to look for a new version, and a way to look now. */
 export function Updates() {
+  const api = useApi(), about = useLoad(() => api.about(), "about").data;
+  if (about?.store) return <div className="updates"><h3>Updates</h3><p className="soft small">You have version {about.version}. The Microsoft Store keeps Slate up to date.</p></div>;
+  return about ? <FromGitHub /> : null;
+}
+function FromGitHub() {
   const api = useApi(), { settings: { lookForUpdates }, change } = useSettings();
   const [update, setUpdate] = useState<Update>();
   const look = useAction(async () => setUpdate(await api.lookForUpdate()));
