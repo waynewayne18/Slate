@@ -11,15 +11,23 @@ export const signedOut: ConnectionInfo[] = [
     plan: { name: "ChatGPT plan", usageUrl: "https://chatgpt.com/settings/usage" },
   },
   {
+    id: "openrouter", name: "OpenRouter", setup: "sign-in", ready: false, waiting: false, detail: "Not signed in", models: [],
+    about: "One account for the models of many companies, such as Gemini, Kimi, Grok and GLM. The free ones may learn from what you send. For the paid ones you add credit at OpenRouter, then pick one here. Snow Study isn't made or endorsed by OpenRouter.",
+    free: {
+      gives: "50 requests a day without adding credit. Preparing a topic can take most of them and each written answer takes one.",
+      steps: [{ label: "Make an OpenRouter account", url: "https://openrouter.ai/sign-up" }],
+    },
+    help: { label: "See the models and prices", url: "https://openrouter.ai/models" },
+  },
+  {
     id: "copilot", name: "GitHub Copilot", setup: "sign-in", ready: false, waiting: false, detail: "Not signed in", models: [],
     about: "Uses your GitHub Copilot plan, including the free ones. What Snow Study asks counts towards your monthly allowance, which is small on the free plans and GitHub may train AI on it unless you turn that off in your Copilot settings. GitHub's page asks you to let in GitHub Copilot CLI, the program Snow Study uses, with wide access to your account. Snow Study uses it only for Copilot and keeps the sign-in on this computer. Snow Study isn't made or endorsed by GitHub.",
     plan: { name: "GitHub Copilot plan", usageUrl: "https://github.com/settings/copilot" },
+    free: {
+      gives: "A small allowance each month. Students can get GitHub's student plan for free as well.",
+      steps: [{ label: "Make a GitHub account", url: "https://github.com/signup" }, { label: "Turn on Copilot Free", url: "https://github.com/copilot" }],
+    },
     help: { label: "Get Copilot free as a student", url: "https://docs.github.com/en/copilot/how-tos/copilot-on-github/set-up-copilot/enable-copilot/set-up-for-students" },
-  },
-  {
-    id: "openrouter", name: "OpenRouter", setup: "sign-in", ready: false, waiting: false, detail: "Not signed in", models: [],
-    about: "One account for the models of many companies, such as Gemini, Kimi, Grok and GLM. You pay OpenRouter from credit that you add there. For the free ones, pick \"Free models\" once you're connected. They allow 50 requests a day, which one topic can use up and may learn from what you send. Snow Study isn't made or endorsed by OpenRouter.",
-    help: { label: "See the models and prices", url: "https://openrouter.ai/models" },
   },
   {
     id: "claude-api", name: "Claude", setup: "key", ready: false, detail: "Paste a key here.",

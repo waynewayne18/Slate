@@ -31,7 +31,7 @@ export function Home() {
       <HomePerry />
       <NewVersion />
       <Picture together={dragging || busy}><AddMaterial draft={draft} title="New topic" action="Make this topic" named dragging={dragging} onAdded={(topic) => router.go({ screen: "topic", topic, tab: "" })}>
-        {missing && <>Snow Study needs an AI to write questions and mark answers. <Link to={{ screen: "settings" }}>Connect one in Settings</Link></>}
+        {missing && <>Snow Study needs an AI to write questions and mark answers. <Link to={{ screen: "settings" }}>Connect one for free in Settings</Link></>}
       </AddMaterial></Picture>
       <Topics />
     </main>

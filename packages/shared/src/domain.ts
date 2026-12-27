@@ -246,6 +246,8 @@ export const ConnectionInfo = z.object({
   plan: z.object({ name: z.string(), usageUrl: z.string() }).optional(),
   /** Only with the setup "credits", once their server has answered. */
   credits: Credits.optional(),
+  /** It can be used without paying. `gives` is how far that goes, and `steps` is what someone without an account does before they connect. */
+  free: z.object({ gives: z.string(), steps: z.array(z.object({ label: z.string(), url: z.string() })) }).optional(),
   /** The page where a student gets what is missing, such as a key. */
   help: z.object({ label: z.string(), url: z.string() }).optional(),
   models: z.array(z.object({ id: z.string(), name: z.string() })),

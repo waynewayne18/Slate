@@ -53,11 +53,13 @@ A copy from the Microsoft Store updates by itself. The first time it opens, it c
 
 ## Choose an AI
 
+If you don't pay for an AI yet, start with OpenRouter or GitHub Copilot. Settings shows each step.
+
 | | What you need | What it costs |
 |---|---|---|
 | ChatGPT | A Plus or Pro plan. You sign in on OpenAI's own page. | It counts towards your plan's limits. |
-| GitHub Copilot | A GitHub account with Copilot, which is [free for students](https://docs.github.com/en/copilot/how-tos/copilot-on-github/set-up-copilot/enable-copilot/set-up-for-students). The first time, Snow Study downloads GitHub's own program for this, which is about 120 MB. Then you sign in on GitHub's page. | It counts towards your monthly allowance, which is small on the free plans. |
-| OpenRouter | An [OpenRouter](https://openrouter.ai) account, which reaches the models of many companies. You sign in on OpenRouter's own page. | You pay OpenRouter for what you use. Some models are free but may learn from what you send. |
+| OpenRouter (has free models) | An [OpenRouter](https://openrouter.ai) account, which reaches the models of many companies. You sign in on OpenRouter's own page. | Nothing for the free models, which allow [50 requests a day](https://openrouter.ai/pricing) and may learn from what you send. For the paid ones you add credit at OpenRouter. |
+| GitHub Copilot (has a free plan) | A GitHub account with [Copilot Free](https://docs.github.com/en/copilot/get-started/plans) or a larger plan, which is also [free for students](https://docs.github.com/en/copilot/how-tos/copilot-on-github/set-up-copilot/enable-copilot/set-up-for-students). The first time, Snow Study downloads GitHub's own program for this, which is about 120 MB. Then you sign in on GitHub's page. | It counts towards your monthly allowance, which is small on the free plans. |
 | Claude, with an API key | A key from the [Claude Console](https://platform.claude.com/settings/keys). | You pay Anthropic for what you use. In our test, preparing 2,000 words of notes took about $1.10 with Claude Sonnet 5.6. Claude Opus 5.6 costs about twice as much and Claude Haiku 5.5 much less. A written answer then costs 2 cents or less. |
 | Gemini, with an API key | A key from [Google AI Studio](https://aistudio.google.com/apikey). Google's [terms](https://ai.google.dev/gemini-api/terms) want you to be 18 or over and to turn on billing for the key in the UK, the EEA and Switzerland. | You pay Google for what you use. |
 | Kimi, with an API key | A key from the [Kimi platform](https://platform.kimi.ai/console/api-keys). | You pay Moonshot AI for what you use. |

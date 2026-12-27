@@ -28,9 +28,10 @@ export function createConnections({ secrets, data, claudeCode, copilotProgram, c
     ...(claudeCode ? [claudeCodeConnection()] : []),
     chatGptConnection({ secrets }),
     ...(creditsServer ? [creditsConnection({ secrets, server: creditsServer })] : []),
+    // Of the free ones, the quickest to set up comes first.
+    openRouterConnection({ secrets }),
     // GitHub doesn't make its program for every system.
     ...(copilot.available ? [copilot] : []),
-    openRouterConnection({ secrets }),
     claudeApiConnection({ secrets }),
     ...keyConnections({ secrets }),
   ]);

@@ -3,13 +3,14 @@ import { awaitBrowser } from "../browser-reply.ts";
 import type { Connection, Secrets } from "../connection.ts";
 import { SignIns } from "../sign-ins.ts";
 import { within } from "../within.ts";
+import { Allowance } from "./allowance.ts";
 import { ChatApi } from "./api.ts";
-import { companies, openRouter, type Company } from "./companies.ts";
+import { companies, FREE_MODELS, openRouter, type Company } from "./companies.ts";
 import { ModelList } from "./models.ts";
 import { ChatCompletions } from "./provider.ts";
 
-/** Settings asks for `info` often, so a slow answer about models mustn't hold it up. */
-const MODELS_WAIT_MS = 3_000;
+/** Settings asks for `info` often, so a slow answer mustn't hold it up. */
+const INFO_WAIT_MS = 3_000;
 const KEY = /^[\w.-]{16,}$/;
 const OPEN_ROUTER = "openrouter";
 
@@ -25,12 +26,13 @@ export interface ChatCompletionsOptions {
 function account(id: string, company: Company, { secrets, fetch = globalThis.fetch, retryMs = [2_000, 8_000, 25_000] }: ChatCompletionsOptions) {
   const list = new ModelList(), api = (key: string, waits = retryMs) => new ChatApi({ company, key, retryMs: waits, fetch });
   return {
+    api,
     key: () => secrets.get(id),
     /** Kept only once the company has accepted it. Someone is waiting for the answer, so it doesn't keep trying. */
     async save(key: string) { list.forget(); await list.load(api(key, [])); await secrets.set(id, key); },
     async forget() { list.forget(); await secrets.set(id, undefined); },
     /** The models, or none if the company doesn't answer soon. */
-    models: async (key: string): Promise<ConnectionInfo["models"]> => (await within(MODELS_WAIT_MS, list.current(api(key, [])))) ?? [],
+    models: async (key: string): Promise<ConnectionInfo["models"]> => (await within(INFO_WAIT_MS, list.current(api(key, [])))) ?? [],
     async open(model?: string) {
       const key = await secrets.get(id);
       if (!key) throw new SnowError(`Connect ${company.name} in Settings first.`, "auth");
@@ -64,7 +66,8 @@ export const keyConnections = (options: ChatCompletionsOptions) => Object.entrie
 
 /** OpenRouter gives an app a key for the student's account after a sign-in: https://openrouter.ai/docs/guides/overview/auth/oauth */
 export function openRouterConnection(options: ChatCompletionsOptions): Connection {
-  const { fetch = globalThis.fetch, waitMs = 10 * 60_000 } = options, { name, about, help, api } = openRouter, own = account(OPEN_ROUTER, openRouter, options);
+  const { fetch = globalThis.fetch, waitMs = 10 * 60_000 } = options, { name, about, help, free, api } = openRouter, own = account(OPEN_ROUTER, openRouter, options);
+  const allowance = new Allowance(), left = (key: string) => within(INFO_WAIT_MS, allowance.current(own.api(key, [])));
   const signIns = new SignIns(async () => {
     const browser = await awaitBrowser({
       host: "localhost", path: "/callback",
@@ -75,6 +78,7 @@ export function openRouterConnection(options: ChatCompletionsOptions): Connectio
         const { key } = await response.json() as { key?: unknown };
         if (!response.ok || typeof key !== "string") throw new Error("OpenRouter gave no key.");
         browser.stopped.throwIfAborted();
+        allowance.forget();
         await own.save(key);
       },
     });
@@ -85,10 +89,12 @@ export function openRouterConnection(options: ChatCompletionsOptions): Connectio
     id: OPEN_ROUTER,
     async info() {
       const { waiting } = signIns, key = await own.key();
+      const [models = [], account] = key ? await Promise.all([own.models(key), left(key)]) : [], today = account?.today;
       return {
-        id: OPEN_ROUTER, name, about, help, setup: "sign-in", ready: Boolean(key), waiting,
-        detail: waiting ? "Finish signing in on the page that opened in your browser." : key ? "Signed in" : signIns.note ?? "Not signed in",
-        models: key ? await own.models(key) : [],
+        id: OPEN_ROUTER, name, about, help, free, setup: "sign-in", ready: Boolean(key), waiting,
+        detail: waiting ? "Finish signing in on the page that opened in your browser."
+          : key ? `Signed in.${today ? ` ${Math.max(0, today.remaining)} of ${today.limit} free requests left today.` : ""}` : signIns.note ?? "Not signed in",
+        models: account?.free ? freeFirst(models) : models,
       };
     },
     connect: () => signIns.open(),
@@ -98,7 +104,12 @@ export function openRouterConnection(options: ChatCompletionsOptions): Connectio
       await own.forget();
       signIns.note = had && "Signed out on this computer. To take back the permission as well, delete Snow Study's key at openrouter.ai/settings/keys.";
     },
-    open: own.open,
+    // Someone who hasn't bought any credit starts with what they can use.
+    async open(model) {
+      const key = model === undefined ? await own.key() : undefined;
+      return own.open(model ?? (key && (await left(key))?.free ? FREE_MODELS : undefined));
+    },
     close: () => signIns.stop(),
   };
 }
+const freeFirst = (models: ConnectionInfo["models"]) => [...models].sort((a, b) => Number(b.id === FREE_MODELS) - Number(a.id === FREE_MODELS));
