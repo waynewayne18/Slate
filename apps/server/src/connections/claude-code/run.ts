@@ -17,6 +17,7 @@ const Result = z.object({
 });
 export type Result = z.infer<typeof Result>;
 const TextPiece = z.object({ type: z.literal("stream_event"), event: z.object({ delta: z.object({ type: z.literal("text_delta"), text: z.string() }) }) });
+const Begun = z.object({ type: z.literal("stream_event") });
 
 export interface Run {
   program: string;
@@ -26,10 +27,12 @@ export interface Run {
   content: object[];
   stop: AbortSignal;
   onText?: (chunk: string) => void;
+  /** Called when the reply starts. */
+  onBegun?: () => void;
 }
 
 /** Asks Claude Code one thing. It gets an empty folder to work in, and the study material goes in through its standard input. */
-export async function runClaude({ program, args, system, content, stop, onText }: Run): Promise<Result> {
+export async function runClaude({ program, args, system, content, stop, onText, onBegun }: Run): Promise<Result> {
   const cwd = await mkdtemp(join(tmpdir(), "snow-"));
   try {
     // In a file, because every program on the computer can read another one's arguments.
@@ -41,6 +44,7 @@ export async function runClaude({ program, args, system, content, stop, onText }
     const read = async () => {
       for await (const line of createInterface({ input: child.stdout })) {
         const message = parseJson(line), piece = TextPiece.safeParse(message);
+        if (Begun.safeParse(message).success) onBegun?.();
         if (piece.success) onText?.(piece.data.event.delta.text);
         else result = Result.safeParse(message).data ?? result;
       }

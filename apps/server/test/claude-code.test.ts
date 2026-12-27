@@ -63,6 +63,12 @@ describe.skipIf(process.platform === "win32")("Claude Code", () => {
     expect(run!.args.join(" ")).not.toMatch(/secret|notes/);
     await expect(stat(run!.folder)).rejects.toThrow("ENOENT");
   });
+  it("reads long material once for requests that are sent together", async () => {
+    prints([{ type: "stream_event", event: { type: "message_start" } }, done({ structured_output: { n: 1 } })], [done({ structured_output: { n: 2 } })]);
+    const ai = await claudeCodeConnection().open(), material = "Notes. ".repeat(400);
+    // Side by side they would both be the first run, and get the same reply.
+    expect(await Promise.all(["one", "two"].map((prompt) => ai.generate({ system: "s", material, prompt, schema: z.object({ n: z.number() }) })))).toEqual([{ n: 1 }, { n: 2 }]);
+  });
   it("asks again without its caching mark when that is what was refused", async () => {
     prints([done({ is_error: true, api_error_status: 400 })], [done({ structured_output: { n: 5 } })]);
     expect(await generate()).toEqual({ n: 5 });

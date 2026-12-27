@@ -2,6 +2,7 @@ import { totalmem } from "node:os";
 import { SnowError } from "@snow/shared";
 import type { AiProvider, AiRequest, TextRequest } from "@snow/core";
 import { z } from "zod";
+import { HeadStart } from "../head-start.ts";
 import { runClaude, type Result } from "./run.ts";
 
 export interface ClaudeCodeOptions {
@@ -18,6 +19,7 @@ const GB = 1024 ** 3;
 export class ClaudeCode implements AiProvider {
   /** Each one takes 100 to 200 MB, so a computer with 8 GB of memory runs four and one with 16 GB runs eight. */
   readonly atOnce = Math.max(2, Math.min(8, Math.floor(totalmem() / (2 * GB))));
+  private readonly headStart = new HeadStart();
   constructor(private readonly options: ClaudeCodeOptions) {}
 
   async generate<T extends z.ZodType>({ schema, ...request }: AiRequest & { schema: T }): Promise<z.infer<T>> {
@@ -31,18 +33,23 @@ export class ClaudeCode implements AiProvider {
     return (await this.ask(request, request.web ? ["--tools", "WebSearch", "--allowedTools", "WebSearch"] : ["--tools", ""])).result;
   }
 
-  private async ask(request: TextRequest, args: string[]): Promise<Result> {
+  private ask(request: TextRequest, args: string[]): Promise<Result> {
+    const beginning = request.material ? JSON.stringify([request.system, request.effort, args, request.material]) : "";
+    return this.headStart.run(beginning, (begun) => this.askNow(request, args, begun));
+  }
+
+  private async askNow(request: TextRequest, args: string[], begun: () => void): Promise<Result> {
     // Claude allows four caching marks in a request. Claude Code sets three itself, and more once a search or a correction adds turns.
-    let result = await this.run(request, args, !request.web);
-    if (result.api_error_status === 400 && !request.web) result = await this.run(request, args, false);
+    let result = await this.run(request, args, !request.web, begun);
+    if (result.api_error_status === 400 && !request.web) result = await this.run(request, args, false, begun);
     if (result.is_error) throw explain(result);
     return result;
   }
 
-  private run({ system, material, prompt, effort = "medium", images = [], onText }: TextRequest, args: string[], mark: boolean): Promise<Result> {
+  private run({ system, material, prompt, effort = "medium", images = [], onText }: TextRequest, args: string[], mark: boolean, onBegun: () => void): Promise<Result> {
     const { program, model, stop, running } = this.options;
     const reply = runClaude({
-      program, system, stop, args: ["--model", model, "--effort", effort, ...args], ...(onText ? { onText } : {}),
+      program, system, stop, onBegun, args: ["--model", model, "--effort", effort, ...args], ...(onText ? { onText } : {}),
       content: [
         // The mark lets the next request reuse the material, instead of spending the plan on reading it again.
         ...(material ? [{ type: "text", text: material, ...(mark ? { cache_control: { type: "ephemeral" } } : {}) }] : []),

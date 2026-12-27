@@ -88,6 +88,18 @@ describe("replies with a shape", () => {
   });
 });
 
+it("reads long material once for requests that are sent together", async () => {
+  const ai = await connection().open(), material = "Notes. ".repeat(400), waiting = Promise.withResolvers<void>();
+  // The first reply takes its time to begin.
+  const slow = () => { const { body, headers } = reply(['{"n":1}'])(); return new Response(new ReadableStream({ async start(out) { await waiting.promise; for await (const part of body!) out.enqueue(part); out.close(); } }), { headers }); };
+  replies = [slow, reply(['{"n":2}']), reply(['{"n":3}'])];
+  const all = Promise.all(["one", "two", "three"].map((prompt) => ai.generate({ system: "s", material, prompt, schema: Reply })));
+  await new Promise((done) => setTimeout(done, 50));
+  expect(sent).toHaveLength(1);
+  waiting.resolve();
+  expect(await all).toEqual([{ n: 1 }, { n: 2 }, { n: 3 }]);
+});
+
 describe("text", () => {
   it("streams as it is written", async () => {
     replies = [reply(["Hello there"])];
