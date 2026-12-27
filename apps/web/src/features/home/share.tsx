@@ -22,7 +22,7 @@ function Share({ close }: { close: () => void }) {
   // It ends in an error when the person changes their mind, and then there is nothing to say.
   const send = () => { navigator.share({ title: "Slate", url: RELEASES_PAGE }).catch(() => undefined); };
   return <>
-    <p>Friends can download Slate for Mac, Windows or Linux from this page. They get the app only: your topics and answers stay on this computer.</p>
+    <p>If you like the app, share it with a friend.</p>
     <label className="labelled">Link<input ref={field} className="field" readOnly value={RELEASES_PAGE} onFocus={(e) => e.target.select()} /></label>
     <div className="row"><Button look="primary" onClick={copy}>Copy link</Button>{"share" in navigator && <Button onClick={send}>Send it</Button>}<Button onClick={close}>Close</Button></div>
     <p className="small" role="status">{said || <OutsideLink href={RELEASES_PAGE}>See the page</OutsideLink>}</p>
