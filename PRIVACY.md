@@ -36,4 +36,4 @@ Snow Study is made for students at university and isn't meant for children under
 
 ## Questions
 
-Ask on [Snow Study's page on GitHub](https://github.com/waynewayne18/Slate/issues). Anyone can read what you write there so leave out private details. If this page changes, the date at the top changes too and GitHub keeps every earlier version.
+Ask on [Snow Study's page on GitHub](https://github.com/waynewayne18/SnowStudy/issues). Anyone can read what you write there so leave out private details. If this page changes, the date at the top changes too and GitHub keeps every earlier version.

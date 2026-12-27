@@ -1,5 +1,6 @@
 import type { Random } from "@snow/engine";
 import { BANTER, type Line } from "./banter-lines.ts";
+import type { Tumble } from "./tumble.ts";
 
 /** Both sides' points in a game against Perry, and how many win it. */
 export interface Standing { you: number; perry: number; toWin: number }
@@ -8,7 +9,7 @@ export interface Standing { you: number; perry: number; toWin: number }
 const FAR = 3, THRASHED = 5;
 
 /** What there is to talk about when the points went from `before` to `now`. */
-export function occasion(before: Standing, now: Standing): keyof typeof BANTER {
+export function occasion(before: Standing, now: Standing): Exclude<keyof typeof BANTER, Tumble> {
   const { you, perry, toWin } = now, gap = perry - you, perryScored = perry > before.perry;
   if (perry >= toWin) return gap >= THRASHED ? "perryThrashesYou" : "perryWins";
   if (you >= toWin) return -gap >= THRASHED ? "studentThrashesPerry" : "studentWins";
@@ -33,6 +34,8 @@ export class Banter {
     this.last = standing;
     return before && (before.you !== standing.you || before.perry !== standing.perry) ? this.pick(BANTER[occasion(before, standing)]) : undefined;
   }
+  /** After flipping round the screen. */
+  land(tumble: Tumble): Line { return this.pick(BANTER[tumble]); }
   private pick(lines: readonly Line[]): Line {
     if (lines.every((one) => this.said.has(one))) for (const one of lines) this.said.delete(one);
     const fresh = lines.filter((one) => !this.said.has(one)), line = fresh[Math.floor(this.random() * fresh.length)]!;

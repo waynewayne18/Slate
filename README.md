@@ -29,7 +29,7 @@ The pictures show sample topics.
 
 ## Get it
 
-1. Download the zip for your computer from [Releases](https://github.com/waynewayne18/Slate/releases). If there isn't one yet, [run Snow Study from its code](#run-it-from-the-code).
+1. Download the zip for your computer from [Releases](https://github.com/waynewayne18/SnowStudy/releases). If there isn't one yet, [run Snow Study from its code](#run-it-from-the-code).
 
    | Computer | Zip |
    |---|---|
@@ -107,8 +107,8 @@ Snow Study has no accounts, no server of its own and no tracking. [PRIVACY.md](P
 You need [Node.js](https://nodejs.org) 22.18 or later.
 
 ```sh
-git clone https://github.com/waynewayne18/Slate.git
-cd Slate
+git clone https://github.com/waynewayne18/SnowStudy.git
+cd SnowStudy
 npm install
 npm start          # then open http://127.0.0.1:4310
 ```

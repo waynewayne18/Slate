@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import { findOnGitHub } from "../src/updates/github.ts";
 
-const pages = "https://github.com/waynewayne18/Slate/releases/";
+const pages = "https://github.com/waynewayne18/SnowStudy/releases/";
 const zip = (name: string) => ({ name, browser_download_url: `${pages}download/v0.2.0/${name}`, size: 1 });
 const latest = { tag_name: "v0.2.0", html_url: `${pages}tag/v0.2.0`, prerelease: false, assets: ["mac-arm64", "mac-x64", "windows-x64", "linux-x64"].map((kind) => zip(`Snow-Study-0.2.0-${kind}.zip`)) };
 const look = (reply: () => Response | Promise<Response>, options = {}) => findOnGitHub({ replaceable: true, platform: "darwin", arch: "arm64", fetch: async () => reply(), ...options })();
@@ -22,7 +22,7 @@ it("takes the highest version, and passes over releases that aren't named after 
   expect(await look(() => Response.json([]))).toBeUndefined();
 });
 it("still finds them after the repository got another name", async () => {
-  const renamed = JSON.parse(JSON.stringify([latest]).replaceAll("waynewayne18/Slate", "waynewayne18/another-name")) as unknown;
+  const renamed = JSON.parse(JSON.stringify([latest]).replaceAll("waynewayne18/SnowStudy", "waynewayne18/another-name")) as unknown;
   expect((await look(() => Response.json(renamed)))?.download).toBe("https://github.com/waynewayne18/another-name/releases/download/v0.2.0/Snow-Study-0.2.0-mac-arm64.zip");
 });
 it("says what to do when it can't look", async () => {

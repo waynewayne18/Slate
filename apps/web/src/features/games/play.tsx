@@ -12,6 +12,7 @@ import { brush } from "./canvas.ts";
 import { Controls } from "./controls.ts";
 import type { Game } from "./game.ts";
 import { Opponent } from "./opponent.tsx";
+import { tumbleAfter, type Tumble, type Wins } from "./tumble.ts";
 
 /** The longest step a game is given, so that nothing jumps through a wall when the computer is slow. */
 const STEP = 1 / 60;
@@ -21,7 +22,6 @@ type Phase = "ready" | "playing" | "paused" | "over";
 
 /** Its best result, on this computer. */
 export const useRecord = (id: string) => useStored(`games/${id}`, 0);
-export interface Wins { you: number; perry: number }
 const NONE: Wins = { you: 0, perry: 0 };
 /** Who won how many games of it, on this computer. */
 export const useWins = (id: string) => useStored(`games/${id}/wins`, NONE);
@@ -35,6 +35,8 @@ export function Play({ game, topic, onLeave }: { game: Game; topic: string; onLe
 
   // Perry has something to say from the first moment, and after each point.
   const [banter] = useState(() => new Banter(Math.random)), greeting = (fresh: unknown) => game.against && banter.start(game.against(fresh)), [talk, setTalk] = useState(() => greeting(state));
+  const [tumble, setTumble] = useState<Tumble>();
+  const land = () => { if (tumble) setTalk(banter.land(tumble)); setTumble(undefined); };
 
   // A game that has started can be finished, and what that takes comes off the next minutes.
   const mayBegin = phase === "paused" || (today?.left ?? 0) > 0;
@@ -43,7 +45,7 @@ export function Play({ game, topic, onLeave }: { game: Game; topic: string; onLe
     if (phase === "over") {
       if (performance.now() - endedAt.current < PAUSE_MS) return;
       const fresh = game.start(Math.random);
-      setState(fresh); setScore(game.score(fresh)); setIsRecord(false); setTalk(greeting(fresh));
+      setState(fresh); setScore(game.score(fresh)); setIsRecord(false); setTalk(greeting(fresh)); setTumble(undefined);
     }
     controls.clear();
     setPhase("playing");
@@ -56,7 +58,11 @@ export function Play({ game, topic, onLeave }: { game: Game; topic: string; onLe
     setIsRecord(result > record);
     if (result > record) setRecord(result);
     const ended = game.against?.(state);
-    if (ended) setWins(({ you, perry }) => (ended.you > ended.perry ? { you: you + 1, perry } : { you, perry: perry + 1 }));
+    if (ended) {
+      const now = ended.you > ended.perry ? { ...wins, you: wins.you + 1 } : { ...wins, perry: wins.perry + 1 };
+      setWins(now);
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) setTumble(tumbleAfter(ended, now));
+    }
     setPhase("over");
   });
 
@@ -116,7 +122,7 @@ export function Play({ game, topic, onLeave }: { game: Game; topic: string; onLe
         {mayBegin ? <Button look="primary" icon="play" onClick={begin}>{phase === "ready" ? "Play" : phase === "paused" ? "Carry on" : "Play again"}</Button>
           : today && <><p>Break's over for now. Study for {formatDuration(Math.ceil(today.study / 60) * 60)} more to play again.</p><Link className="btn primary" to={{ screen: "topic", topic, tab: "timer" }}><Icon name="timer" />Open the timer</Link></>}
       </div></div>}
-    </div>{talk && <Opponent {...talk} />}</div>
+    </div>{talk && <Opponent {...talk} tumble={tumble} onLanded={land} />}</div>
     <p className="game-foot soft small"><span><span className="game-keys">{game.keys} P pauses.</span><span className="game-touch">{game.touch}</span></span>{today && <span>{digits({}, today.left * 1000)} left today</span>}</p>
   </Page>;
 }

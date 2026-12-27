@@ -27,8 +27,9 @@ export function Sidebar({ topic, tab, topics, folders, edge: bar, opener, onChoo
 
   const row = (label: string, icon: IconName, to: Place, current: boolean) => <Link key={label} className="tab" to={to} aria-current={current ? "page" : undefined} onClick={onChoose}><Icon name={icon} />{label}</Link>;
   const tabRow = ({ id, label, icon }: (typeof tabs)[number]) => row(label, icon, { screen: "topic", topic, tab: id }, id === tab);
+  // In a narrow window the edge covers the whole page while the bar is out, so the bar listens to the mouse as well.
   return <div className={bar.open ? "edge open" : "edge"} {...bar.edge}>
-    <nav ref={nav} id="sidebar" className="sidebar" aria-label="Topic and tabs" {...away}>
+    <nav ref={nav} id="sidebar" className="sidebar" aria-label="Topic and tabs" {...bar.edge} {...away}>
       <div className="sidebar-top"><Switcher topic={topic} topics={topics} folders={folders} tab={tab} /><Button look="quiet" icon={locked ? "locked" : "unlocked"} aria-pressed={locked} aria-label="Keep the sidebar open" onClick={lock} /></div>
       {tabs.filter((t) => !t.everywhere).map(tabRow)}
       <div className="sidebar-end">{children}{tabs.filter((t) => t.everywhere).map(tabRow)}{row("All topics", "topics", { screen: "home" }, false)}{row("Settings", "settings", { screen: "topic", topic, tab: "settings" }, tab === "settings")}</div>

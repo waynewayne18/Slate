@@ -3,7 +3,7 @@ import { SnowError } from "@snow/shared";
 import { z } from "zod";
 
 /** GitHub sends this on if the repository gets another name. */
-const RELEASES = "https://api.github.com/repos/waynewayne18/Slate/releases?per_page=30";
+const RELEASES = "https://api.github.com/repos/waynewayne18/SnowStudy/releases?per_page=30";
 /** Everything that is offered as a link looks like this, whatever the reply says. The repository can get another name, and its owner stays. */
 const PAGE = /^https:\/\/github\.com\/waynewayne18\/[\w.-]+\/releases\/[\w./-]+$/;
 

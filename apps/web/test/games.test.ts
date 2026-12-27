@@ -7,6 +7,7 @@ import { BANTER } from "../src/features/games/banter-lines.ts";
 import type { Game, Input, Key, Pen } from "../src/features/games/game.ts";
 import { pong } from "../src/features/games/pong.ts";
 import { snake } from "../src/features/games/snake.ts";
+import { flight, tumbleAfter } from "../src/features/games/tumble.ts";
 
 const FRAME = 1 / 60;
 interface Seen { paint: string; x: number; y: number; width: number; height: number }
@@ -73,6 +74,31 @@ describe("Perry as the opponent", () => {
   });
   it("has several tempers for losing", () => {
     expect(new Set([...BANTER.studentWins, ...BANTER.studentThrashesPerry].map(({ mood }) => mood)).size).toBeGreaterThanOrEqual(6);
+  });
+});
+
+describe("Perry flipping round the screen", () => {
+  const after = (you: number, perry: number, wins: readonly [number, number]) => tumbleAfter({ you, perry, toWin: 7 }, { you: wins[0], perry: wins[1] });
+  it("happens when you are 3, 6 or 9 games ahead", () => {
+    expect([1, 2, 3, 4, 5, 6, 7, 8, 9, 10].filter((games) => after(7, 4, [games, 0]))).toEqual([3, 6, 9]);
+    expect(after(7, 4, [12, 9])).toBe("flips");
+  });
+  it("never happens when Perry has just won, or is ahead or level in games", () => {
+    expect([after(4, 7, [4, 1]), after(7, 4, [2, 5]), after(7, 4, [3, 3])]).toEqual([undefined, undefined, undefined]);
+  });
+  it("is the big one after a win without losing a point, whoever is ahead in games", () => { expect([after(7, 0, [1, 0]), after(7, 0, [3, 0]), after(7, 0, [1, 8])]).toEqual(["flawless", "flawless", "flawless"]); });
+  it.each([[1280, 800], [390, 844], [320, 480]])("stays on a screen of %i by %i, and starts and ends at Perry's place", (width, height) => {
+    const home = { x: width - 70, y: 70 };
+    for (const tumble of ["flips", "flawless"] as const) {
+      const way = flight(tumble, { width, height }, home, 96);
+      for (const { x, y } of [way[0]!, way.at(-1)!]) { expect(x).toBeCloseTo(home.x); expect(y).toBeCloseTo(home.y); }
+      expect(way.at(-1)!.turned % 360).toBe(0);
+      const xs = way.map(({ x }) => x), ys = way.map(({ y }) => y);
+      expect(Math.min(...xs, ...ys)).toBeGreaterThan(40);
+      expect(Math.max(...xs)).toBeLessThan(width - 40); expect(Math.max(...ys)).toBeLessThan(height - 40);
+      // It crosses most of the screen, both ways.
+      expect(Math.max(...ys) - Math.min(...ys)).toBeGreaterThan(height * 0.4);
+    }
   });
 });
 

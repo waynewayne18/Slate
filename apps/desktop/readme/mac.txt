@@ -30,4 +30,4 @@ To update, replace Snow Study with the new one. Your work stays where it is.
 That goes for work from when it was called Slate too. You can delete Slate.
 
 
-Snow Study is free and open source: https://github.com/waynewayne18/Slate
+Snow Study is free and open source: https://github.com/waynewayne18/SnowStudy

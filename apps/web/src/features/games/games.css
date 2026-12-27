@@ -13,10 +13,14 @@
 /* Perry sits beside the court, or above it where there is no room. The words have a place of their own, so that nothing moves when they change. */
 .opponent { display: grid; align-content: center; justify-items: start; gap: 6px; } .opponent strong { font: 400 var(--title-small)/1.2 var(--pixel); }
 .opponent p { position: relative; margin-top: 8px; padding: 10px 14px; background: var(--raise); overflow-wrap: anywhere; } .opponent p::before { content: ""; position: absolute; left: 36px; bottom: 100%; width: calc(var(--px) * 3); height: calc(var(--px) * 2); background: var(--raise); clip-path: polygon(33.3% 0, 66.6% 0, 66.6% 50%, 100% 50%, 100% 100%, 0 100%, 0 50%, 33.3% 50%); }
-.game-court.against { display: grid; grid-template-columns: minmax(0, 1fr) 220px; gap: 28px; } .opponent > div { min-height: 124px; }
+.game-court.against { display: grid; grid-template-columns: minmax(0, 1fr) 220px; gap: 28px; } .opponent > div:not(.opponent-sky) { min-height: 124px; }
+.opponent-seat.empty { visibility: hidden; }
+/* Perry flying over everything, with fainter copies behind. */
+.opponent-sky { position: fixed; inset: 0; z-index: 30; overflow: hidden; pointer-events: none; } .opponent-sky > span { position: absolute; left: 0; top: 0; will-change: transform; } .opponent-sky > :nth-child(1) { opacity: 0.15; } .opponent-sky > :nth-child(2) { opacity: 0.3; } .opponent-sky > :nth-child(3) { opacity: 0.45; }
+.opponent-sky .creature { animation: none; }
 @media (max-width: 900px) {
-  .game-court.against { grid-template-columns: minmax(0, 1fr); gap: 12px; } .against .game-stage { width: min(100% - var(--px) * 2, (100dvh - 470px) * var(--ratio)); } .opponent { order: -1; grid-template-columns: auto minmax(0, 1fr); gap: 0 14px; } .opponent .creature { grid-row: span 2; }
-  .opponent > div { min-height: 68px; } .opponent p { margin: 0; padding: 6px 10px; font-size: var(--text-small); line-height: 1.4; } .opponent p::before { display: none; }
+  .game-court.against { grid-template-columns: minmax(0, 1fr); gap: 12px; } .against .game-stage { width: min(100% - var(--px) * 2, (100dvh - 470px) * var(--ratio)); } .opponent { order: -1; grid-template-columns: auto minmax(0, 1fr); gap: 0 14px; } .opponent-seat { grid-row: span 2; }
+  .opponent > div:not(.opponent-sky) { min-height: 68px; } .opponent p { margin: 0; padding: 6px 10px; font-size: var(--text-small); line-height: 1.4; } .opponent p::before { display: none; }
 }
 .game-stage canvas { width: 100%; height: 100%; }
 .game-over-it { position: absolute; inset: 0; display: grid; place-items: center; padding: 8px; } .game-over-it > .panel { display: grid; justify-items: center; gap: 12px; padding: 14px 20px; text-align: center; }

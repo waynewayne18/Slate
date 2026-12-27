@@ -110,4 +110,17 @@ export const BANTER = {
     line("silly", "Good news: I've retired from sport. Just now."),
     line("sad", "Please don't tell Snake about this."),
   ],
+  /** Back from flipping round the screen, because the student has won 3, 6, 9 or so more games than Perry. */
+  flips: [
+    line("silly", "Whoa. Who's spinning? Is it me or the court?"),
+    line("cool", "I meant to do that. It's called a warm-down."),
+    line("grumpy", "Put the floor back where it was."),
+    line("silly", "I can see three of you. I'm losing to all of them."),
+  ],
+  /** Back from the big one: the student won and Perry didn't score at all. */
+  flawless: [
+    line("silly", "Nil? NIL?! I've been round the screen twice and it's still nil!"),
+    line("sad", "Not one point. I'm going to live in the dinosaur game."),
+    line("happy", "Seven nil. I'm not even cross. I'm too dizzy."),
+  ],
 } satisfies Record<string, readonly Line[]>;
