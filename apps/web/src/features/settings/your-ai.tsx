@@ -3,6 +3,7 @@ import { TUTOR, type ConnectionInfo } from "@slate/shared";
 import { useAi } from "../../app/use-ai.ts";
 import { Await, Choice, Icon } from "../../ui/index.tsx";
 import { OutsideLink } from "../../ui/outside-link.tsx";
+import { FreeHint } from "./free-hint.tsx";
 import { Ready } from "./ready.tsx";
 import { CheckAgain, KeyForm, SignIn } from "./set-up.tsx";
 import type { ConnectionProps } from "./use-connection.ts";
@@ -13,6 +14,7 @@ export function YourAi() {
   return <section className="ais">
     <h2>Your AI</h2>
     <p className="soft">Slate uses it to write your questions and notes, mark your answers and run {TUTOR}, your tutor.</p>
+    <FreeHint />
     <Await load={load}>{(connections) => {
       const props = (info: ConnectionInfo) => ({ info, used: info === ai && !missing, missing, reload: load.reload });
       const keys = connections.filter(needsKey);

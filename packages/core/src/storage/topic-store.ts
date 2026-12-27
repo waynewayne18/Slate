@@ -78,8 +78,9 @@ export class TopicStore {
     const order = (await this.outline(topic)).categories.flatMap((c) => c.concepts.map((x) => x.id));
     return (await this.json.all(z.array(Card), `topics/${topic}/cards`)).flat().sort((a, b) => order.indexOf(a.conceptId) - order.indexOf(b.conceptId));
   }
-  async addCards(topic: string, category: string, cards: Card[]): Promise<void> {
-    await this.json.change(z.array(Card), `topics/${topic}/cards/${category}.json`, (old = []) => [...old, ...cards]);
+  /** With `replaced`, the cards with these ids retire in the same step. */
+  async addCards(topic: string, category: string, cards: Card[], replaced?: ReadonlySet<string>): Promise<void> {
+    await this.json.change(z.array(Card), `topics/${topic}/cards/${category}.json`, (old = []) => [...retire(old, replaced), ...cards]);
   }
   /** In the order the topic should be learned. */
   async notes(topic: string): Promise<NoteSection[]> {
@@ -92,11 +93,23 @@ export class TopicStore {
     const categories = await this.files.list(`questions/${topic}`);
     return (await Promise.all(categories.map((c) => this.json.all(z.array(Question), `questions/${topic}/${c}`)))).flat(2);
   }
-  /** Adds to the bank. Existing questions keep their ids, because attempts point at them. */
-  async addQuestions(topic: string, questions: Question[]): Promise<void> {
+  /** Adds to the bank. Existing questions keep their ids, because attempts point at them. Those in `replaced` retire once their concept has new ones. */
+  async addQuestions(topic: string, questions: Question[], replaced?: ReadonlySet<string>): Promise<void> {
     for (const [file, added] of Map.groupBy(questions, (q) => `questions/${topic}/${q.categoryId}/${q.conceptId}.json`)) {
-      await this.json.change(z.array(Question), file, (old = []) => [...old, ...added]);
+      await this.json.change(z.array(Question), file, (old = []) => [...retire(old, replaced), ...added]);
     }
+  }
+
+  /** Takes one question or card out of use, or puts it back. */
+  async retire(topic: string, what: "questions" | "cards", id: string, retired: boolean): Promise<void> {
+    const mark = <T extends { id: string; retired?: true | undefined }>(item: T): T => { if (item.id !== id) return item; const { retired: _was, ...rest } = item; return (retired ? { ...rest, retired: true } : rest) as T; };
+    if (what === "questions") {
+      const question = (await this.questions(topic)).find((q) => q.id === id);
+      if (question) await this.json.change(z.array(Question), `questions/${topic}/${question.categoryId}/${question.conceptId}.json`, (old = []) => old.map(mark));
+      return;
+    }
+    const card = (await this.cards(topic)).find((c) => c.id === id), category = (await this.outline(topic)).categories.find((c) => c.concepts.some((x) => x.id === card?.conceptId));
+    if (category) await this.json.change(z.array(Card), `topics/${topic}/cards/${category.id}.json`, (old = []) => old.map(mark));
   }
 
   attempts(topic: string) { return this.json.lines(Attempt, `topics/${topic}/attempts.jsonl`); }
@@ -118,6 +131,8 @@ export class TopicStore {
   async build(topic: string): Promise<BuildStatus> { return (await this.json.get(BuildStatus, `topics/${topic}/build.json`)) ?? { state: "idle", step: "", done: 0, total: 0 }; }
   saveBuild(topic: string, status: BuildStatus) { return this.json.put(`topics/${topic}/build.json`, status); }
 }
+
+const retire = <T extends { id: string }>(items: readonly T[], ids: ReadonlySet<string> = new Set()) => items.map((item) => (ids.has(item.id) ? { ...item, retired: true as const } : item));
 
 /** With the file's own ending, so that it opens in other programs too. */
 const originalPath = (topic: string, { id, name }: Source) => `topics/${topic}/files/${id}${/\.[A-Za-z0-9]{1,10}$/.exec(name)?.[0].toLowerCase() ?? ""}`;

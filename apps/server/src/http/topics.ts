@@ -1,4 +1,4 @@
-import { maxUploadBytes, type Api, type FileData } from "@slate/shared";
+import { CHANGE_MAX, maxUploadBytes, type Api, type FileData } from "@slate/shared";
 import type { FastifyInstance, FastifyReply } from "fastify";
 import { z } from "zod";
 import { check, folderOf, Id, sourceOf, topicOf } from "./inputs.ts";
@@ -14,6 +14,8 @@ const Change = z.object({
 const Text = z.object({ text: z.string().trim().min(1, "There's no text to add.").max(5_000_000, "That's too much text for one go. Add it in parts."), name: z.string().trim().min(1).max(200).optional() });
 const Upload = z.object({ name: z.string().trim().min(1).max(500), type: z.string().max(200).default("") });
 const More = z.object({ what: z.enum(["cards", "questions"]), categoryId: Id.optional(), request: z.string().trim().max(2000, "That's a long request. Say it in fewer words.").optional() });
+const wish = z.string().trim().min(1, "Say what should be different.").max(CHANGE_MAX, "That's a long request. Say it in fewer words.");
+const Rewrite = z.object({ what: z.enum(["cards", "questions", "notes"]), categoryId: Id.optional(), request: wish });
 
 /** The folders that topics can be put in. */
 export function folderRoutes(app: FastifyInstance, slate: Api): void {
@@ -51,6 +53,14 @@ export function topicRoutes(app: FastifyInstance, slate: Api): void {
   app.post("/api/topics/:topic/more", (request, reply) => {
     const topic = topicOf(request), more = check(More, request.body);
     return slowly(reply, () => slate.writeMore(topic, more));
+  });
+  app.post("/api/topics/:topic/rewrite", (request, reply) => {
+    const topic = topicOf(request), change = check(Rewrite, request.body);
+    return slowly(reply, () => slate.rewrite(topic, change));
+  });
+  app.post("/api/topics/:topic/plan-change", (request, reply) => {
+    const topic = topicOf(request), { wish: said } = check(z.object({ wish }), request.body);
+    return slowly(reply, () => slate.planChange(topic, said));
   });
   app.get("/api/topics/:topic/cards.csv", async (request, reply) => download(reply, await slate.exportCards(topicOf(request))));
   app.get("/api/topics/:topic/notes.pdf", async (request, reply) => download(reply, await slate.exportNotes(topicOf(request))));

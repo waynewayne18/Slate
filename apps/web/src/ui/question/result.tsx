@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, type ReactNode } from "react";
 import type { Attempt, OpenQuestion, PointResult } from "@slate/shared";
 import { Creature, Hearts, Icon, Prose } from "../index.tsx";
+import { Rate } from "../rate/index.tsx";
 import { letter } from "./answer.tsx";
 import { Ask } from "./ask.tsx";
 import { outOf } from "./marks.ts";
@@ -23,6 +24,7 @@ export function Result({ question, attempt, note, justMarked, inList }: ResultPr
     <Marks attempt={attempt} justMarked={justMarked} />
     {attempt.points.length > 0 && <ul className="points">{attempt.points.map((point, i) => <Point key={i} {...point} />)}</ul>}
     <Section title={question.options ? "Why" : "Model answer"} heading={heading}><Prose text={attempt.modelAnswer} className="model-answer" /></Section>
+    <Rate what="questions" id={question.id} inList={inList} />
   </Ask></article>;
 }
 

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { OpenQuestion } from "@slate/shared";
+import { inUse, type OpenQuestion } from "@slate/shared";
 import { useApi } from "../../app/api-context.tsx";
 import { formatCount } from "../../app/format.ts";
 import { useLoad } from "../../app/use-load.ts";
@@ -26,9 +26,9 @@ export function QuestionList({ topic, reload, list, questions, play, at, smart }
   };
   const rounds = stopsIn(session), on = rounds.flatMap((r) => r.stops).filter((stop) => stop.at <= at).at(-1)?.at;
   return <SideList list={list} title="Questions" current={String(on)} busy={busy} onGo={(id) => void smart.goTo(play, Number(id))} groups={rounds.map(({ name, stops }) => ({ id: name, name, items: stops.map(item(name)) }))}>
-    <p className="soft small">{formatCount(questions.length, "question")} saved for this topic</p>
+    <p className="soft small">{formatCount(inUse(questions).length, "question")} saved for this topic</p>
     <Button icon="shuffle" disabled={busy} onClick={() => setRestarting(true)}>Refresh questions</Button>
     <MoreButton topic={topic} reload={reload} what="questions" label="Add smart questions" />
-    {restarting && <Restart total={questions.length} unmarked={Object.keys(session.answers).length - session.attemptIds.length} onRestart={() => smart.restart(session)} onClose={() => setRestarting(false)} />}
+    {restarting && <Restart total={inUse(questions).length} unmarked={Object.keys(session.answers).length - session.attemptIds.length} onRestart={() => smart.restart(session)} onClose={() => setRestarting(false)} />}
   </SideList>;
 }

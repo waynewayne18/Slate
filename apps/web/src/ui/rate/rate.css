@@ -1,0 +1,6 @@
+.rate { display: grid; justify-items: start; gap: 8px; min-width: 0; }
+.rate-thumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; } .rate-thumbs > span { padding-left: 8px; }
+.rate .btn.chosen { --fill: var(--learned); --edge-below: var(--learned-deep); color: var(--on-learned); } .rate .btn.chosen:hover { --fill: color-mix(in oklab, var(--learned), white var(--lift)); }
+.rate-why { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; } .rate-why > span:last-child { flex-basis: 100%; }
+.rate-why button { padding: 5px 11px; border: 0; background: var(--raise); color: var(--ink); font: inherit; font-size: 0.875rem; cursor: pointer; } .rate-why button:hover { background: var(--line); }
+.rate-why button[aria-pressed="true"] { background: var(--ahead); color: var(--on-ahead); font-weight: 550; }

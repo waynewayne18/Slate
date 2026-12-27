@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useKeys } from "../../app/use-keys.ts";
 import { Flashcard } from "../../ui/flashcard/index.tsx";
 import { Blocks, Button } from "../../ui/index.tsx";
+import { Rate } from "../../ui/rate/index.tsx";
 import type { NamedCard } from "./cards.ts";
 
 const MOST_BLOCKS = 24;
@@ -26,6 +27,7 @@ export function Deck({ cards, current, onShow }: { cards: NamedCard[]; current: 
       <Button look="primary" className={flipped ? "to-question" : ""} onClick={flip}>{flipped ? "Show the question" : "Show the answer"}</Button>
       {at === total - 1 && total > 1 ? <Button onClick={() => show(cards[0])}>Start again</Button> : <Button icon="next" aria-label="Next card" disabled={total === 1} onClick={next} />}
     </div>
+    {flipped && <Rate key={card.id} what="cards" id={card.id} />}
     <p className="flashcards-keys soft small">Space turns the card. The left and right arrow keys move through the deck.</p>
   </div>;
 }

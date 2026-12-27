@@ -4,6 +4,7 @@ import type { Card, OpenQuestion } from "@slate/shared";
 import { useSettings } from "../../app/settings.tsx";
 import { useKeys } from "../../app/use-keys.ts";
 import { Flashcard } from "../../ui/flashcard/index.tsx";
+import { Rate } from "../../ui/rate/index.tsx";
 import { Button, Loading } from "../../ui/index.tsx";
 import { Onward, ProblemNotice, QuestionForm, QuestionPage, Result } from "../../ui/question/index.tsx";
 import { SideListButton, useSideList } from "../../ui/side-list/index.tsx";
@@ -62,6 +63,7 @@ function CardStep({ card, concept, onward, play, onNext, onSkip }: CardStepProps
   useEffect(() => { box.current?.focus({ preventScroll: true }); }, [flipped]);
   return <div className="smart-card" ref={box} tabIndex={-1}>
     <Flashcard card={card} flipped={flipped} onFlip={flip} label={concept} />
+    {flipped && <Rate what="cards" id={card.id} />}
     {play.problem && <ProblemNotice problem={play.problem} />}
     <div className="question-actions">
       {flipped ? <><Button look="primary" onClick={next}>{onward}</Button><Button look="quiet" onClick={flip}>Turn it back</Button></>

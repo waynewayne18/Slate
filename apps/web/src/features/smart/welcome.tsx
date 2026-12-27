@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { FINAL_ONE_IN, MAX_CONCEPTS_PER_CYCLE, QUESTIONS_PER_CONCEPT } from "@slate/engine";
-import type { Attempt, OpenQuestion, Session, TopicDetail } from "@slate/shared";
+import { inUse, type Attempt, type OpenQuestion, type Session, type TopicDetail } from "@slate/shared";
 import { useApi } from "../../app/api-context.tsx";
 import { Link } from "../../app/router.tsx";
 import { useSettings } from "../../app/settings.tsx";
@@ -23,7 +23,7 @@ export function Welcome({ topic, reload, questions, smart }: WelcomeProps) {
   const load = useLoad(() => Promise.all([api.currentSession(topic.id, "smart"), api.sessions(topic.id), api.attempts(topic.id)]), topic.id);
   return <Page title="Smart questions" actions={<MoreButton topic={topic} reload={reload} what="questions" label="Add smart questions" />}><MoreNews topic={topic} reload={reload} /><Await load={load}>{([current, sessions, attempts]) => current
     ? <CarryOn session={current} questions={questions} attempts={attempts} onOpen={() => smart.show({ session: current })} onRestart={() => smart.restart(current)} />
-    : <><Start topic={topic} questions={questions} onStart={smart.begin} />
+    : <><Start topic={topic} questions={inUse(questions)} onStart={smart.begin} />
         <LastSession sessions={sessions} attempts={attempts} onOpen={(session) => smart.show({ session, marked: attemptsOf(session, attempts) })} /></>}</Await></Page>;
 }
 
@@ -35,7 +35,7 @@ function CarryOn({ session, questions, attempts, onOpen, onRestart }: { session:
     <SessionMap session={session} now={session.position} />
     <p>{over ? "You've answered every question of this session." : `You've answered ${answered} of ${all} questions, and stopped in ${roundName(session, session.position).toLowerCase()}.`} <span className="soft">Started on {when(session.startedAt)}.</span></p>
     <div className="row"><Button look="primary" onClick={onOpen}>{over ? "See your marks" : "Carry on"}</Button><Button icon="shuffle" onClick={() => setRestarting(true)}>Refresh questions</Button></div>
-    {restarting && <Restart total={questions.length} unmarked={answered - own.length} onRestart={onRestart} onClose={() => setRestarting(false)} />}
+    {restarting && <Restart total={inUse(questions).length} unmarked={answered - own.length} onRestart={onRestart} onClose={() => setRestarting(false)} />}
     {!over && last && question && <details className="smart-last"><summary>Your last answer got {outOf(last)}</summary><Result question={question} attempt={last} /></details>}
   </>;
 }

@@ -1,5 +1,6 @@
 import { useApi } from "../../app/api-context.tsx";
 import { useLoad } from "../../app/use-load.ts";
+import { useRewrites } from "../../app/use-rewrites.ts";
 import { Await, Page } from "../../ui/index.tsx";
 import { MarkingSession } from "../../ui/question/index.tsx";
 import { NotReady } from "../not-ready.tsx";
@@ -14,7 +15,7 @@ import "./smart.css";
 export function SmartQuestions({ topic, reload }: TabProps) {
   const api = useApi(), smart = usePlay(topic.id), { play } = smart;
   // A session can use questions that were written since this list was loaded, so a new one asks again.
-  const load = useLoad(() => Promise.all([api.questions(topic.id), api.cards(topic.id)]), topic.id, `${topic.made.questions}/${topic.made.cards}/${play?.session.id}`);
+  const load = useLoad(() => Promise.all([api.questions(topic.id), api.cards(topic.id)]), topic.id, `${topic.made.questions}/${topic.made.cards}/${useRewrites(topic.id)[0]}/${play?.session.id}`);
   if (!load.data) return <Page title="Smart questions"><Await load={load}>{() => null}</Await></Page>;
   const [questions, cards] = load.data;
   if (!questions.length) return <Page title="Smart questions"><NotReady topic={topic} reload={reload} what="questions" /></Page>;

@@ -14,7 +14,7 @@ The pictures show sample topics.
 
 ## What it does
 
-- **Topics.** Paste your notes or drop in PDFs, Word files, slides, pictures and code. They stay in the topic, and open inside Slate to read and search. Each topic keeps its own material, questions, marks and chat. If your AI can't tell what the material is for, it asks you once, and you can skip that. Put topics in folders to keep a year or a module together.
+- **Topics.** Paste your notes or drop in PDFs, Word files, slides, pictures and code. They stay in the topic, and open inside Slate to read and search. Each topic keeps its own material, questions, marks and chat. Say what a topic is for, such as final year coursework, and your AI goes by that. If you don't and it can't tell, it asks you once, and you can skip that. Put topics in folders to keep a year or a module together.
 - **Smart questions.** Flashcards that teach what the next questions ask, the questions, then some from earlier cycles. The revision notes open over any question. You choose how many questions a session has. Slate picks them from the topic's saved questions, starting with those you haven't had. Close Slate at any point and it carries on from the same step.
 - **Quickfire.** Endless questions on what you've covered or on the whole topic, each marked at once. What you struggle with comes up more often.
 - **Flashcards.** Turn them, search them, or download them for Anki, Quizlet or Excel. Press Add flashcards or Add questions whenever you want more, on the whole topic or one part of it. Slate tells you first that this uses more tokens.
@@ -23,6 +23,9 @@ The pictures show sample topics.
 - **Test.** A university-style paper on the whole topic. The timer is optional.
 - **Timer.** Set 30 minutes, an hour or any length, or use the stopwatch. A small clock stays at the top right of every page, and the time you study is kept with the topic. The stopwatch pauses when you've been away for five minutes, unless you turn that off.
 - **Progress.** What you've covered, your marks, and what to work on first.
+- **slate.md.** A page of instructions for your AI, such as your course or how detailed you want the questions. Press Customise your agent directly to change what a topic already has, such as every question in more detail. Slate checks both against [its guidelines](packages/shared/src/guidelines.ts), and Perry has a temper.
+- **An agent that adapts.** Give questions, flashcards and notes a thumbs up or down. Your AI goes by that when it writes more, and suggests lines for slate.md. It can also read new questions a second time and repair the weak ones, which uses more tokens. You can turn each of these on or off in Settings.
+- **Minigames.** Pong, Snake and a dinosaur run, in the colours you chose.
 
 ## Get it
 
@@ -71,6 +74,7 @@ Everything Slate makes stays in one folder on your computer. In the app, choose 
 topics/<topic>/                                 material, flashcards, notes, sessions, answers, study time and chat
 questions/<topic>/<category>/<concept>.json     the question bank
 folders.json                                    the names of your folders
+slate.md, slate-md.json, feedback.json          your instructions for the AI, and your ratings
 settings.json
 secrets.json, copilot/                          your keys and sign-ins: never share these
 trash/                                          topics you deleted, until you remove them yourself
@@ -78,7 +82,7 @@ trash/                                          topics you deleted, until you re
 
 Only two things leave your computer by themselves:
 
-- Your material, your answers and what you ask Perry go to the AI you chose, under that company's terms.
+- Your material, your answers, your slate.md, some of your ratings and what you ask Perry go to the AI you chose, under that company's terms.
 - When a question needs a photo, a short search phrase goes to Wikimedia Commons, and the photo comes from there.
 
 Slate can also ask GitHub for the number of its newest version. It does that when you press Look now in Settings, or each time it opens if you turn that on there.
@@ -143,10 +147,12 @@ flowchart LR
 | To change this | Look here |
 |---|---|
 | Add a tab | A new folder in `apps/web/src/features`, and a line in `tabs.ts` |
+| Add a minigame | A new file in `apps/web/src/features/games`, and its name in `index.tsx` |
 | Add an AI | A new folder in `apps/server/src/connections`, and a line in its `index.ts` |
 | How material is shown | `apps/web/src/features/material/reader` |
 | Read another kind of file | `apps/server/src/uploads`, and the list in `packages/shared/src/uploads.ts` |
 | What the AI is told | `packages/core/src/content/prompts.ts`, and `marker.ts` and `tutor.ts` in `packages/core/src/study` |
+| What students may ask of the AI | `packages/shared/src/guidelines.ts`, and `packages/core/src/customise` |
 | How a session, quickfire or a test is put together | `packages/engine/src` |
 | Type, spacing, black and white | `apps/web/src/styles/tokens.css` |
 | The pairs of colours | `apps/web/src/styles/palettes.css`, and `Colors` in `packages/shared/src/domain.ts` |

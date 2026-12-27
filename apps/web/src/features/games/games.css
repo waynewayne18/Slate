@@ -1,0 +1,14 @@
+.games { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 20px; }
+.games > li { display: grid; }
+.game { display: grid; grid-template-rows: auto auto 1fr auto; gap: 8px; padding: 16px; border: 0; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.game:hover { --edge: var(--ahead); } .game strong { font-weight: 400; font-size: var(--title-small); }
+.game-picture { display: grid; place-items: center; aspect-ratio: 3 / 2; margin-bottom: 4px; background: var(--ground); overflow: hidden; } .game-picture canvas { width: 100%; }
+.game canvas, .game-stage canvas { display: block; image-rendering: pixelated; }
+
+.game-bar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 24px; font-size: var(--title-small); font-variant-numeric: tabular-nums; }
+/* As large as fits, so that no game needs scrolling. */
+.game-stage { position: relative; width: min(100% - var(--px) * 2, (100dvh - 360px) * var(--ratio)); min-width: min(100% - var(--px) * 2, 300px); margin: var(--px) auto; outline: var(--px) solid var(--line); user-select: none; -webkit-user-select: none; }
+.game-stage:focus { outline: var(--px) solid var(--line); } .game-stage.playing { outline-color: var(--ahead); touch-action: none; }
+.game-stage canvas { width: 100%; height: 100%; }
+.game-over-it { position: absolute; inset: 0; display: grid; place-items: center; padding: 8px; } .game-over-it > .panel { display: grid; justify-items: center; gap: 12px; padding: 14px 20px; text-align: center; }
+.game-touch { display: none; } @media (hover: none) { .game-touch { display: inline; } .game-keys { display: none; } }

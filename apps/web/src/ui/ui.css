@@ -37,6 +37,8 @@ textarea.field { resize: vertical; min-height: 96px; }
 .choice label:has(.creature) { display: flex; align-items: center; gap: 10px; padding: 6px 14px 6px 10px; } .choice label:has(.creature):has(:checked) { --edge: var(--ink); background: var(--raise); color: var(--ink); }
 .choice input { position: absolute; opacity: 0; pointer-events: none; }
 
+.tick-line { display: flex; align-items: center; gap: 10px; cursor: pointer; } .tick-line input { width: 18px; height: 18px; flex: none; margin: 0; accent-color: var(--learned); }
+
 .icon { display: block; flex: none; fill: currentColor; }
 .creature { display: block; flex: none; overflow: visible; }
 .creature.hop { animation: hop 0.5s steps(5) 2; } .creature.idle { animation: idle 1.6s steps(2, jump-none) infinite alternate; }
@@ -62,6 +64,7 @@ pre { margin: 0; padding: 14px 16px; overflow-x: auto; background: var(--raise);
 
 /* It can be opened from a bar that then goes out of sight. */
 .dialog { visibility: visible; width: min(480px, 100vw - 32px); padding: clamp(20px, 5vw, 28px); border: var(--px) solid var(--line); background: var(--panel); color: var(--ink); overflow-wrap: anywhere; }
+.dialog.wide { width: min(760px, 100vw - 32px); }
 .dialog[open] { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; } .dialog h2:focus { outline: 0; }
 .dialog::backdrop { background: conic-gradient(var(--ground) 25%, transparent 0 50%, var(--ground) 0 75%, transparent 0) 0 0 / 4px 4px; }
 

@@ -10,7 +10,7 @@ export function TokenWarning({ characters, onAnswer }: { characters: number; onA
   return <Dialog title="Longer files use more tokens" focusTitle onClose={() => { if (quiet) change({ tokenWarning: false }); onAnswer(go.current); }}>{(close) => <>
     <p>What you added is {aboutWords(characters)}. Your AI reads it again for each part of the notes, flashcards and questions, and those tokens {tokensFrom(ai)}.</p>
     <p className="soft small">To use fewer, add one chapter at a time, or leave out pages you don't need. Your material is saved either way, and you can prepare it later.</p>
-    <label className="adder-quiet"><input type="checkbox" checked={quiet} onChange={(e) => setQuiet(e.target.checked)} />Don't show this again</label>
+    <label className="tick-line"><input type="checkbox" checked={quiet} onChange={(e) => setQuiet(e.target.checked)} />Don't show this again</label>
     <div className="row"><Button look="primary" onClick={() => { go.current = true; close(); }}>Prepare it</Button><Button onClick={close}>Not now</Button></div>
   </>}</Dialog>;
 }

@@ -10,6 +10,8 @@ export interface Part { id: number; name: string; content: File | string; state:
 export interface DraftState {
   /** What the student called the topic. Until they do, `suggestedName` stands in. */
   name?: string;
+  /** What the student says a new topic is for. It may be empty. */
+  purpose: string;
   text: string;
   parts: Part[];
   /** The topic it goes into. A new one is made only once, however often adding is tried. */
@@ -38,7 +40,7 @@ export class Draft {
   private readonly listeners = new Set<() => void>();
   /** Without `into`, sending makes a new topic. */
   constructor(private readonly into?: string) { this.state = this.empty(); }
-  private empty(): DraftState { return { text: "", parts: [], busy: false, topic: this.into }; }
+  private empty(): DraftState { return { purpose: "", text: "", parts: [], busy: false, topic: this.into }; }
 
   readonly get = () => this.state;
   readonly subscribe = (changed: () => void) => { this.listeners.add(changed); return () => { this.listeners.delete(changed); }; };
@@ -47,6 +49,7 @@ export class Draft {
   private update(id: number, patch: Partial<Part>) { this.set({ parts: this.state.parts.map((p) => (p.id === id ? { ...p, ...patch } : p)) }); }
 
   rename(name: string) { this.set({ name }); }
+  say(purpose: string) { this.set({ purpose }); }
   write(text: string) { this.set({ text }); }
   /** Puts text below what is already written. */
   append(text: string) { this.write([this.state.text.trimEnd(), text].filter(Boolean).join("\n\n")); }
@@ -90,9 +93,9 @@ export class Draft {
 
   private async openTopic(api: Api): Promise<string> {
     if (this.into) return this.into;
-    const name = topicName(this.state).trim();
+    const name = topicName(this.state).trim(), purpose = this.state.purpose.trim();
     if (this.state.topic) {
-      try { return (await api.changeTopic(this.state.topic, { name })).id; } catch (error) {
+      try { return (await api.changeTopic(this.state.topic, { name, purpose })).id; } catch (error) {
         if (kindOf(error) !== "missing") throw error;
         // It was deleted since the last try, and what had been added went with it.
         this.set({ parts: this.state.parts.map((p): Part => ({ ...p, state: "waiting" })) });
@@ -100,6 +103,7 @@ export class Draft {
     }
     const { id } = await api.createTopic(name);
     this.set({ topic: id });
+    if (purpose) await api.changeTopic(id, { purpose });
     return id;
   }
 

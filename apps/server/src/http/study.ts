@@ -1,4 +1,4 @@
-import { Amount, QuickfireFrom, StudyTime, type Api } from "@slate/shared";
+import { Amount, QuickfireFrom, Rating, StudyTime, type Api } from "@slate/shared";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { check, Id, sessionOf, studyTimeOf, topicOf } from "./inputs.ts";
@@ -12,6 +12,7 @@ const Written = z.string().max(50_000, "That answer is too long to mark. Shorten
 const Step = z.object({ position: z.number().int().nonnegative(), answer: Written.optional() });
 const Answer = z.object({ questionId: Id, answer: Written });
 const Studied = StudyTime.omit({ id: true }).extend({ startedAt: z.iso.datetime() });
+const Rate = Rating.extend({ id: Id, good: z.boolean().nullable() });
 const Message = z.object({ text: z.string().trim().min(1, "Write something to ask first.").max(50_000, "That message is too long. Shorten it, then send it again.") });
 
 /** Sessions, quickfire, results, study time and the chat with Perry. */
@@ -42,6 +43,8 @@ export function studyRoutes(app: FastifyInstance, slate: Api): void {
     const topic = topicOf(request), { questionId, answer } = check(Answer, request.body);
     return slowly(reply, () => slate.answerQuickfire(topic, questionId, answer));
   });
+  app.get("/api/topics/:topic/ratings", (request) => slate.ratings(topicOf(request)));
+  app.put("/api/topics/:topic/ratings", async (request, reply) => { await slate.rate(topicOf(request), check(Rate, request.body)); return reply.send(); });
   app.get("/api/topics/:topic/attempts", (request) => slate.attempts(topicOf(request)));
   app.get("/api/topics/:topic/progress", (request) => slate.progress(topicOf(request)));
 

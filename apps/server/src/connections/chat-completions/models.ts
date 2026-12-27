@@ -28,11 +28,12 @@ export class ModelList {
   forget(): void { this.known = { models: [], until: 0 }; }
 }
 
-function toChoose({ writes, first }: Company, listed: z.infer<typeof Listed>["data"]): Models {
-  const models = listed.map(({ id, name }) => ({ id: id.replace(/^models\//, ""), name })).filter(({ id }) => writes.test(id)).map(({ id, name }) => ({ id, name: name ?? toName(id) }));
+function toChoose({ writes, first, always = [] }: Company, listed: z.infer<typeof Listed>["data"]): Models {
+  const models = listed.map(({ id, name }) => ({ id: id.replace(/^models\//, ""), name })).filter(({ id }) => writes.test(id) && !always.some((own) => own.id === id)).map(({ id, name }) => ({ id, name: name ?? toName(id) }));
   const place = (id: string) => (first.includes(id) ? first.indexOf(id) : first.length);
   // Newer models have higher numbers in their names.
-  return models.sort((a, b) => place(a.id) - place(b.id) || (a.id.includes("/") ? a.name.localeCompare(b.name) : b.name.localeCompare(a.name, "en", { numeric: true })));
+  const sorted = models.sort((a, b) => place(a.id) - place(b.id) || (a.id.includes("/") ? a.name.localeCompare(b.name) : b.name.localeCompare(a.name, "en", { numeric: true })));
+  return [...sorted.slice(0, 1), ...always, ...sorted.slice(1)];
 }
 
 const SPELLING: Record<string, string> = { gpt: "GPT", deepseek: "DeepSeek" };

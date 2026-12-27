@@ -1,9 +1,14 @@
-import { SlateError, type Api, type OpenQuestion, type Question, type Source, type Topic } from "@slate/shared";
+import { inUse, SlateError, type Api, type OpenQuestion, type Question, type Source, type Topic } from "@slate/shared";
 import { reviewedConcepts, type Random } from "@slate/engine";
 import { ContentBuilder } from "./content/builder.ts";
 import { findDoubt } from "./content/material.ts";
 import { cardsToCsv } from "./content/cards-csv.ts";
 import { findGaps } from "./content/normalise.ts";
+import { planChange } from "./customise/plan.ts";
+import { following, SlateMdFile } from "./customise/slate-md.ts";
+import { Temper } from "./customise/temper.ts";
+import { Learner, taste } from "./feedback/learn.ts";
+import { RatingStore } from "./feedback/ratings.ts";
 import { isNewer } from "./newer.ts";
 import type { Connections, Files, FindImage, FindRelease, GetProvider, MakePdf, ReadUpload } from "./ports.ts";
 import { FolderStore } from "./storage/folder-store.ts";
@@ -24,17 +29,21 @@ export interface SlateDeps {
 /** The whole app without its screens. Give it adapters for the outside world and it answers everything in `Api`. */
 export function createSlate({ files, connections, readUpload, makePdf, findImage, findRelease, version, random = Math.random, now = Date.now, onBug = console.error }: SlateDeps): Api {
   const settings = new SettingsStore(files);
-  const store = new TopicStore(files, now), folders = new FolderStore(files);
+  const store = new TopicStore(files, now), folders = new FolderStore(files), temper = new Temper(), slateMd = new SlateMdFile(files, temper);
+  const ratings = new RatingStore(files, store);
   const getProvider: GetProvider = async () => {
     const { connection, models } = await settings.get();
     // A program that was already signed in works without being picked first.
     const id = connection || (await connections.list()).find((c) => c.ready)?.id;
     if (!id) throw new SlateError("Connect an AI in Settings first.", "auth");
-    return connections.open(id, models[id]);
+    return following(await connections.open(id, models[id]), await slateMd.inUse());
   };
-  const builder = new ContentBuilder({ store, getProvider, findImage, random, now });
+  const builder = new ContentBuilder({
+    store, getProvider, findImage, random, now, checks: async () => (await settings.get()).checkQuestions,
+    taste: async (topic, what) => ((await settings.get()).ratings ? taste((await ratings.get()).ratings, topic, what) : ""),
+  }), learner = new Learner(ratings, slateMd, getProvider);
   const study = new StudyService(store, getProvider, random, now);
-  const tutor = new Tutor(store, getProvider, builder, now);
+  const tutor = new Tutor(store, getProvider, builder, temper, now);
 
   const known = async (id: string): Promise<Topic> => {
     const topic = await store.topic(id);
@@ -61,8 +70,9 @@ export function createSlate({ files, connections, readUpload, makePdf, findImage
     })),
     topic: async (id) => {
       const topic = await known(id);
-      const [sources, outline, build, questions, cards, notes] = await Promise.all([store.sources(id), store.outline(id), builder.status(id), store.questions(id), store.cards(id), store.notes(id)]);
-      return { ...topic, sources, outline, build, made: { questions: questions.length, cards: cards.length, notes: notes.length }, gaps: outline.categories.flatMap((c) => findGaps(c, questions).map((idea) => ({ categoryId: c.id, idea }))) };
+      const [sources, outline, build, allQuestions, cards, notes] = await Promise.all([store.sources(id), store.outline(id), builder.status(id), store.questions(id), store.cards(id), store.notes(id)]);
+      const questions = inUse(allQuestions);
+      return { ...topic, sources, outline, build, made: { questions: questions.length, cards: inUse(cards).length, notes: notes.length }, gaps: outline.categories.flatMap((c) => findGaps(c, questions).map((idea) => ({ categoryId: c.id, idea }))) };
     },
     createTopic: (name) => store.createTopic(name),
     changeTopic: on(async (topic, change) => {
@@ -72,6 +82,7 @@ export function createSlate({ files, connections, readUpload, makePdf, findImage
     removeTopic: on(async (topic) => {
       if (builder.busy(topic)) throw new SlateError("Slate is still writing for this topic. Delete it when that has finished.", "conflict");
       await store.removeTopic(topic);
+      await ratings.forget(topic);
     }),
 
     folders: () => folders.all(),
@@ -113,7 +124,9 @@ export function createSlate({ files, connections, readUpload, makePdf, findImage
     notes: on((topic) => store.notes(topic)),
     questions: on(async (topic) => (await store.questions(topic)).map(withoutAnswer)),
     writeMore: on((topic, more) => builder.writeMore(topic, more)),
-    exportCards: async (id) => ({ name: `${(await known(id)).name} flashcards.csv`, type: "text/csv", data: new TextEncoder().encode(cardsToCsv(await store.cards(id))) }),
+    rewrite: on((topic, change) => builder.rewrite(topic, change)),
+    planChange: on(async (topic, wish) => planChange(wish, await store.outline(topic), await slateMd.inUse(), getProvider, temper)),
+    exportCards: async (id) => ({ name: `${(await known(id)).name} flashcards.csv`, type: "text/csv", data: new TextEncoder().encode(cardsToCsv(inUse(await store.cards(id)))) }),
     exportNotes: async (id) => { const { name } = await known(id); return { name: `${name} notes.pdf`, type: "application/pdf", data: await makePdf(name, await store.notes(id)) }; },
 
     currentSession: on(async (topic, mode) => (await study.current(topic, mode)) ?? null),
@@ -125,6 +138,9 @@ export function createSlate({ files, connections, readUpload, makePdf, findImage
     quickfire: on(async (topic, from) => { const question = await study.quickfire(topic, from); return question ? withoutAnswer(question) : null; }),
     answerQuickfire: on((topic, questionId, answer) => study.answer(topic, questionId, answer, "quickfire")),
 
+    ratings: on((topic) => ratings.of(topic)),
+    rate: on((topic, rating) => ratings.rate(topic, rating)),
+
     attempts: on((topic) => store.attempts(topic)),
     sessions: on((topic) => store.sessions(topic)),
     progress: on((topic) => study.progress(topic)),
@@ -133,6 +149,11 @@ export function createSlate({ files, connections, readUpload, makePdf, findImage
     removeStudyTime: on((topic, id) => store.removeStudyTime(topic, id)),
     chat: on((topic) => store.chat(topic)),
     ask: on((topic, text, events = {}) => tutor.reply(topic, text, events)),
+
+    slateMd: () => slateMd.get(),
+    saveSlateMd: (text) => slateMd.save(text, getProvider),
+    suggestion: async () => { const { ratings: rated, suggestions } = await settings.get(); return rated && suggestions ? learner.suggestion() : null; },
+    settleSuggestion: (accept) => learner.settle(accept),
 
     settings: () => settings.get(),
     saveSettings: (change) => settings.update(change),
@@ -154,6 +175,6 @@ export function createSlate({ files, connections, readUpload, makePdf, findImage
 const withoutSpace = (text: string) => text.replace(/\s+/g, "");
 
 function withoutAnswer(q: Question): OpenQuestion {
-  const { id, type, categoryId, conceptId, marks, prompt, figure } = q;
-  return { id, type, categoryId, conceptId, marks, prompt, ...(figure ? { figure } : {}), ...(q.type === "mcq" ? { options: q.options } : {}) };
+  const { id, type, categoryId, conceptId, marks, prompt, figure, retired } = q;
+  return { id, type, categoryId, conceptId, marks, prompt, ...(figure ? { figure } : {}), ...(retired ? { retired } : {}), ...(q.type === "mcq" ? { options: q.options } : {}) };
 }

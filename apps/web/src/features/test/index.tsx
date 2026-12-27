@@ -1,7 +1,8 @@
 import { useEffect } from "react";
-import type { Attempt, OpenQuestion } from "@slate/shared";
+import { inUse, type Attempt, type OpenQuestion } from "@slate/shared";
 import { useApi } from "../../app/api-context.tsx";
 import { useLoad } from "../../app/use-load.ts";
+import { useRewrites } from "../../app/use-rewrites.ts";
 import { Await, Button, Page } from "../../ui/index.tsx";
 import { MarkingSession, Outcome, ResultList } from "../../ui/question/index.tsx";
 import { NotReady } from "../not-ready.tsx";
@@ -15,7 +16,7 @@ import "./test.css";
 export function TestTab({ topic, reload }: TabProps) {
   const api = useApi(), { sitting, test } = useSitting(topic.id);
   // A paper can use questions that were written since this list was loaded, so a new one asks again.
-  const load = useLoad(() => Promise.all([api.questions(topic.id), sitting ? null : api.currentSession(topic.id, "test")]), topic.id, `${topic.made.questions}/${sitting?.session.id}`);
+  const load = useLoad(() => Promise.all([api.questions(topic.id), sitting ? null : api.currentSession(topic.id, "test")]), topic.id, `${topic.made.questions}/${useRewrites(topic.id)[0]}/${sitting?.session.id}`);
   const unfinished = sitting ? null : load.data?.[1];
   useEffect(() => { if (unfinished) test.open(unfinished); }, [test, unfinished]);
   if (!load.data) return <Page title="Test"><Await load={load}>{() => null}</Await></Page>;
@@ -24,7 +25,7 @@ export function TestTab({ topic, reload }: TabProps) {
   if (sitting?.handedIn) return <MarkingSession topic={topic} session={sitting.session} problem={sitting.problem} onAgain={() => test.handIn(sitting.session)} />;
   if (sitting) return <Paper key={sitting.session.id} topic={topic} reload={reload} questions={questions} sitting={sitting} test={test} />;
   if (!questions.length) return <Page title="Test"><NotReady topic={topic} reload={reload} what="questions" /></Page>;
-  return unfinished ? null : <Start topic={topic} questions={questions} test={test} />;
+  return unfinished ? null : <Start topic={topic} questions={inUse(questions)} test={test} />;
 }
 
 function Marked({ topic, questions, marked, onClose }: Pick<TabProps, "topic"> & { questions: readonly OpenQuestion[]; marked: Attempt[]; onClose: () => void }) {

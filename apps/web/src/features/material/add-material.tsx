@@ -9,7 +9,7 @@ import { Button, Creature, Icon } from "../../ui/index.tsx";
 import { AskPurpose } from "./ask-purpose.tsx";
 import { TokenWarning } from "./token-warning.tsx";
 import { topicName, useDraft, type Draft, type Part } from "./draft.ts";
-import { LONGEST_TOPIC } from "./names.ts";
+import { LONGEST_PURPOSE, LONGEST_TOPIC } from "./names.ts";
 import "./add-material.css";
 
 interface AddMaterialProps {
@@ -19,7 +19,7 @@ interface AddMaterialProps {
   action: string;
   /** Whether a file is being dragged over the page. */
   dragging: boolean;
-  /** Asks what to call the topic. */
+  /** Asks what to call the topic, and what it is for. */
   named?: boolean;
   /** Gets the topic's id once everything is in. Neither this nor `onStopped` is called if the student has left the screen. */
   onAdded: (topic: string) => void;
@@ -32,7 +32,7 @@ interface AddMaterialProps {
 /** One place to drop, paste or type material: for a new topic on Home, and for more of it in the Material tab. */
 export function AddMaterial({ draft, title, action, dragging, named, onAdded, onStopped, children }: AddMaterialProps) {
   const api = useApi(), { settings: { tokenWarning } } = useSettings(), { missing: noAi } = useAi();
-  const state = useDraft(draft), { text, parts, busy, reading, problem } = state, called = topicName(state);
+  const state = useDraft(draft), { text, purpose, parts, busy, reading, problem } = state, called = topicName(state);
   const [missing, setMissing] = useState<string>();
   const picker = useRef<HTMLInputElement>(null), notes = useRef<HTMLTextAreaElement>(null), name = useRef<HTMLInputElement>(null), list = useRef<HTMLUListElement>(null);
   const here = useRef(true), [asking, setAsking] = useState<ReactNode>(), skip = useRef<() => void>(undefined);
@@ -68,6 +68,7 @@ export function AddMaterial({ draft, title, action, dragging, named, onAdded, on
     <textarea ref={notes} className="adder-notes" aria-label="Notes" placeholder="Paste or type your notes, or drop files anywhere on this page" dir="auto" value={text} onChange={(e) => draft.write(e.target.value)} />
     {parts.length > 0 && <ul ref={list} className="adder-parts">{parts.map((part) => <PartRow key={part.id} part={part} onRemove={() => draft.remove(part.id)} />)}</ul>}
     {missing ?? problem ? <p className="adder-word" role="alert">{missing ?? problem!.message}{problem?.kind === "auth" && <Link to={{ screen: "settings" }}>Open Settings</Link>}</p> : children && <p className="adder-word">{children}</p>}
+    {named && <label className="adder-purpose">What this topic is for, e.g. university final year coursework (optional)<input dir="auto" autoComplete="off" maxLength={LONGEST_PURPOSE} value={purpose} onChange={(e) => draft.say(e.target.value)} /></label>}
     <footer className="adder-end">
       {named && <label className="adder-name">{called.trim() && <Creature name={called.trim()} size={48} />}<span>Topic name<input ref={name} dir="auto" autoComplete="off" maxLength={LONGEST_TOPIC} value={called} onChange={(e) => draft.rename(e.target.value)} /></span></label>}
       {/* It isn't disabled while busy, because it would lose the focus. A second press does nothing. */}

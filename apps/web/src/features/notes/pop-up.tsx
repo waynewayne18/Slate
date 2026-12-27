@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { TopicDetail } from "@slate/shared";
 import { useApi } from "../../app/api-context.tsx";
 import { useLoad } from "../../app/use-load.ts";
+import { useRewrites } from "../../app/use-rewrites.ts";
 import { Await, Button } from "../../ui/index.tsx";
 import { sectionsOf } from "./sections.ts";
 import { Sheet } from "./sheet.tsx";
@@ -19,7 +20,7 @@ export function OpenNotes(props: NotesProps) {
 }
 
 function NotesPopUp({ topic, concept, onClose }: NotesProps & { onClose: () => void }) {
-  const api = useApi(), load = useLoad(() => api.notes(topic.id), topic.id, topic.build.done);
+  const api = useApi(), load = useLoad(() => api.notes(topic.id), topic.id, `${topic.build.done}/${useRewrites(topic.id)[0]}`);
   const dialog = useRef<HTMLDialogElement>(null), pages = useRef<HTMLDivElement>(null);
   const sections = useMemo(() => sectionsOf(topic.outline, load.data ?? []), [topic.outline, load.data]);
   const at = topic.outline.categories.findIndex((c) => c.concepts.some((x) => x.id === concept)), ready = !!load.data;

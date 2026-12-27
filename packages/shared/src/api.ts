@@ -1,4 +1,4 @@
-import type { Amount, Attempt, BuildStatus, Card, ChatMessage, ConnectionInfo, Folder, Mode, NoteSection, Outline, Question, QuickfireFrom, Session, Settings, Source, StudyTime, Topic } from "./domain.ts";
+import type { Amount, Attempt, BuildStatus, Card, ChatMessage, ConnectionInfo, Folder, Mode, NoteSection, Outline, Question, QuickfireFrom, Rating, Session, Settings, Source, StudyTime, Topic } from "./domain.ts";
 
 /**
  * Everything the screens can ask for. It is described once and offered twice:
@@ -37,6 +37,10 @@ export interface Api {
   questions(topic: string): Promise<OpenQuestion[]>;
   /** Adds to the cards or questions that are there, and returns how many were added. */
   writeMore(topic: string, more: More): Promise<number>;
+  /** Writes what is there again, the way the student asks for, and returns how many came of it. The old ones go only when the new ones are ready. */
+  rewrite(topic: string, change: Rewrite): Promise<number>;
+  /** Says what a wish would change, and whether it is allowed. Nothing happens yet. */
+  planChange(topic: string, wish: string): Promise<ChangePlan>;
   exportCards(topic: string): Promise<FileData>;
   exportNotes(topic: string): Promise<FileData>;
 
@@ -57,6 +61,10 @@ export interface Api {
   quickfire(topic: string, from: QuickfireFrom): Promise<OpenQuestion | null>;
   answerQuickfire(topic: string, questionId: string, answer: string): Promise<Attempt>;
 
+  ratings(topic: string): Promise<Rating[]>;
+  /** Saves a rating, changes it, or takes it back with `good: null`. A question or card with a thumbs down doesn't come up again. */
+  rate(topic: string, rating: Rate): Promise<void>;
+
   attempts(topic: string): Promise<Attempt[]>;
   sessions(topic: string): Promise<Session[]>;
   progress(topic: string): Promise<Progress>;
@@ -70,6 +78,15 @@ export interface Api {
   chat(topic: string): Promise<ChatMessage[]>;
   /** Asks Perry, the tutor. The full reply is returned at the end, and `onText` gets it piece by piece. */
   ask(topic: string, text: string, events?: AskEvents): Promise<string>;
+
+  /** The student's own instructions for the AI, for all topics. */
+  slateMd(): Promise<SlateMd>;
+  /** Saves them, and has the AI check them against the guidelines before they are used. */
+  saveSlateMd(text: string): Promise<SlateMd>;
+  /** A line for slate.md that the ratings point to, if there is one. Now and then this asks the AI. */
+  suggestion(): Promise<Suggestion | null>;
+  /** Adds the suggested line to slate.md, or drops it. */
+  settleSuggestion(accept: boolean): Promise<SlateMd>;
 
   settings(): Promise<Settings>;
   saveSettings(change: Partial<Settings>): Promise<Settings>;
@@ -101,6 +118,36 @@ export interface More {
   /** What the student wants in particular. Without it, questions go first to the topic's `gaps`. */
   request?: string;
 }
+export interface Rewrite {
+  what: "cards" | "questions" | "notes";
+  /** Without one, the whole topic. */
+  categoryId?: string;
+  /** How they should be different. */
+  request: string;
+}
+export type Rate = Omit<Rating, "good"> & { good: boolean | null };
+export interface Suggestion { line: string; why: string }
+/** Something the student wrote that the guidelines don't allow. */
+export interface Refused { line: string; /** Of the guideline. */ title: string; why: string }
+export interface ChangePlan {
+  /** If there is anything here, nothing else is. */
+  refused: Refused[];
+  rewrite: Rewrite["what"][];
+  summary: string;
+  /** What to add to slate.md, so that later work follows the wish too. Can be empty. */
+  line: string;
+  /** What Perry says to somebody who is trying to break it. */
+  perry?: string;
+}
+export interface SlateMd {
+  text: string;
+  /** The last text that passed the check, and the only one the AI is given. */
+  inUse: string;
+  /** Why `text` isn't in use. Known only right after it was checked. */
+  refused: Refused[];
+  /** What Perry says to somebody who is trying to break it. */
+  perry?: string;
+}
 export interface Coverage { covered: number; total: number }
 export interface TopicSummary extends Topic { sources: number; state: BuildStatus["state"]; coverage: Coverage }
 export interface TopicDetail extends Topic {
@@ -123,7 +170,7 @@ export interface FileData { name: string; type: string; data: Uint8Array }
 export interface AskEvents { onText?: (chunk: string) => void; onStatus?: (text: string) => void }
 
 /** A question without its answer, so nothing on screen can give it away. */
-export type OpenQuestion = Pick<Question, "id" | "type" | "categoryId" | "conceptId" | "marks" | "prompt" | "figure"> & { options?: string[] };
+export type OpenQuestion = Pick<Question, "id" | "type" | "categoryId" | "conceptId" | "marks" | "prompt" | "figure" | "retired"> & { options?: string[] };
 
 export interface MarkTotals { answered: number; awarded: number; max: number }
 export interface Progress extends MarkTotals {

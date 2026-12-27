@@ -1,6 +1,7 @@
 export * from "./ports.ts";
 export * from "./slate.ts";
 export * from "./content/builder.ts";
+export { Temper } from "./customise/temper.ts";
 export * from "./storage/memory-files.ts";
 export * from "./storage/settings-store.ts";
 export * from "./storage/topic-store.ts";

@@ -8,6 +8,7 @@ import { Await, Blocks, Icon, Notice } from "../ui/index.tsx";
 import { useApi } from "./api-context.tsx";
 import { Corner } from "./clock/corner.tsx";
 import { ErrorBoundary } from "./error-boundary.tsx";
+import { RatingsProvider } from "./ratings.tsx";
 import { Sidebar, TopicCreature } from "./sidebar.tsx";
 import { useSettings } from "./settings.tsx";
 import { useEdge } from "./use-edge.ts";
@@ -48,7 +49,7 @@ export function Workspace({ topic, tab: tabId }: { topic: string; tab: string })
       </div>
       <Await load={load}>{(data) => <>
         <Unprepared topic={data} reload={load.reload} on={inSettings ? tabId : tab.id} />
-        <ErrorBoundary key={`${topic}/${tabId}`}>{inSettings ? <Settings /> : <tab.Screen topic={data} reload={load.reload} />}</ErrorBoundary>
+        <RatingsProvider topic={topic}><ErrorBoundary key={`${topic}/${tabId}`}>{inSettings ? <Settings /> : <tab.Screen topic={data} reload={load.reload} />}</ErrorBoundary></RatingsProvider>
       </>}</Await>
     </main>
   </div>;
@@ -59,7 +60,7 @@ const Underway = ({ build: { step, done, total, secondsLeft } }: { build: BuildS
 
 /** Offers to prepare what isn't yet. When nothing is, the tab says so in its middle (see `NotReady`), except on the pages that work without any. */
 function Unprepared({ on, ...props }: TabProps & { on: string }) {
-  const { build, outline } = props.topic, works = ["material", "timer", "settings"].includes(on);
+  const { build, outline } = props.topic, works = ["material", "timer", "slate-md", "games", "settings"].includes(on);
   if (build.state !== "failed" && (build.state === "running" || !isWaiting(props.topic))) return null;
   return (works || outline.categories.length > 0) && <Strip {...props} on={on} />;
 }

@@ -23,6 +23,8 @@ export interface AiRequest {
   material?: string;
   prompt: string;
   effort?: "low" | "medium" | "high";
+  /** The student's slate.md goes along with it. The core adds that itself, so a provider never sees this. */
+  customisable?: boolean;
 }
 export interface TextRequest extends AiRequest {
   /** The model may search the web, and is asked to give URLs. */

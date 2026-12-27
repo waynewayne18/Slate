@@ -1,4 +1,4 @@
-import type { Card, Question } from "@slate/shared";
+import { inUse, type Card, type Question } from "@slate/shared";
 import * as prompts from "../content/prompts.ts";
 import { LessonsReply } from "../content/schemas.ts";
 import { runPool } from "../pool.ts";
@@ -11,7 +11,7 @@ const AT_ONCE = 4;
 
 /** Writes a card for each of these ideas that has none, which teaches what the questions on it ask. Each reply is saved as it comes, so what one session paid for serves the next. */
 export async function writeLessons(store: TopicStore, getProvider: GetProvider, topic: string, ideas: readonly string[], questions: readonly Question[]): Promise<void> {
-  const taught = new Set((await store.cards(topic)).map((c) => c.ideaId)), bank = Map.groupBy(questions, (q) => q.ideaId);
+  const taught = new Set(inUse(await store.cards(topic)).map((c) => c.ideaId)), bank = Map.groupBy(questions, (q) => q.ideaId);
   const missing = ideas.flatMap((idea) => (taught.has(idea) ? [] : [bank.get(idea) ?? []])).filter((own) => own.length);
   if (!missing.length) return;
   const ai = await getProvider();

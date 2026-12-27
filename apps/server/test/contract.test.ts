@@ -206,6 +206,43 @@ describe("every part of Api, through the real server", () => {
     await expect(api.saveStudyTime(id, { ...second, seconds: 0 })).rejects.toMatchObject({ kind: "invalid" });
   });
 
+  it("checks slate.md before it is used", async () => {
+    await api.connect("fake", "a key");
+    expect(await api.slateMd()).toEqual({ text: "", inUse: "", refused: [] });
+    expect(await api.saveSlateMd("Short questions.")).toEqual({ text: "Short questions.", inUse: "Short questions.", refused: [] });
+    ai.problems = [{ line: "Be racist.", guideline: 1, why: "No." }];
+    const refused = [{ line: "Be racist.", title: "No hate or abuse", why: "No." }];
+    expect(await api.saveSlateMd("Be racist.")).toEqual({ text: "Be racist.", inUse: "Short questions.", refused, perry: expect.any(String) });
+    ai.problems = [];
+    expect(await api.saveSlateMd("")).toMatchObject({ inUse: "" });
+    await expect(api.saveSlateMd("x".repeat(6001))).rejects.toMatchObject({ kind: "invalid" });
+  });
+
+  it("plans a change, and writes things again", async () => {
+    const id = await prepared();
+    ai.plan = { rewrite: ["cards"], summary: "Shorter cards.", line: "Keep flashcards short." };
+    expect(await api.planChange(id, "shorter cards")).toEqual({ refused: [], ...ai.plan });
+    const before = await api.cards(id);
+    expect(await api.rewrite(id, { what: "cards", request: "shorter cards" })).toBe(2);
+    const after = z.array(Card).parse(await api.cards(id));
+    expect(after.filter((c) => c.retired).map((c) => c.id)).toEqual(before.map((c) => c.id));
+    expect((await api.topic(id)).made.cards).toBe(2);
+    await expect(api.rewrite(id, { what: "cards", request: " " })).rejects.toMatchObject({ kind: "invalid", message: "Say what should be different." });
+  });
+
+  it("remembers what the student thought of a question, and suggests what follows from that", async () => {
+    const id = await prepared(), questions = await api.questions(id);
+    await api.rate(id, { what: "questions", id: questions[0]!.id, good: false, why: "vague" });
+    expect(await api.ratings(id)).toEqual([{ what: "questions", id: questions[0]!.id, good: false, why: "vague" }]);
+    expect((await api.topic(id)).made.questions).toBe(questions.length - 1);
+    await api.rate(id, { what: "questions", id: questions[0]!.id, good: null });
+    expect(await api.ratings(id)).toEqual([]);
+    expect(await api.questions(id)).toEqual(questions);
+    expect(await api.suggestion()).toBeNull();
+    expect(await api.settleSuggestion(false)).toMatchObject({ refused: [] });
+    await expect(api.rate(id, { what: "cards", id: "another", good: true })).rejects.toMatchObject({ kind: "missing" });
+  });
+
   it("streams the tutor's reply and remembers it", async () => {
     const id = await prepared(), pieces: string[] = [];
     expect(await api.ask(id, "Why?", { onText: (piece) => pieces.push(piece) })).toBe("Hello there");

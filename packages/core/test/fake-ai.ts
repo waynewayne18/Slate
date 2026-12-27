@@ -1,5 +1,9 @@
 import type { z } from "zod";
 import type { AiProvider, AiRequest, TextRequest } from "@slate/core";
+import { CheckReply } from "../src/customise/check.ts";
+import { PlanReply } from "../src/customise/plan.ts";
+import { ReviewReply } from "../src/content/review.ts";
+import { SuggestionReply } from "../src/feedback/learn.ts";
 import { CardsReply, DoubtReply, LessonsReply, NotesReply, OutlineReply, QuestionsReply } from "../src/content/schemas.ts";
 
 const none = { kind: "none" as const, value: "", alt: "" };
@@ -16,6 +20,10 @@ export class FakeAi implements AiProvider {
   marks: unknown = { points: [{ index: 0, awarded: 99, reason: "ok" }], feedback: "Good." };
   chat = "Hello there";
   doubt: unknown = { unsure: false, question: "", guesses: [] };
+  weak: unknown[] = [];
+  pattern = { line: "", why: "" };
+  problems: unknown[] = [];
+  plan: Record<string, unknown> = { rewrite: [], summary: "", line: "" };
   failOn?: unknown;
 
   asked(schema: unknown) { return this.calls.filter((c) => c.schema === schema); }
@@ -26,6 +34,10 @@ export class FakeAi implements AiProvider {
     if (schema === this.failOn) throw new Error("stopped");
     const concepts = [...request.prompt.matchAll(/^- (.+): s$/gm)].map((m) => m[1]!);
     const reply = schema === DoubtReply ? this.doubt
+      : schema === CheckReply ? { problems: this.problems }
+      : schema === ReviewReply ? { weak: this.weak }
+      : schema === SuggestionReply ? this.pattern
+      : schema === PlanReply ? { problems: this.problems, ...this.plan }
       : schema === OutlineReply ? this.outlines.shift()
       : schema === QuestionsReply ? { ideas: concepts.map((c) => ({ concept: c, idea: `why ${c}`, variants: [mcq(`${c} one`), written(`${c} two`), { ...mcq(`${c} broken`), answerIndex: 9 }] })) }
       : schema === CardsReply ? { cards: concepts.map((c) => ({ concept: c, front: `${c}?`, back: "=1+1" })) }

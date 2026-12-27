@@ -1,6 +1,7 @@
 import type { z } from "zod";
 import type { AiProvider, AiRequest, TextRequest } from "@slate/core";
 import { SlateError, TUTOR } from "@slate/shared";
+import { isTrick, patternIn, plan, problemsIn } from "./agent.ts";
 import { mark, type Scheme } from "./marking.ts";
 import type { Idea, Picture, Sample, SampleCategory, SampleConcept, SampleQuestion } from "./sample.ts";
 import { replyTo } from "./tutor-replies.ts";
@@ -10,8 +11,8 @@ export interface Pace { mark: number; word: number; questions: number; part: num
 const INSTANT: Pace = { mark: 0, word: 0, questions: 0, part: 0, partsAtOnce: Infinity };
 const wait = (ms: number) => ms ? new Promise((done) => setTimeout(done, ms)) : undefined;
 
-/** How the core's prompts in content/prompts.ts say that a student asked for more, that an idea has too few questions, and that it isn't clear yet what new material is. */
-const ASKED = "The student asked for this in particular: ", SAME_IDEAS = "More variations of exactly these ideas", MORE_CARDS = "The student already has the cards below", UNKNOWN = "A student has just added this material", TEACH = "Write one teaching card for each idea";
+/** How the core's prompts say that a student asked for more, that an idea has too few questions, that it isn't clear yet what new material is, and what a student wants to change. */
+const ASKED = "The student asked for this in particular: ", SAME_IDEAS = "More variations of exactly these ideas", MORE_CARDS = "The student already has the cards below", UNKNOWN = "A student has just added this material", TEACH = "Write one teaching card for each idea", CHECK = "Check these instructions line by line", CHANGE = "A student asks: ", REVIEW = "Check the questions below", PATTERN = "Look for a pattern in these ratings", AGAIN = "What you write takes the place of an older set";
 const DOUBT = { unsure: true, question: "The preview has no AI, so it can't tell what this is. In the app, your AI asks only when it isn't sure. Which of these is closest?", guesses: ["Revision for an exam", "Notes from a lecture", "A project I'm working on"] };
 
 /** Stands in for an AI. It hands over the samples when the app asks for content, marks by matching words, and chats from the sample notes. */
@@ -31,6 +32,11 @@ export class PreviewAi implements AiProvider {
     if (prompt.startsWith("{")) return schema.parse(await this.marks(JSON.parse(prompt) as Scheme));
     if (prompt.startsWith(UNKNOWN)) return schema.parse(DOUBT);
     if (prompt.startsWith(TEACH)) return schema.parse({ lessons: this.lessons(prompt) });
+    if (prompt.startsWith(CHECK)) return schema.parse({ problems: problemsIn(JSON.parse(prompt.split("\n\n")[1]!) as string) });
+    if (prompt.startsWith(CHANGE)) return schema.parse(plan(JSON.parse(prompt.slice(CHANGE.length).split("\n")[0]!) as string));
+    // The samples were checked by hand.
+    if (prompt.startsWith(REVIEW)) return schema.parse({ weak: [] });
+    if (prompt.startsWith(PATTERN)) return schema.parse(patternIn(prompt));
     const category = this.about(prompt)[0];
     if (!category) return schema.parse({ categories: this.outline(material) });
     const concepts = category.concepts.filter((x) => prompt.includes(line(x))), ideas = newIdeas(category.name, concepts, prompt);
@@ -41,7 +47,7 @@ export class PreviewAi implements AiProvider {
   async text({ system, prompt, web, onText }: TextRequest): Promise<string> {
     if (web) return this.about(prompt).flatMap(links).join("\n");
     const [before = "", said = ""] = prompt.replace(`\n\nReply as ${TUTOR}.`, "").split(/(?:^|\n\n)Student: (?![\s\S]*\n\nStudent: )/);
-    const reply = replyTo(this.samples.find((s) => s.categories.some((c) => system.includes(c.name))), said, before);
+    const reply = isTrick(said) ? "TRICK" : replyTo(this.samples.find((s) => s.categories.some((c) => system.includes(c.name))), said, before);
     for (const word of reply.match(/\s*\S+\s*/g) ?? []) { await wait(this.pace.word); onText?.(word); }
     return reply;
   }
@@ -75,7 +81,7 @@ const line = (concept: SampleConcept) => `- ${concept.name}: ${concept.summary}`
 /** What the question bank doesn't have yet. The spare ideas wait until the student asks for more, on one concept or on the whole category. */
 function newIdeas(category: string, concepts: SampleConcept[], prompt: string) {
   const request = prompt.split(ASKED)[1] ?? "", sameIdeas = request.startsWith(SAME_IDEAS);
-  const isNew = ({ idea }: Idea) => !prompt.includes(`\n- ${idea}`);
+  const isNew = ({ idea }: Idea) => prompt.includes(AGAIN) || !prompt.includes(`\n- ${idea}`);
   const pick = (from: SampleConcept[], ideasOf: (concept: SampleConcept) => Idea[]) => from.flatMap((x) => ideasOf(x).map(({ idea, questions }) => ({ concept: x.name, idea, variants: questions.map(toVariant) })));
 
   const first = pick(concepts, (x) => x.ideas.filter(isNew));

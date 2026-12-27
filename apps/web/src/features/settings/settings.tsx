@@ -3,6 +3,7 @@ import { AWAY_MS } from "../../app/clock/clock.ts";
 import { capital, colorNames } from "../../app/color-names.ts";
 import { useSettings } from "../../app/settings.tsx";
 import { Choice, Creature, Notice, Page } from "../../ui/index.tsx";
+import { Improving } from "./improving.tsx";
 import { Updates } from "./updates.tsx";
 import { YourAi } from "./your-ai.tsx";
 import "./settings.css";
@@ -31,6 +32,7 @@ export function Settings() {
           <p className="soft small">You count as away after {AWAY_MS / 60_000} minutes without moving the mouse or pressing a key in Slate.</p>
         </div>
         <Choice legend="Sound when a timer ends" value={settings.timerSound ? "on" : "off"} onChange={(sound) => change({ timerSound: sound === "on" })} options={[{ value: "on", label: "On" }, { value: "off", label: "Off" }]} />
+        <Improving />
         <Updates />
       </section>
     </div>

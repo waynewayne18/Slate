@@ -3,6 +3,7 @@ import { TUTOR } from "@slate/shared";
 import { useApi } from "../../app/api-context.tsx";
 import { saveFile } from "../../app/save-file.ts";
 import { useAction, useLoad } from "../../app/use-load.ts";
+import { useRewrites } from "../../app/use-rewrites.ts";
 import { Await, Button, Notice } from "../../ui/index.tsx";
 import { sectionsOf } from "../notes/sections.ts";
 import { Sheet } from "../notes/sheet.tsx";
@@ -20,7 +21,7 @@ import "./revise.css";
 /** The notes, set like a printed document, with the tutor beside them. */
 export function Revise({ topic, reload }: TabProps) {
   const api = useApi();
-  const load = useLoad(() => api.notes(topic.id), topic.id, topic.build.done);
+  const load = useLoad(() => api.notes(topic.id), topic.id, `${topic.build.done}/${useRewrites(topic.id)[0]}`);
   const download = useAction(async () => saveFile(await api.exportNotes(topic.id)));
   const page = useRef<HTMLDivElement>(null), area = useRef<HTMLDivElement>(null), box = useRef<HTMLTextAreaElement>(null);
   const fitting = useColumns(page);

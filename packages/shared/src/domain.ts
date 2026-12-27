@@ -36,10 +36,16 @@ export const Outline = z.object({
 });
 export type Outline = z.infer<typeof Outline>;
 
+/** Set when a newer version has taken its place. It stays, because sessions and marks from before point at it, but it doesn't come up again: see `inUse`. */
+const retired = z.literal(true).optional();
+/** What can still come up, out of a topic's cards or questions. */
+export const inUse = <T extends { retired?: true | undefined }>(items: readonly T[]): T[] => items.filter((item) => !item.retired);
+
 export const Card = z.object({
   id: z.string(), conceptId: z.string(), front: z.string(), back: z.string(),
   /** Only a card that teaches all that the questions on this idea ask. Any other holds one fact. */
   ideaId: z.string().optional(),
+  retired,
 });
 export type Card = z.infer<typeof Card>;
 
@@ -64,6 +70,7 @@ const questionBase = {
   prompt: z.string(),
   figure: Figure.optional(),
   modelAnswer: z.string(),
+  retired,
 };
 export const McqQuestion = z.object({ ...questionBase, type: z.literal("mcq"), options: z.array(z.string()).min(3), answerIndex: z.number().int().nonnegative() });
 export const WrittenQuestion = z.object({ ...questionBase, type: z.literal("written"), markScheme: z.array(MarkPoint).min(1) });
@@ -121,6 +128,14 @@ export const NoteSection = z.object({
   related: z.array(z.object({ text: z.string(), sourceTitle: z.string().optional(), sourceUrl: z.string().optional() })),
 });
 export type NoteSection = z.infer<typeof NoteSection>;
+
+/** A thumb up or down from the student. For notes, the id is that of the category. */
+export const Rating = z.object({
+  what: z.enum(["questions", "cards", "notes"]), id: z.string(), good: z.boolean(),
+  /** Only with a thumbs down. */
+  why: z.enum(["easy", "hard", "vague", "wrong", "outside"]).optional(),
+});
+export type Rating = z.infer<typeof Rating>;
 
 /** One go with the timer or the stopwatch. */
 export const StudyTime = z.object({
@@ -185,11 +200,17 @@ export const Settings = z.object({
   timerSound: z.boolean(),
   /** Whether Slate may go online by itself, when it opens, to look for a new version. */
   lookForUpdates: z.boolean(),
+  /** Whether the AI reads its new questions once more before the student sees them. It costs extra tokens. */
+  checkQuestions: z.boolean(),
+  /** Whether there are thumbs beside questions, cards and notes, and the AI learns from them. */
+  ratings: z.boolean(),
+  /** Whether the AI may suggest lines for slate.md when it sees a pattern in the ratings. */
+  suggestions: z.boolean(),
   /** Messages that are shown once and have been read. */
   dismissed: z.array(z.string()),
 });
 export type Settings = z.infer<typeof Settings>;
-export const defaultSettings: Settings = { connection: "", models: {}, theme: "dark", colors: "pink-blue", showMarks: "immediately", sidebarLocked: false, listLocked: false, smartQuestions: 20, quickfireFrom: "covered", tokenWarning: true, topicView: "grid", closedFolders: [], stopWhenAway: true, timerSound: true, lookForUpdates: false, dismissed: [] };
+export const defaultSettings: Settings = { connection: "", models: {}, theme: "dark", colors: "pink-blue", showMarks: "immediately", sidebarLocked: false, listLocked: false, smartQuestions: 20, quickfireFrom: "covered", tokenWarning: true, topicView: "grid", closedFolders: [], stopWhenAway: true, timerSound: true, lookForUpdates: false, checkQuestions: false, ratings: true, suggestions: true, dismissed: [] };
 
 /** One way of reaching an AI, as the Settings page shows it. */
 export const ConnectionInfo = z.object({

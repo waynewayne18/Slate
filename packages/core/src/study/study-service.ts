@@ -1,4 +1,4 @@
-import { SlateError, type Attempt, type Mode, type Progress, type Question, type QuickfireFrom, type Session, type SessionMode, type SessionOptions, type Step } from "@slate/shared";
+import { inUse, SlateError, type Attempt, type Mode, type Progress, type Question, type QuickfireFrom, type Session, type SessionMode, type SessionOptions, type Step } from "@slate/shared";
 import { dealCards, ideasIn, nextQuickfire, nextStep, planSmartSession, planTest, reviewedConcepts, summarise, TEST_MARKS, type Random } from "@slate/engine";
 import { InOrder } from "../in-order.ts";
 import { runPool } from "../pool.ts";
@@ -25,13 +25,13 @@ export class StudyService {
     return this.changes.run(`${topic}/${mode}`, async () => {
       const current = await this.current(topic, mode);
       if (current && !restart) return current;
-      const [outline, questions, attempts] = await Promise.all([this.store.outline(topic), this.store.questions(topic), this.store.attempts(topic)]);
+      const [outline, questions, attempts] = await Promise.all([this.store.outline(topic), this.store.questions(topic).then(inUse), this.store.attempts(topic)]);
       const plan = mode === "smart" ? planSmartSession({ outline, questions, attempts, random: this.random, mixed: restart, ...(amount ? { count: amount === "all" ? questions.length : amount } : {}) }) : { cycles: 1, steps: planTest(outline, questions, TEST_MARKS, this.random) };
       if (!plan.steps.length) throw new SlateError("This topic has no questions yet.", "conflict");
       if (mode === "smart") {
         // Without its own cards a session is harder but still works, so it never waits for an AI that can't be reached.
         await writeLessons(this.store, this.getProvider, topic, ideasIn(plan.steps, questions), questions).catch(() => undefined);
-        plan.steps = dealCards(plan.steps, questions, await this.store.cards(topic), this.random);
+        plan.steps = dealCards(plan.steps, questions, inUse(await this.store.cards(topic)), this.random);
       }
       if (current) await this.leave(topic, current.id);
       const startedAt = this.now();
@@ -111,7 +111,7 @@ export class StudyService {
 
   async quickfire(topic: string, from: QuickfireFrom): Promise<Question | undefined> {
     const [questions, attempts, sessions] = await Promise.all([this.store.questions(topic), this.store.attempts(topic), this.store.sessions(topic)]);
-    return nextQuickfire(questions, attempts, from === "all" ? from : reviewedConcepts(sessions, questions), this.random);
+    return nextQuickfire(inUse(questions), attempts, from === "all" ? from : reviewedConcepts(sessions, questions), this.random);
   }
 
   async answer(topic: string, questionId: string, answer: string, mode: Mode): Promise<Attempt> {

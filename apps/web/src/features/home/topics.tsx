@@ -3,6 +3,7 @@ import type { Folder, TopicSummary } from "@slate/shared";
 import { useApi } from "../../app/api-context.tsx";
 import { byFolder } from "../../app/by-folder.ts";
 import { colorNames } from "../../app/color-names.ts";
+import { Link } from "../../app/router.tsx";
 import { useSettings } from "../../app/settings.tsx";
 import { useAction, useLoad, useRepeat } from "../../app/use-load.ts";
 import { Await, Button, Notice } from "../../ui/index.tsx";
@@ -27,6 +28,7 @@ export function Topics() {
 
   return <section className="home-topics">
     <header className="row"><h2>Your topics</h2>{Boolean(data?.[0].length || data?.[1].length) && <div className="row push"><Button look="quiet" icon="folder" onClick={() => setAsking("new")}>New folder</Button><Button look="quiet" icon={other === "grid" ? "topics" : "list"} onClick={() => change({ topicView: other })}>Show as a {other}</Button></div>}</header>
+    <Hint topic={data?.[0][0]} />
     {move.error && <Notice role="alert">{move.error}</Notice>}
     <Await load={load}>{([topics, folders]) => {
       if (!topics.length && !folders.length) return <None />;
@@ -48,6 +50,11 @@ export function Topics() {
     {asking === "new" && <NewFolder onDone={done} />}
     {asking && asking !== "new" && <EditFolder folder={asking} onDone={done} />}
   </section>;
+}
+
+/** slate.md is the same in every topic, so any of them will do. */
+function Hint({ topic }: { topic: TopicSummary | undefined }) {
+  return <p className="soft small">hint: check out {topic ? <Link to={{ screen: "topic", topic: topic.id, tab: "slate-md" }}>slate.md</Link> : "slate.md"}</p>;
 }
 
 /** Nothing to list yet, so this shows what will be here, with the creature of the topic that is being named above. */

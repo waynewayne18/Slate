@@ -50,6 +50,8 @@ export function httpApi(base = ""): Api {
     notes: (topic) => get(at(topic, "/notes")),
     questions: (topic) => get(at(topic, "/questions")),
     writeMore: (topic, more) => post(at(topic, "/more"), more),
+    rewrite: (topic, change) => post(at(topic, "/rewrite"), change),
+    planChange: (topic, wish) => post(at(topic, "/plan-change"), { wish }),
     exportCards: (topic) => download(at(topic, "/cards.csv")),
     exportNotes: (topic) => download(at(topic, "/notes.pdf")),
 
@@ -63,6 +65,9 @@ export function httpApi(base = ""): Api {
     quickfire: (topic, from) => get(at(topic, `/quickfire?from=${from}`)),
     answerQuickfire: (topic, questionId, answer) => post(at(topic, "/quickfire"), { questionId, answer }),
 
+    ratings: (topic) => get(at(topic, "/ratings")),
+    rate: (topic, rating) => call("PUT", at(topic, "/ratings"), rating),
+
     attempts: (topic) => get(at(topic, "/attempts")),
     sessions: (topic) => get(at(topic, "/sessions")),
     progress: (topic) => get(at(topic, "/progress")),
@@ -71,6 +76,11 @@ export function httpApi(base = ""): Api {
     removeStudyTime: (topic, id) => call("DELETE", studyTime(topic, id), {}),
     chat: (topic) => get(at(topic, "/chat")),
     ask: (topic, text, events) => post(at(topic, "/chat"), { text }, events),
+
+    slateMd: () => get("/slate-md"),
+    saveSlateMd: (text) => call("PUT", "/slate-md", { text }),
+    suggestion: () => post("/slate-md/suggestion"),
+    settleSuggestion: (accept) => post("/slate-md/suggestion/answer", { accept }),
 
     settings: () => get("/settings"),
     saveSettings: (change) => call("PATCH", "/settings", change),

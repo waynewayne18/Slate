@@ -40,6 +40,13 @@ describe("making a topic", () => {
     expect(draft.get()).toMatchObject({ text: "", parts: [], busy: false, topic: undefined });
   });
 
+  it("saves what the student says the topic is for before the AI reads anything", async () => {
+    const { api, purposes, built } = fakeApi(), draft = new Draft();
+    draft.write("Some notes"); draft.rename("Graphs"); draft.say("  Final year coursework ");
+    await draft.send({ ...api, addText: async (...given) => { expect(purposes).toEqual(["Final year coursework"]); return api.addText(...given); } }, unasked);
+    expect([purposes, built, draft.get().purpose]).toEqual([["Final year coursework"], ["topic-1"], ""]);
+  });
+
   it("adds nothing twice when one file fails and the student tries again", async () => {
     let broken = true;
     const { api, topics, sources, built } = fakeApi((call) => (call === "b.pdf" && broken ? new SlateError("No text was found in this file.", "invalid") : undefined)), draft = new Draft();

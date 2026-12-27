@@ -141,7 +141,7 @@ describe("OpenRouter's sign-in", () => {
     expect(sent[0]).toMatchObject({ url: "https://openrouter.ai/api/v1/auth/keys", authorization: null, body: { code: "c", code_challenge_method: "S256" } });
     const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(sent[0]!.body.code_verifier)));
     expect(Buffer.from(hash).toString("base64url")).toBe(from.searchParams.get("code_challenge"));
-    await vi.waitFor(async () => expect(await router.info()).toMatchObject({ ready: true, waiting: false, detail: "Signed in", models: [{ id: "~google/gemini-flash-latest" }, { id: "moonshotai/kimi" }, { id: "z-ai/glm" }] }));
+    await vi.waitFor(async () => expect(await router.info()).toMatchObject({ ready: true, waiting: false, detail: "Signed in", models: [{ id: "~google/gemini-flash-latest" }, { id: "openrouter/free" }, { id: "moonshotai/kimi" }, { id: "z-ai/glm" }] }));
     replies = [says("Hello")];
     expect(await (await router.open()).text({ system: "s", prompt: "p", effort: "low" })).toBe("Hello");
     expect(sent[1]).toMatchObject({ authorization: `Bearer ${key}`, body: { model: "~google/gemini-flash-latest", reasoning: { effort: "low" } } });

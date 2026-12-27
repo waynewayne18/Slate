@@ -18,7 +18,7 @@ export const signedOut: ConnectionInfo[] = [
   },
   {
     id: "openrouter", name: "OpenRouter", setup: "sign-in", ready: false, waiting: false, detail: "Not signed in", models: [],
-    about: "One account for the models of many companies, such as Gemini, Kimi, Grok and GLM. You pay OpenRouter from credit that you add there. Some models are free, but may learn from what you send. Slate isn't made or endorsed by OpenRouter.",
+    about: "One account for the models of many companies, such as Gemini, Kimi, Grok and GLM. You pay OpenRouter from credit that you add there. For the free ones, pick \"Free models\" once you're connected. They allow 50 requests a day, which one topic can use up, and may learn from what you send. Slate isn't made or endorsed by OpenRouter.",
     help: { label: "See the models and prices", url: "https://openrouter.ai/models" },
   },
   {

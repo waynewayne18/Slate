@@ -12,6 +12,8 @@ export interface Company {
   about: string;
   /** Where the student makes a key. */
   help: NonNullable<ConnectionInfo["help"]>;
+  /** Always there to choose, whatever its list says. */
+  always?: ConnectionInfo["models"];
   /** Where the student adds credit. */
   billing: string;
   /** The part of its list that holds the models to choose from. */
@@ -63,8 +65,10 @@ export const companies: Record<string, Company> = {
 /** Not in the table, because it has a sign-in: https://openrouter.ai/docs/guides/overview/auth/oauth */
 export const openRouter: Company = {
   name: "OpenRouter", api: "https://openrouter.ai/api/v1", billing: "openrouter.ai/settings/credits",
-  about: "One account for the models of many companies, such as Gemini, Kimi, Grok and GLM. You pay OpenRouter from credit that you add there. Some models are free, but may learn from what you send. Slate isn't made or endorsed by OpenRouter.",
+  about: "One account for the models of many companies, such as Gemini, Kimi, Grok and GLM. You pay OpenRouter from credit that you add there. For the free ones, pick \"Free models\" once you're connected. They allow 50 requests a day, which one topic can use up, and may learn from what you send. Slate isn't made or endorsed by OpenRouter.",
   help: { label: "See the models and prices", url: "https://openrouter.ai/models" },
+  // Free ones are seldom in the part of the list that is asked for. https://openrouter.ai/docs/guides/routing/routers/free-router
+  always: [{ id: "openrouter/free", name: "Free models, picked by OpenRouter" }],
   // The whole list has hundreds.
   list: "/models?sort=most-popular&output_modalities=text&limit=80", writes: /./, first: ["~google/gemini-flash-latest", "google/gemini-3.8-flash"], thinking: (effort) => ({ reasoning: { effort } }),
 };

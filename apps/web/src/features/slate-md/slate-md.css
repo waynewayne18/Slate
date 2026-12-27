@@ -1,0 +1,22 @@
+.slate-md-hint { font: 400 var(--text-large)/1.5 var(--pixel); color: var(--ahead); }
+.slate-md-direct { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; } .slate-md-direct > .btn { flex: none; } .slate-md-direct > p { flex: 1 1 320px; max-width: 72ch; }
+
+/* Most of the window, whatever its size. */
+.slate-md-page { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.slate-md-page > .field { min-height: max(320px, 100dvh - 260px); padding: 20px clamp(16px, 3vw, 28px); font: 1rem/1.7 var(--code); tab-size: 2; }
+.slate-md-foot { position: sticky; bottom: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 10px 0; background: var(--ground); } .slate-md-foot > .grow { flex: 1 1 200px; }
+
+.guidelines summary { cursor: pointer; font-weight: 550; } .guidelines-lists { display: grid; gap: 20px; padding-top: 16px; }
+.guidelines :is(ul, ol) { display: grid; gap: 6px; max-width: 80ch; margin: 8px 0 0; padding-left: 1.6em; }
+
+.not-allowed { display: grid; gap: 10px; } .not-allowed ul { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.not-allowed li { display: grid; gap: 2px; padding-left: 12px; border-left: var(--px) solid var(--ahead); } .not-allowed q { font: 0.9em/1.5 var(--code); }
+.not-allowed-perry { display: flex; align-items: center; gap: 14px; overflow-wrap: anywhere; }
+
+.suggested { display: grid; gap: 12px; justify-items: start; } .suggested q { font: 0.95em/1.5 var(--code); }
+
+.slate-md-now { display: flex; align-items: center; gap: 16px; } .slate-md-now .loading { flex: none; padding: 0; }
+
+.customise-examples { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.customise-examples button { padding: 6px 12px; border: 0; background: var(--raise); color: var(--ink); font: inherit; font-size: 0.875rem; text-align: left; cursor: pointer; } .customise-examples button:hover { background: var(--line); }
+.customise-plan { display: grid; gap: 12px; padding-top: 16px; border-top: var(--px) solid var(--line); }

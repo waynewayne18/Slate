@@ -1,10 +1,12 @@
 import { useState } from "react";
 import { shuffle } from "@slate/engine";
-import type { Card } from "@slate/shared";
+import { inUse, type Card } from "@slate/shared";
+import { useRatings } from "../../app/ratings.tsx";
 import { useApi } from "../../app/api-context.tsx";
 import { saveFile } from "../../app/save-file.ts";
 import { useKept } from "../../app/use-kept.ts";
 import { useAction, useLoad } from "../../app/use-load.ts";
+import { useRewrites } from "../../app/use-rewrites.ts";
 import { Await, Button, Choice, Notice, Page } from "../../ui/index.tsx";
 import { SideListButton, useSideList } from "../../ui/side-list/index.tsx";
 import { MoreButton, MoreNews } from "../more/index.tsx";
@@ -25,9 +27,12 @@ const START: Place = { view: "deck", category: "", card: "" };
 
 export function Flashcards({ topic, reload }: TabProps) {
   const api = useApi();
-  const load = useLoad(() => api.cards(topic.id), topic.id, topic.made.cards);
+  const load = useLoad(async () => inUse(await api.cards(topic.id)), topic.id, `${topic.made.cards}/${useRewrites(topic.id)[0]}`);
   const [{ view, category, order, card }, setPlace] = useKept(`flashcards/${topic.id}`, START);
   const change = (patch: Partial<Place>) => setPlace((place) => ({ ...place, ...patch }));
+  const ratings = useRatings();
+  /** One with a thumbs down stays until the student moves on, so that they can say why. */
+  const wanted = (one: Card) => one.id === card || ratings?.of("cards", one.id)?.good !== false;
   const [saved, setSaved] = useState(false), list = useSideList();
   const mix = (cards: readonly Card[]) => shuffle(cards, Math.random).map((c) => c.id);
   const download = useAction(async () => { saveFile(await api.exportCards(topic.id)); setSaved(true); });
@@ -36,7 +41,8 @@ export function Flashcards({ topic, reload }: TabProps) {
     <MoreNews topic={topic} reload={reload} here="cards" />
     {download.error && <Notice role="alert">{download.error}</Notice>}
     {saved && <Notice><div className="row"><span className="grow">Saved. In Anki, open it with File, then Import. For Quizlet, open it in Excel and copy both columns into Import.</span><Button look="quiet" icon="close" aria-label="Close this message" onClick={() => setSaved(false)} /></div></Notice>}
-    <Await load={load}>{(cards) => {
+    <Await load={load}>{(all) => {
+      const cards = all.filter(wanted);
       const groups = groupCards(cards, topic.outline), one = groups.find((g) => g.id === category);
       const chosen = one ? [one] : groups, deck = chosen.flatMap((g) => g.cards);
       if (!deck.length) return <NotReady topic={topic} reload={reload} what="flashcards" />;
