@@ -11,7 +11,7 @@ const SHOWN = 8;
 interface Writing { busy: boolean; /** How many questions the last go added. */ added?: number; problem?: Problem }
 const START: Writing = { busy: false };
 
-/** Ideas that Snow Study can't ask about in a second way yet, and the button that has more questions written for them. */
+/** Concepts that Snow Study can't ask about yet, and the button that has questions written for them. */
 export function Gaps({ topic: { id, gaps, build }, reload }: TabProps) {
   const api = useApi();
   // An AI takes a minute or more, so this goes on while the student looks at another tab.
@@ -31,13 +31,13 @@ export function Gaps({ topic: { id, gaps, build }, reload }: TabProps) {
   if (build.state !== "done" || (!gaps.length && added === undefined)) return null;
   const more = gaps.length - SHOWN;
   return <section className="stack">
-    <h2>Ideas that need more questions</h2>
+    <h2>Not in your questions yet</h2>
     {gaps.length > 0 && <>
-      <p>Snow Study wants at least two different questions on each idea so that remembering an answer isn't enough. {gaps.length === 1 ? "This one doesn't have them yet:" : `These ${gaps.length} don't have them yet:`}</p>
-      <ul className="material-gaps">{gaps.slice(0, SHOWN).map(({ idea }, i) => <li key={i}><bdi>{idea}</bdi></li>)}{more > 0 && <li className="soft">and {more} more</li>}</ul>
+      <p>{gaps.length === 1 ? "One part of your material has no question on it yet:" : `These ${gaps.length} parts of your material have no question on them yet:`}</p>
+      <ul className="material-gaps">{gaps.slice(0, SHOWN).map(({ concept }) => <li key={concept}><bdi>{concept}</bdi></li>)}{more > 0 && <li className="soft">and {more} more</li>}</ul>
     </>}
-    {added !== undefined && !busy && <p role="status">{added ? `${formatCount(added, "question")} added.${gaps.length ? "" : " Every idea now has at least two."}` : "No new questions came back. Adding more material on these ideas can help."}</p>}
+    {added !== undefined && !busy && <p role="status">{added ? `${formatCount(added, "question")} added.${gaps.length ? "" : " Everything in your material now has some."}` : "No new questions came back. Adding more material on these parts can help."}</p>}
     {problem && <ProblemNotice problem={problem} />}
-    {gaps.length > 0 && <div><Button aria-disabled={busy} onClick={write}>{busy ? "Writing more questions" : "Write more questions"}</Button></div>}
+    {gaps.length > 0 && <div><Button aria-disabled={busy} onClick={write}>{busy ? "Writing the questions" : "Write questions on them"}</Button></div>}
   </section>;
 }

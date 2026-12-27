@@ -13,12 +13,12 @@ if (args[0] === "auth") { console.log(JSON.stringify({ loggedIn: !!SIGNED_IN, au
 let input = "";
 process.stdin.on("data", (part) => { input += part; }).on("end", () => {
   const before = fs.existsSync(SEEN) ? JSON.parse(fs.readFileSync(SEEN)) : [];
-  fs.writeFileSync(SEEN, JSON.stringify([...before, { args, input: JSON.parse(input), system: fs.readFileSync("system.txt", "utf8"), folder: process.cwd(), pid: process.pid, key: process.env.ANTHROPIC_API_KEY }]));
+  fs.writeFileSync(SEEN, JSON.stringify([...before, { args, input: JSON.parse(input), system: fs.readFileSync("system.txt", "utf8"), folder: process.cwd(), pid: process.pid, key: process.env.ANTHROPIC_API_KEY, thrifty: process.env.FORCE_PROMPT_CACHING_5M }]));
   const prints = JSON.parse(PRINTS)[before.length];
   if (prints === "hang") setInterval(() => {}, 1000);
   else for (const line of prints) console.log(JSON.stringify(line));
 });`;
-interface Seen { args: string[]; input: { message: { content: { text?: string; cache_control?: object; source?: object }[] } }; system: string; folder: string; pid: number; key?: string }
+interface Seen { args: string[]; input: { message: { content: { text?: string; cache_control?: object; source?: object }[] } }; system: string; folder: string; pid: number; key?: string; thrifty?: string }
 
 let folder: string;
 beforeEach(async () => {
@@ -57,16 +57,32 @@ describe.skipIf(process.platform === "win32")("Claude Code", () => {
     prints([done({ structured_output: { n: 4 } })]);
     expect(await generate()).toEqual({ n: 4 });
     const [run] = await seen();
-    expect(run).toMatchObject({ system: "secret system", input: { message: { content: [{ text: "notes", cache_control: { type: "ephemeral" } }, { text: "p" }] } } });
+    expect(run).toMatchObject({ system: "secret system", input: { message: { content: [{ text: "notes", cache_control: { type: "ephemeral", ttl: "5m" } }, { text: "p" }] } } });
     expect(run!.key).toBeUndefined();
+    expect(run!.thrifty).toBe("1");
     expect(run!.args[run!.args.indexOf("--tools") + 1]).toBe("");
     expect(run!.args.join(" ")).not.toMatch(/secret|notes/);
     await expect(stat(run!.folder)).rejects.toThrow("ENOENT");
   });
-  it("asks again without its caching mark when that is what was refused", async () => {
-    prints([done({ is_error: true, api_error_status: 400 })], [done({ structured_output: { n: 5 } })]);
-    expect(await generate()).toEqual({ n: 5 });
-    expect((await seen()).map((run) => "cache_control" in run.input.message.content[0]!)).toEqual([true, false]);
+  it("reads long material once for requests that are sent together", async () => {
+    prints([{ type: "stream_event", event: { type: "message_start" } }, done({ structured_output: { n: 1 } })], [done({ structured_output: { n: 2 } })]);
+    const ai = await claudeCodeConnection().open(), material = "Notes. ".repeat(400);
+    // Side by side they would both be the first run, and get the same reply.
+    expect(await Promise.all(["one", "two"].map((prompt) => ai.generate({ system: "s", material, prompt, schema: z.object({ n: z.number() }) })))).toEqual([{ n: 1 }, { n: 2 }]);
+  });
+  it("finds out once which caching mark goes with those that Claude Code sets", async () => {
+    const refused = [done({ is_error: true, api_error_status: 400 })], fine = [done({ structured_output: { n: 5 } })];
+    prints(refused, fine, fine);
+    const ai = await claudeCodeConnection().open(), ask = () => ai.generate({ system: "s", material: "notes", prompt: "p", schema: z.object({ n: z.number() }) });
+    const marks = async () => (await seen()).map((run) => (run.input.message.content[0]!.cache_control as { ttl: string } | undefined)?.ttl);
+    expect([await ask(), await ask()]).toEqual([{ n: 5 }, { n: 5 }]);
+    expect(await marks()).toEqual(["5m", "1h", "1h"]);
+  });
+  it("goes without a mark when none is accepted, and gives up when that isn't the reason", async () => {
+    const refused = [done({ is_error: true, api_error_status: 400 })];
+    prints(refused, refused, refused);
+    await expect(generate()).rejects.toMatchObject({ kind: "unavailable" });
+    expect((await seen()).map((run) => "cache_control" in run.input.message.content[0]!)).toEqual([true, true, false]);
   });
   it("streams text, and sends pictures", async () => {
     const piece = (text: string) => ({ type: "stream_event", event: { type: "content_block_delta", delta: { type: "text_delta", text } } });

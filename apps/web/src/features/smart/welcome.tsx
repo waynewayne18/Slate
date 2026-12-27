@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { FINAL_ONE_IN, MAX_CONCEPTS_PER_CYCLE, QUESTIONS_PER_CONCEPT } from "@snow/engine";
-import { inUse, type Attempt, type OpenQuestion, type Session, type TopicDetail } from "@snow/shared";
+import { inUse, type Attempt, type OpenQuestion, type Session } from "@snow/shared";
 import { useApi } from "../../app/api-context.tsx";
 import { Link } from "../../app/router.tsx";
 import { useSettings } from "../../app/settings.tsx";
@@ -11,6 +11,7 @@ import { MoreButton, MoreNews } from "../more/index.tsx";
 import type { TabProps } from "../tabs.ts";
 import { asked, HowMany } from "./amount.tsx";
 import { answeredIn, roundName } from "./plan.ts";
+import { RunningOut } from "./running-out.tsx";
 import { Restart } from "./restart.tsx";
 import { SessionMap } from "./session-map.tsx";
 import type { usePlay } from "./use-play.ts";
@@ -23,7 +24,7 @@ export function Welcome({ topic, reload, questions, smart }: WelcomeProps) {
   const load = useLoad(() => Promise.all([api.currentSession(topic.id, "smart"), api.sessions(topic.id), api.attempts(topic.id)]), topic.id);
   return <Page title="Smart questions" actions={<MoreButton topic={topic} reload={reload} what="questions" label="Add smart questions" />}><MoreNews topic={topic} reload={reload} /><Await load={load}>{([current, sessions, attempts]) => current
     ? <CarryOn session={current} questions={questions} attempts={attempts} onOpen={() => smart.show({ session: current })} onRestart={() => smart.restart(current)} />
-    : <><Start topic={topic} questions={inUse(questions)} onStart={smart.begin} />
+    : <><Start topic={topic} reload={reload} questions={inUse(questions)} attempts={attempts} onStart={smart.begin} />
         <LastSession sessions={sessions} attempts={attempts} onOpen={(session) => smart.show({ session, marked: attemptsOf(session, attempts) })} /></>}</Await></Page>;
 }
 
@@ -41,7 +42,7 @@ function CarryOn({ session, questions, attempts, onOpen, onRestart }: { session:
 }
 
 /** What a session will hold, drawn with the same blocks as its map. */
-function Start({ topic, questions, onStart }: { topic: TopicDetail; questions: readonly OpenQuestion[]; onStart: () => Promise<void> }) {
+function Start({ topic, reload, questions, attempts, onStart }: TabProps & { questions: readonly OpenQuestion[]; attempts: readonly Attempt[]; onStart: () => Promise<void> }) {
   const { settings } = useSettings();
   const start = useAction(onStart);
   const perConcept = Map.groupBy(questions, (q) => q.conceptId);
@@ -58,6 +59,7 @@ function Start({ topic, questions, onStart }: { topic: TopicDetail; questions: r
       {finalRound > 0 && <Part kind="question" blocks={Math.min(5, finalRound)} title="A final round">{finalRound === 1 ? "One last question" : `Up to ${finalRound} questions on what the session covered`}</Part>}
     </ol>
     <HowMany total={questions.length} />
+    <RunningOut topic={topic} reload={reload} questions={questions} attempts={attempts} count={count} />
     {topic.build.state === "running" && <Notice>More questions are still being written. A session you start now uses the {questions.length} that are ready.</Notice>}
     <MissingAi />
     {start.problem && <ProblemNotice problem={start.problem} />}

@@ -4,6 +4,7 @@ import type { BetaContentBlock, BetaContentBlockParam, BetaJSONOutputFormat, Bet
 import { SnowError } from "@snow/shared";
 import type { AiProvider, AiRequest, TextRequest } from "@snow/core";
 import type { z } from "zod";
+import { HeadStart } from "../head-start.ts";
 import { explain } from "./problems.ts";
 
 /** More than any reply here needs. It is a ceiling, not a cost. */
@@ -17,6 +18,7 @@ interface Extras { format?: BetaJSONOutputFormat; web?: boolean; onText?: (chunk
 export class ClaudeApi implements AiProvider {
   /** Far below the limits of the smallest account, which are for all requests in a minute: https://platform.claude.com/docs/en/api/rate-limits */
   readonly atOnce = 8;
+  private readonly headStart = new HeadStart();
   constructor(private readonly client: Anthropic, private readonly model: string) {}
 
   async generate<T extends z.ZodType>({ schema, ...request }: AiRequest & { schema: T }): Promise<z.infer<T>> {
@@ -43,15 +45,22 @@ export class ClaudeApi implements AiProvider {
     }
   }
 
-  private async send({ system, material = "", prompt, effort = "medium" }: AiRequest, messages: BetaMessageParam[], { format, web, onText }: Extras): Promise<BetaMessage> {
+  private send(request: AiRequest, messages: BetaMessageParam[], extras: Extras): Promise<BetaMessage> {
+    // Everything that comes before the prompt. The material is what makes it long.
+    const beginning = request.material ? JSON.stringify([request.system, request.effort, extras.format, extras.web, request.material]) : "";
+    return this.headStart.run(beginning, (begun) => this.stream(request, messages, extras, begun));
+  }
+
+  private async stream({ system, material = "", prompt, effort = "medium" }: AiRequest, messages: BetaMessageParam[], { format, web, onText }: Extras, begun: () => void): Promise<BetaMessage> {
     try {
       const stream = this.client.beta.messages.stream({
         model: this.model, max_tokens: MAX_TOKENS, system, messages,
         output_config: { effort, ...(format ? { format } : {}) },
         ...(web ? { tools: [webSearch] } : {}),
-        // When the model declines, Anthropic's choice of another one answers instead. Ordinary security and theory questions can need it.
-        betas: ["server-side-fallback-2026-07-01"], fallbacks: "default",
+        // When the model declines, Anthropic's choice of another one answers instead. Ordinary security and theory questions can need it. Haiku has no such choice.
+        ...(this.model.startsWith("claude-haiku") ? {} : { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" as const }),
       });
+      stream.once("streamEvent", begun);
       if (onText) stream.on("text", (chunk) => onText(chunk));
       const message = await stream.finalMessage();
       if (message.stop_reason === "refusal") throw new SnowError("Claude declined this one. Try asking for it in another way or choose another model in Settings.", "refused");

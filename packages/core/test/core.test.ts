@@ -27,7 +27,7 @@ describe("building a topic", () => {
     const questions = await store.questions(T);
     expect(questions).toHaveLength(4);
     for (const q of questions) if (q.type === "mcq") expect(q.options[q.answerIndex]).toBe("right");
-    expect(await builder.status(T)).toMatchObject({ state: "done", done: 3, total: 3 });
+    expect(await builder.status(T)).toMatchObject({ state: "done", done: 4, total: 4 });
   });
   it("keeps researched links and drops invented ones", async () => {
     await builder.start(T);
@@ -88,16 +88,28 @@ describe("building a topic", () => {
     it("asks for a few concepts at a time, and says which ones to leave to the others", async () => {
       await builder.start(T);
       const asked = ai.asked(QuestionsReply).map(({ prompt }) => prompt);
-      expect(asked.map((prompt) => [...prompt.matchAll(/^- (.): s$/gm)].map((m) => m[1]).join(""))).toEqual(["AB", "CD", "E", "FG"]);
-      expect(asked[1]).toContain("leave what belongs to them out: A; B; E; F; G.");
+      expect(asked.map((prompt) => [...prompt.matchAll(/^- (.): s$/gm)].map((m) => m[1]).join(""))).toEqual(["ABCDE", "FG"]);
+      expect(asked[0]).toContain("pick the 3 ideas");
+      expect(asked[1]).toContain("leave what belongs to them out: A; B; C; D; E.");
       expect(await store.questions(T)).toHaveLength(14);
-      expect(await builder.status(T)).toMatchObject({ done: 8, total: 8 });
+      expect(await builder.status(T)).toMatchObject({ done: 7, total: 7 });
+    });
+    it("looks things up once for all of its sections, and again only for new ones", async () => {
+      const searches = () => ai.calls.filter((call) => "web" in call && call.web).map(({ prompt }) => [...prompt.matchAll(/^Section "(.+)":$/gm)].map((m) => m[1]));
+      await builder.start(T);
+      expect(searches()).toEqual([["Big", "Small"]]);
+      expect(ai.asked(NotesReply)).toHaveLength(2);
+      for (const { prompt } of ai.asked(NotesReply)) expect(prompt).toContain("https://example.org/real");
+      ai.outlines = [{ categories: [{ name: "Later", concepts: [{ name: "Z", summary: "s" }] }] }];
+      await store.addSource(T, "More", "Z");
+      await builder.start(T);
+      expect(searches()).toEqual([["Big", "Small"], ["Later"]]);
     });
     it("begins with a few questions, and has everything to read before the rest of them", async () => {
       ai.atOnce = 1;
       await builder.start(T);
       const names = new Map<unknown, string>([[OutlineReply, "outline"], [QuestionsReply, "questions"], [CardsReply, "cards"], [NotesReply, "notes"]]);
-      expect(ai.calls.flatMap(({ schema }) => names.get(schema) ?? [])).toEqual(["outline", "questions", "cards", "notes", "cards", "notes", "questions", "questions", "questions"]);
+      expect(ai.calls.flatMap(({ schema }) => names.get(schema) ?? [])).toEqual(["outline", "questions", "cards", "notes", "cards", "notes", "questions"]);
     });
     it("works on as much at once as the AI can take, and says when it should be ready", async () => {
       let working = 0, most = 0;

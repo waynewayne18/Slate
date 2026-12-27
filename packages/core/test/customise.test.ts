@@ -109,7 +109,7 @@ describe("a change that the student asks for", () => {
     await snow.answerQuickfire(topic, old[0]!.id, "0");
     ai.calls = [];
     expect(await snow.rewrite(topic, { what: "questions", request: "more detail" })).toBe(4);
-    expect(ai.asked(QuestionsReply)[0]!.prompt).toMatch(/more detail\n[\s\S]*- why TCP/);
+    expect(ai.asked(QuestionsReply)[0]!.prompt).toMatch(/Write about 4 questions in all\.[^]*more detail\n[^]*- why TCP/);
 
     const all = await snow.questions(topic), now = inUse(all);
     expect(all.filter((q) => q.retired).map((q) => q.id).sort()).toEqual(old.map((q) => q.id).sort());

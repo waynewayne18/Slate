@@ -86,25 +86,32 @@ it("won't delete a topic while anything is still being written for it", async ()
   await snow.removeTopic(topic);
   expect(await snow.topics()).toEqual([]);
 });
-it("lists the ideas with too few variations, and writes more of just those", async () => {
+it("asks once more about a concept that got no question, lists it if that fails too, and starts there when more are wanted", async () => {
   const generate = ai.generate.bind(ai);
-  let short = true;
+  let silent = true;
   ai.generate = async (request) => {
     const reply = await generate(request);
-    if (short && request.schema === (QuestionsReply as unknown)) (reply as { ideas: { variants: unknown[] }[] }).ideas[0]!.variants.length = 1;
+    if (silent && request.schema === (QuestionsReply as unknown)) { const { ideas } = reply as { ideas: { concept: string }[] }; ideas.splice(0, Infinity, ...ideas.filter((i) => i.concept !== "TCP")); }
     return reply;
   };
+  const about = () => ai.asked(QuestionsReply).map(({ prompt }) => [...prompt.matchAll(/^- (.+): s$/gm)].map((m) => m[1]).join("+"));
   await snow.build(topic);
   await built("done");
-  expect((await snow.topic(topic)).gaps).toEqual([{ categoryId: "transport-layer", idea: "why TCP" }]);
+  expect(about()).toEqual(["TCP+UDP", "TCP"]);
+  expect((await snow.topic(topic)).gaps).toEqual([{ categoryId: "transport-layer", concept: "TCP" }]);
 
-  short = false; ai.calls = [];
-  expect(await snow.writeMore(topic, { what: "questions", categoryId: "transport-layer" })).toBe(1);
-  const { prompt } = ai.calls[0]!;
-  expect(prompt).toContain("- TCP: s");
-  expect(prompt).not.toContain("- UDP: s");
-  expect(prompt).toContain("More variations of exactly these ideas, keeping each idea's wording: why TCP");
+  silent = false; ai.calls = [];
+  expect(await snow.writeMore(topic, { what: "questions", categoryId: "transport-layer" })).toBe(2);
+  expect(about()).toEqual(["TCP"]);
   expect((await snow.topic(topic)).gaps).toEqual([]);
+});
+it("asks for ideas that have no question yet when more are wanted", async () => {
+  await snow.build(topic);
+  await built("done");
+  expect(ai.asked(QuestionsReply)[0]!.prompt).not.toContain("already has questions");
+  ai.calls = [];
+  await snow.writeMore(topic, { what: "questions" });
+  expect(ai.asked(QuestionsReply)[0]!.prompt).toMatch(/already has questions on the ideas below, so pick others[^]*\n- why TCP\n- why UDP$/);
 });
 
 it("asks what material is for only when the AI is unsure, and only until the student has said it", async () => {
@@ -153,15 +160,15 @@ it("writes new flashcards beside the ones that are there, and leaves out any tha
   await snow.writeMore(topic, { what: "cards", request: "ports" });
   expect(ai.calls[0]!.prompt).toMatch(/- TCP\?\n- UDP\?\n- Which port\?[^]*The student asked for this in particular: ports/);
 });
-it("writes new questions on every concept, a few at a time, when none is thin", async () => {
-  ai.outlines = [{ categories: [{ name: "One", concepts: ["A", "B", "C"].map((name) => ({ name, summary: "s" })) }, { name: "Two", concepts: [{ name: "D", summary: "s" }] }] }];
+it("writes new questions on every concept, a few at a time, once each has some", async () => {
+  ai.outlines = [{ categories: [{ name: "One", concepts: ["A", "B", "C", "D", "E", "F"].map((name) => ({ name, summary: "s" })) }, { name: "Two", concepts: [{ name: "G", summary: "s" }] }] }];
   await snow.build(topic);
   await built("done");
   const asked = async (more: object) => { ai.calls = []; await snow.writeMore(topic, { what: "questions", ...more }); return ai.asked(QuestionsReply).map(({ prompt }) => [...prompt.matchAll(/^- (.): s$/gm)].map((m) => m[1]).join("")); };
-  expect(await asked({})).toEqual(["AB", "C", "D"]);
-  expect(await asked({ categoryId: "one" })).toEqual(["AB", "C"]);
+  expect(await asked({})).toEqual(["ABCDE", "F", "G"]);
+  expect(await asked({ categoryId: "one" })).toEqual(["ABCDE", "F"]);
   // The model picks the concepts that a request is about, so it has to see all of them.
-  expect(await asked({ request: "harder ones" })).toEqual(["ABC", "D"]);
+  expect(await asked({ request: "harder ones" })).toEqual(["ABCDEF", "G"]);
 });
 it("says why when there is nothing to write more of", async () => {
   await expect(snow.writeMore(topic, { what: "cards" })).rejects.toMatchObject({ kind: "conflict" });

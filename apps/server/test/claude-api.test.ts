@@ -88,6 +88,18 @@ describe("replies with a shape", () => {
   });
 });
 
+it("reads long material once for requests that are sent together", async () => {
+  const ai = await connection().open(), material = "Notes. ".repeat(400), waiting = Promise.withResolvers<void>();
+  // The first reply takes its time to begin.
+  const slow = () => { const { body, headers } = reply(['{"n":1}'])(); return new Response(new ReadableStream({ async start(out) { await waiting.promise; for await (const part of body!) out.enqueue(part); out.close(); } }), { headers }); };
+  replies = [slow, reply(['{"n":2}']), reply(['{"n":3}'])];
+  const all = Promise.all(["one", "two", "three"].map((prompt) => ai.generate({ system: "s", material, prompt, schema: Reply })));
+  await new Promise((done) => setTimeout(done, 50));
+  expect(sent).toHaveLength(1);
+  waiting.resolve();
+  expect(await all).toEqual([{ n: 1 }, { n: 2 }, { n: 3 }]);
+});
+
 describe("text", () => {
   it("streams as it is written", async () => {
     replies = [reply(["Hello there"])];
@@ -96,6 +108,11 @@ describe("text", () => {
     expect(chunks).toEqual(["Hello ", "there"]);
     expect(sent[0]!.body).toMatchObject({ model: "claude-sonnet-5-6" });
     expect(sent[0]!.body).not.toHaveProperty("tools");
+  });
+  it.each([["claude-sonnet-5-6", true], ["claude-haiku-5-5", false]])("lets another model step in for %s only where Anthropic offers that", async (model, offered) => {
+    replies = [reply(["Hello"])];
+    await (await connection().open(model)).text({ system: "s", prompt: "p" });
+    expect("fallbacks" in (sent[0]!.body as object)).toBe(offered);
   });
   it("carries on after a pause in a web search, and lists the pages that only the citations name", async () => {
     const cite = (url: string) => ({ type: "web_search_result_location", url, title: "RFC 9000", cited_text: "x", encrypted_index: "e" });

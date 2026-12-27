@@ -7,7 +7,7 @@ import { ClaudeApi } from "./provider.ts";
 const id = "claude-api";
 /** Not a Claude Code token (sk-ant-oat...): those would work here, but Anthropic doesn't allow other apps to use them. */
 const API_KEY = /^(?!sk-ant-oat)[\w-]{20,}$/;
-const models = [{ id: "claude-opus-5-6", name: "Claude Opus 5.6" }, { id: "claude-sonnet-5-6", name: "Claude Sonnet 5.6" }];
+const models = [{ id: "claude-opus-5-6", name: "Claude Opus 5.6" }, { id: "claude-sonnet-5-6", name: "Claude Sonnet 5.6" }, { id: "claude-haiku-5-5", name: "Claude Haiku 5.5 (uses the least)" }];
 
 export interface ClaudeApiOptions { secrets: Secrets; /** Lets a test stand in for the network. */ fetch?: typeof fetch }
 

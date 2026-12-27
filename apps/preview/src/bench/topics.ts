@@ -3,7 +3,7 @@ import { computerNetworks } from "../samples/computer-networks/index.ts";
 import { operatingSystems } from "../samples/operating-systems/index.ts";
 
 /** Names that bench/ai.ts looks for. */
-export const STOPS_LATE = "Stopped part way", STOPS_SOON = "Stopped at the start", CHATTY = "Odds and ends";
+export const STOPS_LATE = "Stopped part way", STOPS_SOON = "Stopped at the start", CHATTY = "Odds and ends", NOT_ASKED = "Without questions";
 
 const choice = (ask: string, figure?: Picture): Choice => ({ ask, ...(figure ? { figure } : {}), right: "The right answer", wrong: ["A wrong answer", "Another wrong answer", "One more wrong answer"], why: "Because this is the right answer. The others are only here to be wrong." });
 /** Each point is worth two marks, so that one of two can be given: "alpha" alone earns half of the first point. */
@@ -90,7 +90,7 @@ const questions: Sample = {
         ] },
       ] },
       { name: "Many marks", summary: "Written questions with up to ten marks.", cards: [["How many marks can a question have?", "Up to ten."]], notes: [], ideas: [{ idea: "ten marks", questions: [written("Write a long answer.", 10), written("Write another long answer.", 8)] }] },
-      { name: "Too few questions", summary: "An idea with a single question.", cards: [["How many questions should an idea have?", "At least two."]], notes: [], ideas: [{ idea: "an idea with one question", questions: [choice("Is this the only question on its idea?")] }], spare: [{ idea: "an idea with one question", questions: [choice("Is this the second question on its idea?")] }] },
+      { name: NOT_ASKED, summary: "A concept that the AI wrote no question on at first.", cards: [["Can a concept be without questions?", "Only until the student asks for some."]], notes: [], ideas: [], spare: [{ idea: "a late question", questions: [choice("Is this the first question on its concept?")] }] },
     ],
   }],
   diary: [

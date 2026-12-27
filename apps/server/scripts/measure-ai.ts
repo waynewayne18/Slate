@@ -21,6 +21,9 @@ const networks = samples[0].categories, text = (categories: unknown[]) => catego
 const PRICES: Record<string, [number, number, number]> = { haiku: [0.125, 0.01, 0.5], sonnet: [2.5, 0.1, 10], opus: [5, 0.2, 20] };
 const MATERIAL: Record<string, string> = { short: text([networks[2]]), medium: text(networks), long: text([...samples, databases].flatMap((s: { categories: unknown[] }) => s.categories)) };
 
+/** How many times the chat is asked for ten questions. */
+const ROUNDS = 3;
+
 /** Another program can stand in for Claude Code, to try this script without an AI. */
 const program = process.env.SNOW_CLAUDE ?? await findClaude(terminalFolders);
 if (!program) throw new Error("No Claude Code here");
@@ -73,7 +76,7 @@ async function likeTheApp(run: string, ai: AiProvider, material: string): Promis
   const words = (value: unknown) => JSON.stringify(value).split(/\s+/).length;
   const made = {
     categories: outline.categories.length, concepts: outline.categories.flatMap((c) => c.concepts).length, questions: questions.length, written: questions.filter((q) => q.type === "written").length, drawings: questions.filter((q) => q.figure).length,
-    ideasWithTooFew: gaps.length, cards: cards.length, noteSections: notes.length, noteWords: words(notes.map((n) => n.blocks.map((b) => ("items" in b ? b.items : b.text)))), links: notes.flatMap((n) => [...n.blocks, ...n.related]).filter((b) => "sourceUrl" in b && b.sourceUrl).length,
+    conceptsWithout: gaps.length, cards: cards.length, noteSections: notes.length, noteWords: words(notes.map((n) => n.blocks.map((b) => ("items" in b ? b.items : b.text)))), links: notes.flatMap((n) => [...n.blocks, ...n.related]).filter((b) => "sourceUrl" in b && b.sourceUrl).length,
   };
   writeFileSync(join(out, `${run.replace(":", "-")}.json`), JSON.stringify({ made, outline, questions, cards, notes }, null, 1));
   const session = await snow.startSession(id, "smart", { questions: 10 });
@@ -102,9 +105,15 @@ async function likeAChat(ai: AiProvider, material: string): Promise<void> {
     past += `\n\nMe: ${text}\n\nYou: ${reply}`;
     return reply;
   };
+  await say("notes", "Write me revision notes on all of this, easy to follow but complete.");
   await say("flashcards", "Make flashcards on everything in these notes. Give a question and a short answer for each.");
-  await say("questions", "Now write me 10 exam questions on them, 5 multiple choice and 5 written. Give the answers and a mark scheme for each.");
-  for (const n of [6, 7, 8, 9]) await say("marking", `Here is my answer to question ${n}: it depends on what the notes say, but mostly it is because the receiver has to know what the sender wants, and the main point is that both sides agree on it first. Mark it strictly against the mark scheme, point by point, and tell me what I missed.`);
+  for (let round = 1; round <= ROUNDS; round++) {
+    await say("questions", `Now write me 10 exam questions on them that you haven't asked yet, 5 multiple choice and 5 written, numbered 1 to 10. Don't give the answers away.`);
+    await say("marking", "My answers to the multiple choice questions are 1 A, 2 B, 3 C, 4 A and 5 D. Mark them and explain the ones I got wrong.");
+    for (const n of [6, 7, 8, 9, 10]) await say("marking", `Here is my answer to question ${n}: it depends on what the notes say, but mostly it is because the receiver has to know what the sender wants, and the main point is that both sides agree on it first. Mark it strictly, point by point, and tell me what I missed.`);
+    console.log(`After ${round * 10} questions`);
+    report(process.env.MEASURE_RUN!);
+  }
   await say("explain", "Explain the hardest idea in this topic more simply, with one example.");
 }
 

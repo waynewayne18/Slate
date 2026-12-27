@@ -2,6 +2,8 @@
 
 Snow Study is a personal tutor that fits the way you study. Give it a PDF, a Word file, a PowerPoint or even a photo of a whiteboard. It turns them into flashcards, exam questions, revision notes and practice tests for any subject. Then it marks your answers and brings back what you find hard until you know it.
 
+The website is [snowstudy.app](https://snowstudy.app), with help and downloads for Windows, Mac and Linux.
+
 It runs on your own computer with an AI you already have. That can be ChatGPT, GitHub Copilot or an account with a company such as Anthropic, Google or Moonshot AI.
 
 ![Snow Study's first page. A box takes pasted notes and dropped files. Below it are a folder and five topics, each with a pixel creature that turns from blue to pink as the topic is learned.](docs/images/home.png)
@@ -15,7 +17,7 @@ The pictures show sample topics.
 ## What it does
 
 - **Topics.** Paste your notes or drop in PDFs, Word files, slides, pictures and code. They stay in the topic and open inside Snow Study to read and search. Each topic keeps its own material, questions, marks and chat. Say what a topic is for, such as final year coursework. Your AI goes by that. If you don't and it can't tell, it asks you once and you can skip that. Put topics in folders to keep a year or a module together.
-- **Smart questions.** Flashcards that teach what the next questions ask, the questions, then some from earlier cycles. The revision notes open over any question. You choose how many questions a session has. Snow Study picks them from the topic's saved questions, starting with those you haven't had. Close Snow Study at any point and it carries on from the same step.
+- **Smart questions.** Flashcards that teach what the next questions ask, the questions, then some from earlier cycles. The revision notes open over any question. You choose how many questions a session has. Snow Study picks them from the topic's saved questions, starting with those you haven't had. A new topic has about three on each concept. Once you've had most of them it offers to add more. Close Snow Study at any point and it carries on from the same step.
 - **Quickfire.** Endless questions on what you've covered or on the whole topic. Each is marked at once. What you struggle with comes up more often.
 - **Flashcards.** Turn them, search them or download them for Anki, Quizlet or Excel. Press Add flashcards or Add questions whenever you want more, on the whole topic or one part of it. Snow Study tells you first that this uses more tokens.
 - **A bar on the right.** Move the mouse to the right edge in any of these tabs or in a test to go straight to any question or card. Press Refresh there to start again in a new order, with new ones included. Lock the bar to keep it open.
@@ -56,7 +58,7 @@ A copy from the Microsoft Store updates by itself. The first time it opens, it c
 | ChatGPT | A Plus or Pro plan. You sign in on OpenAI's own page. | It counts towards your plan's limits. |
 | GitHub Copilot | A GitHub account with Copilot, which is [free for students](https://docs.github.com/en/copilot/how-tos/copilot-on-github/set-up-copilot/enable-copilot/set-up-for-students). The first time, Snow Study downloads GitHub's own program for this, which is about 120 MB. Then you sign in on GitHub's page. | It counts towards your monthly allowance, which is small on the free plans. |
 | OpenRouter | An [OpenRouter](https://openrouter.ai) account, which reaches the models of many companies. You sign in on OpenRouter's own page. | You pay OpenRouter for what you use. Some models are free but may learn from what you send. |
-| Claude, with an API key | A key from the [Claude Console](https://platform.claude.com/settings/keys). | You pay Anthropic for what you use. We estimate $2 to $5 to prepare a topic of about three lectures with Claude Opus 5.6, half of that with Claude Sonnet 5.6, and 1 to 2 cents for each written answer. |
+| Claude, with an API key | A key from the [Claude Console](https://platform.claude.com/settings/keys). | You pay Anthropic for what you use. In our test, preparing 2,000 words of notes took about $1.10 with Claude Sonnet 5.6. Claude Opus 5.6 costs about twice as much and Claude Haiku 5.5 much less. A written answer then costs 2 cents or less. |
 | Gemini, with an API key | A key from [Google AI Studio](https://aistudio.google.com/apikey). Google's [terms](https://ai.google.dev/gemini-api/terms) want you to be 18 or over and to turn on billing for the key in the UK, the EEA and Switzerland. | You pay Google for what you use. |
 | Kimi, with an API key | A key from the [Kimi platform](https://platform.kimi.ai/console/api-keys). | You pay Moonshot AI for what you use. |
 | OpenAI, with an API key | A key from the [OpenAI platform](https://platform.openai.com/api-keys). | You pay OpenAI for what you use. |

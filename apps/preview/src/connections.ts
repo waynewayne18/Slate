@@ -25,7 +25,7 @@ export const signedOut: ConnectionInfo[] = [
     id: "claude-api", name: "Claude", setup: "key", ready: false, detail: "Paste a key here.",
     about: "Pay Anthropic for what you use, with a key of your own.",
     help: { label: "Create a key", url: "https://platform.claude.com/settings/keys" },
-    models: [{ id: "claude-opus-5-6", name: "Claude Opus 5.6" }, { id: "claude-sonnet-5-6", name: "Claude Sonnet 5.6" }],
+    models: [{ id: "claude-opus-5-6", name: "Claude Opus 5.6" }, { id: "claude-sonnet-5-6", name: "Claude Sonnet 5.6" }, { id: "claude-haiku-5-5", name: "Claude Haiku 5.5 (uses the least)" }],
   },
   {
     id: "gemini", name: "Gemini", setup: "key", ready: false, detail: "Paste a key here.", models: [],

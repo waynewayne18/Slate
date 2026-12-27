@@ -17,6 +17,7 @@ const Result = z.object({
 });
 export type Result = z.infer<typeof Result>;
 const TextPiece = z.object({ type: z.literal("stream_event"), event: z.object({ delta: z.object({ type: z.literal("text_delta"), text: z.string() }) }) });
+const Begun = z.object({ type: z.literal("stream_event") });
 
 export interface Run {
   program: string;
@@ -26,21 +27,31 @@ export interface Run {
   content: object[];
   stop: AbortSignal;
   onText?: (chunk: string) => void;
+  /** Called when the reply starts. */
+  onBegun?: () => void;
 }
 
+/**
+ * Remembering for five minutes costs less than for the hour that a plan gets otherwise, and is enough for requests that follow each other.
+ * Without the second one, Claude Code has a small model read each request to think of a title for it.
+ * https://code.claude.com/docs/en/prompt-caching and https://code.claude.com/docs/en/env-vars
+ */
+const THRIFTY = { FORCE_PROMPT_CACHING_5M: "1", CLAUDE_CODE_DISABLE_TERMINAL_TITLE: "1" };
+
 /** Asks Claude Code one thing. It gets an empty folder to work in, and the study material goes in through its standard input. */
-export async function runClaude({ program, args, system, content, stop, onText }: Run): Promise<Result> {
+export async function runClaude({ program, args, system, content, stop, onText, onBegun }: Run): Promise<Result> {
   const cwd = await mkdtemp(join(tmpdir(), "snow-"));
   try {
     // In a file, because every program on the computer can read another one's arguments.
     await writeFile(join(cwd, "system.txt"), system);
     const child = spawn(program, [...always, "--system-prompt-file", "system.txt", ...args], {
-      cwd, env: environment(), signal: stop, timeout: LONGEST, killSignal: "SIGKILL", windowsHide: true, stdio: ["pipe", "pipe", "pipe"],
+      cwd, env: { ...environment(), ...THRIFTY }, signal: stop, timeout: LONGEST, killSignal: "SIGKILL", windowsHide: true, stdio: ["pipe", "pipe", "pipe"],
     });
     let result: Result | undefined, complaint = "";
     const read = async () => {
       for await (const line of createInterface({ input: child.stdout })) {
         const message = parseJson(line), piece = TextPiece.safeParse(message);
+        if (Begun.safeParse(message).success) onBegun?.();
         if (piece.success) onText?.(piece.data.event.delta.text);
         else result = Result.safeParse(message).data ?? result;
       }

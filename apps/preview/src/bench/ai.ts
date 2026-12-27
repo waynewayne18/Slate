@@ -1,7 +1,8 @@
 import type { AiProvider } from "@snow/core";
 import { SnowError, TUTOR } from "@snow/shared";
-import { CHATTY, STOPS_LATE, STOPS_SOON } from "./topics.ts";
+import { CHATTY, NOT_ASKED, STOPS_LATE, STOPS_SOON } from "./topics.ts";
 
+const QUESTIONS = "Write exam questions";
 const UNREACHABLE = "Your AI can't be reached. Check your connection and try again.";
 const MARKDOWN = `Here is a comparison, with everything that a reply can hold.
 
@@ -27,18 +28,17 @@ connection = socket.create_connection(("example.org", 443), timeout=5)  # this l
 
 So ∀x ∈ S, x² ≥ 0, and that is all there is to it.`;
 
-/** Adds what other screens need to see: calls that fail, builds that stop, a question bank with gaps, and replies full of Markdown. */
+/** Adds what other screens need to see: calls that fail, builds that stop, a concept without questions, and replies full of Markdown. */
 export function awkward(ai: AiProvider): AiProvider {
-  const refused = new Set<string>();
+  let refused = 0;
   return {
     generate: async (request) => {
       const { prompt, material = "", schema } = request;
       if (/"studentAnswer":\s*"fail"/i.test(prompt)) throw new SnowError(UNREACHABLE, "unavailable");
       if (material.includes(`${STOPS_SOON}.pdf`)) throw new SnowError("Your sign-in has ended. Sign in again in Settings.", "auth");
-      if (prompt.includes(`"${STOPS_LATE}"`) && !prompt.startsWith("Write the question bank")) throw new SnowError("You've reached your plan's limit. Carry on after it resets at 18:00.", "limit");
-      // The first time is the builder's own second try. A gap has to survive that to be seen.
-      const gaps = prompt.split("More variations of exactly these ideas")[1];
-      if (gaps && !refused.has(gaps)) { refused.add(gaps); return schema.parse({ ideas: [] }); }
+      if (prompt.includes(`"${STOPS_LATE}"`) && !prompt.startsWith(QUESTIONS)) throw new SnowError("You've reached your plan's limit. Carry on after it resets at 18:00.", "limit");
+      // The builder tries this one again by itself. It has to be left out then too, to be seen.
+      if (prompt.startsWith(QUESTIONS) && prompt.split("\n\n")[0]!.split("\n").length === 2 && prompt.includes(`\n- ${NOT_ASKED}:`) && !refused++) return schema.parse({ ideas: [] });
       return ai.generate(request);
     },
     text: async (request) => {
