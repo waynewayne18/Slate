@@ -4,17 +4,23 @@ import { useApi } from "../../app/api-context.tsx";
 import { useAction, useRepeat } from "../../app/use-load.ts";
 import { Button, Icon } from "../../ui/index.tsx";
 import { OutsideLink } from "../../ui/outside-link.tsx";
+import { Ready } from "./ready.tsx";
 import { lookOf, Problem } from "./set-up.tsx";
+import { State } from "./state.tsx";
 import { useConnection, type ConnectionProps } from "./use-connection.ts";
 
 const LOOK_AGAIN_MS = 3_000;
 const pounds = new Intl.NumberFormat("en-GB", { style: "currency", currency: "GBP", trailingZeroDisplay: "stripIfInteger" });
 
-/** The packs of credits there are to buy, and the code that the credits belong to. */
-export function CreditsShop(props: ConnectionProps) {
-  const { credits, ready } = props.info;
-  if (!credits) return <></>;
-  return <><Packs {...props} credits={credits} />{ready ? <Code {...props} /> : <HaveCode {...props} />}</>;
+/** How many credits are left, the packs there are to buy and the code that the credits belong to. Always open, because there is always more to buy. */
+export function CreditsCard(props: ConnectionProps) {
+  const { about, credits, detail, ready } = props.info;
+  return <div className="panel credits">
+    <p>{about}</p>
+    <p className="row"><strong>{detail}</strong>{props.used && <State {...props} />}</p>
+    {ready && <Ready {...props} />}
+    {credits && <><Packs {...props} credits={credits} />{ready ? <Code {...props} /> : <HaveCode {...props} />}</>}
+  </div>;
 }
 
 /** Paying happens on Stripe's page, so this waits until the credits are there. */

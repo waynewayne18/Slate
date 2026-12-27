@@ -224,7 +224,7 @@ it("goes without a chosen effort when the model has none", async () => {
   expect(await ask({ effort: "high" })).toBe("Fine");
   expect(openAi.requests.map((r) => r.reasoning)).toEqual([{ effort: "high" }, undefined]);
 });
-it("never lets a token out in an error, in what Settings gets or in a log", async () => {
+it("never lets a token out in an error, in what the app gets or in a log", async () => {
   const logged = (["log", "error", "warn", "info", "debug"] as const).map((name) => vi.spyOn(console, name));
   const seen: unknown[] = [];
   const note = async () => { seen.push(await chatGpt.info(), await ask().catch((e: Error) => [e.message, e.stack, String(e.cause)])); };

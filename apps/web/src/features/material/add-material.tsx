@@ -67,7 +67,7 @@ export function AddMaterial({ draft, title, action, dragging, named, onAdded, on
     <input ref={picker} type="file" multiple hidden accept={uploadTypes.join()} onChange={(e) => { draft.addFiles([...e.target.files!]); e.target.value = ""; }} />
     <textarea ref={notes} className="adder-notes" aria-label="Notes" placeholder="Paste your notes or drop files anywhere on this page" dir="auto" value={text} onChange={(e) => draft.write(e.target.value)} />
     {parts.length > 0 && <ul ref={list} className="adder-parts">{parts.map((part) => <PartRow key={part.id} part={part} onRemove={() => draft.remove(part.id)} />)}</ul>}
-    {missing ?? problem ? <p className="adder-word" role="alert">{missing ?? problem!.message}{problem?.kind === "auth" && <Link to={{ screen: "settings" }}>Open Settings</Link>}</p> : children && <p className="adder-word">{children}</p>}
+    {missing ?? problem ? <p className="adder-word" role="alert">{missing ?? problem!.message}{problem?.kind === "auth" && <Link to={{ screen: "ai" }}>Open Your AI</Link>}</p> : children && <p className="adder-word">{children}</p>}
     <footer className="adder-end">
       {named && <label className="adder-name">{called.trim() && <Creature name={called.trim()} size={48} />}<span>Topic name<input ref={name} dir="auto" autoComplete="off" maxLength={LONGEST_TOPIC} value={called} onChange={(e) => draft.rename(e.target.value)} /></span></label>}
       {/* Only its first line shows until the mouse is there, it is being filled in, or something is in it. */}

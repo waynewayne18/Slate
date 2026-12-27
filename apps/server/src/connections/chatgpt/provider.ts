@@ -60,7 +60,7 @@ async function readReply(response: Response, onText?: (chunk: string) => void): 
     else if (type === "error") throw toError((event as { error?: unknown }).error ?? event);
     else if (type === "response.incomplete") {
       if (Incomplete.safeParse(event).data?.response.incomplete_details.reason === "content_filter") throw declined();
-      throw new SnowError("ChatGPT stopped before the end of its reply. Try again or choose another model in Settings.", "output");
+      throw new SnowError("ChatGPT stopped before the end of its reply. Try again or choose another model on the Your AI page.", "output");
     } else if (type === "response.completed") {
       if (refused && !text) throw declined();
       // A web search can name its sources beside the text and not in it.

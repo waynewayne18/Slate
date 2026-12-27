@@ -34,7 +34,7 @@ export function pretendConnections(ai: AiProvider, connected: boolean): Connecti
     creditsCode: async () => ({ code: "SNOW-7K2M-Q9XD-0RTV-W3HP-B8NC-5YJE-F6AG-4ZS1" }),
     open: async (id) => {
       // The samples are prepared before anything is picked.
-      if (id !== PREVIEW && !list.some((c) => c.id === id && c.ready)) throw new SnowError("Connect an AI in Settings first.", "auth");
+      if (id !== PREVIEW && !list.some((c) => c.id === id && c.ready)) throw new SnowError("Connect an AI on the Your AI page first.", "auth");
       return ai;
     },
   };

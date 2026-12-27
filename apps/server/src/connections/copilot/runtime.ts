@@ -10,7 +10,7 @@ const NETWORK = /^(https?|all|no)_proxy$|^ssl_cert_(file|dir)$|^node_extra_ca_ce
 
 /** The student is signed in, and the program isn't here: this version of Snow Study needs a newer one, or somebody deleted it. */
 class Absent extends SnowError {
-  constructor() { super("Snow Study needs GitHub's Copilot program again. Press Continue with GitHub Copilot in Settings to download it.", "auth"); }
+  constructor() { super("Snow Study needs GitHub's Copilot program again. Press Continue with GitHub Copilot on the Your AI page to download it.", "auth"); }
 }
 
 /** The runtime, and the one folder it may use. Everything it keeps is in there, including the sign-in. */

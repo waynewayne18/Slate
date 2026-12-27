@@ -1,5 +1,5 @@
 .settings { display: grid; gap: 40px 56px; }
-.settings-column { display: grid; grid-template-columns: minmax(0, 1fr); gap: 48px; align-content: start; } .settings-column > section { display: grid; gap: 20px; } .settings-column > .ais { gap: 12px; }
+.settings-column { display: grid; grid-template-columns: minmax(0, 1fr); gap: 48px; align-content: start; } .settings-column > section { display: grid; gap: 20px; }
 @media (min-width: 1000px) { .settings { grid-template-columns: minmax(0, 1fr) 380px; } }
 .color-pairs { display: grid; grid-template-columns: repeat(3, 1fr); } .color-pairs legend .soft { margin-left: 8px; font-weight: 400; } .choice.color-pairs label { justify-content: center; padding: 8px; }
 
@@ -7,30 +7,3 @@
 .updates { justify-items: start; } .updates .switch { width: 100%; } .updates > .btn { margin-left: var(--px); } .updates [role="status"]:empty { display: none; }
 .updates-newer { display: grid; gap: 4px; }
 .updates-notice { --edge: var(--learned); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; width: min(100% - 32px, 760px); margin: 16px auto; padding: 12px 16px 12px 20px; background: var(--learned-wash); } .updates-notice > :first-child { flex: 1 1 320px; }
-
-.ais { display: grid; gap: 12px; align-content: start; } .ais > h3:not(:first-of-type) { margin-top: 20px; }
-.free h4, .ai h4 { margin: 0; font: 400 var(--text-large)/1.2 var(--pixel); }
-.frees { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 12px; }
-.free { --edge: var(--learned); display: flex; flex-direction: column; gap: 12px; padding: 16px 20px; background: var(--learned-wash); } .free > header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.free-tag { padding: 3px 10px; background: var(--learned); color: var(--on-learned); line-height: 1.2; }
-/* The numbers stand in a column of their own, so a button under a step lines up with its words. */
-.free ol { display: grid; gap: 10px; counter-reset: step; } .free li { display: grid; justify-items: start; gap: 8px; padding-left: 28px; counter-increment: step; } .free li::before { content: counter(step); position: absolute; margin-left: -28px; font-family: var(--pixel); color: var(--learned-text); }
-.free details { margin-top: auto; } .free summary { cursor: pointer; } .free details > p { margin-top: 6px; }
-.ai { border-top: var(--px) solid var(--raise); } .ai:last-child { border-bottom: var(--px) solid var(--raise); }
-.ai summary { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; padding: 14px 0; cursor: pointer; list-style: none; } .ai summary::-webkit-details-marker { display: none; } .ai summary:hover h4 { color: var(--ahead-text); }
-.ai summary > .icon { margin-left: -6px; } .ai[open] summary > .icon { transform: rotate(90deg); } .ai summary > span { margin-left: auto; }
-.ai-inside { display: grid; gap: 8px; justify-items: start; padding: 0 0 24px 28px; } .ai-inside > * { min-width: 0; max-width: 100%; }
-.ai-inside > form { display: grid; justify-items: start; gap: 8px; width: 100%; } .ai-inside > form .labelled { width: 100%; }
-.ai-fetching { display: flex; align-items: center; gap: 16px; width: min(100%, 420px); } .ai-fetching .blocks { flex: 1; }
-@media (max-width: 480px) { .ai summary > span { margin-left: 28px; flex-basis: calc(100% - 28px); } .ai-inside { padding-left: 0; } }
-.ai-used { display: inline-flex; align-items: center; gap: 4px; color: var(--learned-text); font-weight: 550; }
-.ai-key { display: flex; gap: 8px; max-width: 520px; font-weight: 400; } .ai-key .field { flex: 1; min-width: 0; }
-.credit-packs { display: flex; flex-wrap: wrap; gap: 12px; } .credit-packs .btn { display: grid; justify-items: center; gap: 2px; padding: 10px 18px; } .credit-packs b { font: 400 var(--text-large)/1.2 var(--pixel); }
-.ai-inside > .quiet { margin-left: -16px; }
-.credit-code { display: grid; gap: 8px; justify-items: start; } .credit-code code { padding: 8px 12px; background: var(--raise); overflow-wrap: anywhere; user-select: all; }
-.ai-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
-/* Its own padding would set it in from the rest when it wraps to a new line. */
-.ai-controls .quiet { margin-left: -16px; }
-.ai-model { display: flex; align-items: center; gap: 8px; max-width: 100%; } .ai-model .field { width: auto; min-width: 0; }
-.ai-problem { padding: 8px 12px; background: var(--ahead-wash); }
-.ai-welcome { display: grid; gap: 8px; } .ai-welcome h4 { margin: 0; font: 400 var(--text-large)/1.2 var(--pixel); }

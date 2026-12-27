@@ -20,7 +20,7 @@ export interface ConnectionOptions {
   creditsServer?: string | undefined;
 }
 
-/** Every way this copy of Snow Study can reach an AI, in the order Settings shows them. */
+/** Every way this copy of Snow Study can reach an AI, in the order the app shows them. */
 export function createConnections({ secrets, data, claudeCode, copilotProgram, creditsServer }: ConnectionOptions) {
   const copilot = copilotConnection({ secrets, data, program: copilotProgram });
   return joinConnections([
@@ -42,7 +42,7 @@ const noCredits = (): never => { throw new SnowError("There are no credits for t
 function joinConnections(all: readonly Connection[]): Connections & { close(): Promise<void> } {
   const find = (id: string) => {
     const connection = all.find((c) => c.id === id);
-    if (!connection) throw new SnowError("That AI isn't available in this copy of Snow Study. Choose another in Settings.", "missing");
+    if (!connection) throw new SnowError("That AI isn't available in this copy of Snow Study. Choose another on the Your AI page.", "missing");
     return connection;
   };
   return {

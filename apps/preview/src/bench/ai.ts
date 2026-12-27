@@ -35,7 +35,7 @@ export function awkward(ai: AiProvider): AiProvider {
     generate: async (request) => {
       const { prompt, material = "", schema } = request;
       if (/"studentAnswer":\s*"fail"/i.test(prompt)) throw new SnowError(UNREACHABLE, "unavailable");
-      if (material.includes(`${STOPS_SOON}.pdf`)) throw new SnowError("Your sign-in has ended. Sign in again in Settings.", "auth");
+      if (material.includes(`${STOPS_SOON}.pdf`)) throw new SnowError("Your sign-in has ended. Sign in again on the Your AI page.", "auth");
       if (prompt.includes(`"${STOPS_LATE}"`) && !prompt.startsWith(QUESTIONS)) throw new SnowError("You've reached your plan's limit. Carry on after it resets at 18:00.", "limit");
       // The builder tries this one again by itself. It has to be left out then too, to be seen.
       if (prompt.startsWith(QUESTIONS) && prompt.split("\n\n")[0]!.split("\n").length === 2 && prompt.includes(`\n- ${NOT_ASKED}:`) && !refused++) return schema.parse({ ideas: [] });

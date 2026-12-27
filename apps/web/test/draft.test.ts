@@ -92,14 +92,14 @@ describe("making a topic", () => {
   });
 
   it("still opens the topic when no AI is connected, because everything is saved", async () => {
-    const { api, sources } = fakeApi((call) => (call === "build" ? new SnowError("Connect an AI in Settings first.", "auth") : undefined)), draft = new Draft();
+    const { api, sources } = fakeApi((call) => (call === "build" ? new SnowError("Connect an AI on the Your AI page first.", "auth") : undefined)), draft = new Draft();
     draft.addFiles([file("a.pdf")]);
     expect(await draft.send(api, unasked)).toBe("topic-1");
     expect(sources).toHaveLength(1);
   });
 
   it("says that an AI is needed when a picture can't be read without one", async () => {
-    const { api } = fakeApi((call) => (call === "board.jpg" ? new SnowError("Connect an AI in Settings first.", "auth") : undefined)), draft = new Draft();
+    const { api } = fakeApi((call) => (call === "board.jpg" ? new SnowError("Connect an AI on the Your AI page first.", "auth") : undefined)), draft = new Draft();
     draft.addFiles([file("a.pdf"), file("board.jpg", "image/jpeg")]);
     expect(await draft.send(api, unasked)).toBeUndefined();
     expect(draft.get().problem?.kind).toBe("auth");

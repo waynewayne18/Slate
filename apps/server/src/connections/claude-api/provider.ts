@@ -63,7 +63,7 @@ export class ClaudeApi implements AiProvider {
       stream.once("streamEvent", begun);
       if (onText) stream.on("text", (chunk) => onText(chunk));
       const message = await stream.finalMessage();
-      if (message.stop_reason === "refusal") throw new SnowError("Claude declined this one. Try asking for it in another way or choose another model in Settings.", "refused");
+      if (message.stop_reason === "refusal") throw new SnowError("Claude declined this one. Try asking for it in another way or choose another model on the Your AI page.", "refused");
       return message;
     } catch (error) {
       throw explain(error, system.length + material.length + prompt.length);

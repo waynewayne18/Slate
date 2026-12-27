@@ -20,7 +20,7 @@ it("offers Claude Code only to someone who switched it on", async () => {
   const fetching = createConnections({ secrets: new MemorySecrets(), data, claudeCode: false, copilotProgram: { version: "1", url: "http://127.0.0.1:1/", integrity: "" } });
   expect((await fetching.list()).map((c) => c.id)).toContain("copilot");
   await fetching.close();
-  await expect(connections.open("claude-code")).rejects.toMatchObject({ kind: "missing", message: expect.stringContaining("Choose another in Settings") as string });
+  await expect(connections.open("claude-code")).rejects.toMatchObject({ kind: "missing", message: expect.stringContaining("Choose another on the Your AI page") as string });
   await connections.close();
 });
 

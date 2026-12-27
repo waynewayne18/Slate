@@ -11,7 +11,7 @@ import { startSignIn } from "./sign-in.ts";
 /** Whose sign-in it is. The runtime keeps the token itself, in its own folder. */
 const LOGIN = "copilot";
 const MODELS_LAST_MS = 10 * 60_000;
-/** Settings asks for `info` often, so a slow answer from GitHub mustn't hold it up. */
+/** The app asks for `info` often, so a slow answer from GitHub mustn't hold it up. */
 const INFO_WAIT_MS = 3_000;
 /** What npm sends for the largest system, in words. */
 const SIZE = "120 MB";
@@ -142,7 +142,7 @@ export function copilotConnection({ secrets, data, program: source, env = proces
       const { models, trouble } = await currentAccess();
       if (trouble) throw trouble;
       const model = id ? models.find((m) => m.id === id) : models[0];
-      if (!model) throw new SnowError("That model isn't on your Copilot plan any more. Choose another in Settings.", "missing");
+      if (!model) throw new SnowError("That model isn't on your Copilot plan any more. Choose another on the Your AI page.", "missing");
       return new CopilotProvider(converse, model);
     },
     close: async () => { await program.stop(); await signIns.stop(); await runtime.stop(); },

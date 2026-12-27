@@ -230,7 +230,7 @@ export const Credits = z.object({
 });
 export type Credits = z.infer<typeof Credits>;
 
-/** One way of reaching an AI, as the Settings page shows it. */
+/** One way of reaching an AI, as the app shows it. */
 export const ConnectionInfo = z.object({
   id: z.string(), name: z.string(), about: z.string(),
   /** sign-in: a browser sign-in. key: a pasted API key. installed: another program on this computer, already signed in. credits: paid for in Snow Study. */

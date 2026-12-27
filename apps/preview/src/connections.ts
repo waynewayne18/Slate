@@ -1,7 +1,7 @@
 import type { AiProvider, Connections } from "@snow/core";
 import { SnowError, type ConnectionInfo } from "@snow/shared";
 
-/** The pretend AI, listed last so that Settings can say what is marking the answers. */
+/** The pretend AI, listed last so that the app can say what is marking the answers. */
 export const PREVIEW = "preview";
 /** What the app says about each AI before anyone signs in. A test compares this with the app's own words. */
 export const signedOut: ConnectionInfo[] = [
@@ -58,7 +58,7 @@ export const signedOut: ConnectionInfo[] = [
 ];
 const pretend: ConnectionInfo = { id: PREVIEW, name: "Preview", setup: "installed", ready: true, detail: "Marks by matching words. No AI is used.", models: [], about: "Stands in for your AI while you look around." };
 
-/** Settings as the app shows it to someone who hasn't connected anything yet. */
+/** The AIs as the app shows them to someone who hasn't connected anything yet. */
 export const previewConnections = (ai: AiProvider): Connections => ({
   list: async () => [...signedOut, pretend],
   connect: async () => { throw new SnowError("Connecting works in the app. The preview can't reach any AI, so nothing you type here is sent anywhere.", "unavailable"); },

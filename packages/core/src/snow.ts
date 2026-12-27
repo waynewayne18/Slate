@@ -38,7 +38,7 @@ export function createSnow({ files, connections, readUpload, makePdf, findImage,
     const { connection, models } = await settings.get();
     // A program that was already signed in works without being picked first.
     const id = connection || (await connections.list()).find((c) => c.ready)?.id;
-    if (!id) throw new SnowError("Connect an AI in Settings first.", "auth");
+    if (!id) throw new SnowError("Connect an AI on the Your AI page first.", "auth");
     return following(await connections.open(id, models[id]), await snowMd.inUse());
   };
   const builder = new ContentBuilder({

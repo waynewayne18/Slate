@@ -50,7 +50,7 @@ export function creditsConnection({ secrets, server, fetch = globalThis.fetch, r
     async disconnect() { left = 0; await secrets.set(id, undefined); },
     async open() {
       const code = await secrets.get(id);
-      if (!code) throw new SnowError("Buy credits in Settings first.", "auth");
+      if (!code) throw new SnowError("Buy credits on the Your AI page first.", "auth");
       return new CreditsAi(api, code);
     },
     async buy(pack) {

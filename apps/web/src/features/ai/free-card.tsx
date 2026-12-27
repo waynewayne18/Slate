@@ -9,7 +9,7 @@ import type { ConnectionProps } from "./use-connection.ts";
 export function FreeCard({ free, ...props }: ConnectionProps & { free: NonNullable<ConnectionInfo["free"]> }) {
   const { info } = props, { name, about, detail, help, ready, waiting, fetching } = info, busy = waiting || fetching !== undefined;
   return <section className="panel free">
-    <header><h4>{name}</h4><span className="free-tag pixel">Free</span></header>
+    <header><h3>{name}</h3><span className="free-tag pixel">Free</span></header>
     <p>{free.gives}</p>
     {ready ? <><State {...props} /><p>{detail}</p><Ready {...props} /></> : <ol>
       {free.steps.map(({ label, url }) => <li key={url}><OutsideLink href={url}>{label}</OutsideLink></li>)}

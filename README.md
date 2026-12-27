@@ -41,7 +41,7 @@ The pictures show sample topics.
    | Linux | `Snow-Study-…-linux-x64.zip` |
 
 2. Unzip it and open Snow Study. There is nothing else to install. Your computer warns you the first time because Snow Study has no paid certificate from Apple or Microsoft. `README.txt` in the zip says what to press.
-3. Choose your AI in Settings.
+3. Choose your AI on the Your AI page.
 
 To tell a friend about Snow Study, press Share on the first page. It gives you the link to the downloads.
 
@@ -53,7 +53,7 @@ A copy from the Microsoft Store updates by itself. The first time it opens, it c
 
 ## Choose an AI
 
-If you don't pay for an AI yet, start with OpenRouter or GitHub Copilot. Settings shows each step.
+If you don't pay for an AI yet, start with OpenRouter or GitHub Copilot. The Your AI page shows each step.
 
 | | What you need | What it costs |
 |---|---|---|

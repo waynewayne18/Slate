@@ -9,7 +9,7 @@ import { companies, FREE_MODELS, openRouter, type Company } from "./companies.ts
 import { ModelList } from "./models.ts";
 import { ChatCompletions } from "./provider.ts";
 
-/** Settings asks for `info` often, so a slow answer mustn't hold it up. */
+/** The app asks for `info` often, so a slow answer mustn't hold it up. */
 const INFO_WAIT_MS = 3_000;
 const KEY = /^[\w.-]{16,}$/;
 const OPEN_ROUTER = "openrouter";
@@ -35,9 +35,9 @@ function account(id: string, company: Company, { secrets, fetch = globalThis.fet
     models: async (key: string): Promise<ConnectionInfo["models"]> => (await within(INFO_WAIT_MS, list.current(api(key, [])))) ?? [],
     async open(model?: string) {
       const key = await secrets.get(id);
-      if (!key) throw new SnowError(`Connect ${company.name} in Settings first.`, "auth");
+      if (!key) throw new SnowError(`Connect ${company.name} on the Your AI page first.`, "auth");
       const pick = model ?? (await list.current(api(key, [])))[0]?.id;
-      if (!pick) throw new SnowError(`${company.name} lists no models that Snow Study can use. Choose another AI in Settings.`, "missing");
+      if (!pick) throw new SnowError(`${company.name} lists no models that Snow Study can use. Choose another AI on the Your AI page.`, "missing");
       return new ChatCompletions(api(key), pick);
     },
   };

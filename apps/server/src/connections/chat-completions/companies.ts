@@ -5,7 +5,7 @@ type Effort = NonNullable<AiRequest["effort"]>;
 
 /** An AI company whose API takes the "chat completions" requests that OpenAI began and most others follow. */
 export interface Company {
-  /** What Settings calls it. */
+  /** What the app calls it. */
   name: string;
   /** The address of the API, up to the part that every request shares. */
   api: string;
@@ -32,7 +32,7 @@ const standard = (effort: Effort) => ({ reasoning_effort: effort });
 /** For the companies whose models know "low", "high" and "max" only. */
 const lowOrHigh = (effort: Effort) => ({ reasoning_effort: effort === "low" ? "low" : "high" });
 
-/** The companies a student can have a key with, by connection id, in the order Settings shows them. */
+/** The companies a student can have a key with, by connection id, in the order the app shows them. */
 export const companies: Record<string, Company> = {
   // https://ai.google.dev/gemini-api/docs/openai. Its terms: https://ai.google.dev/gemini-api/terms
   gemini: {
