@@ -1,5 +1,5 @@
-import { seeded } from "@slate/engine";
-import type { Mood, Perry } from "@slate/shared";
+import { seeded } from "@snow/engine";
+import type { Mood, Perry } from "@snow/shared";
 import { z } from "zod";
 import type { Files } from "../ports.ts";
 import { JsonFiles } from "../storage/json-files.ts";

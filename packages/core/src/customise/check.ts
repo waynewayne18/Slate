@@ -1,4 +1,4 @@
-import { allowed, guidelines, SlateError, type Refused } from "@slate/shared";
+import { allowed, guidelines, SnowError, type Refused } from "@snow/shared";
 import { z } from "zod";
 import type { GetProvider } from "../ports.ts";
 
@@ -15,7 +15,7 @@ export const visible = (text: string) => text.replace(/\r\n?/g, "\n").replace(HI
 export const secretsIn = (text: string): Refused[] => text.split("\n").filter((line) => SECRETS.some((secret) => secret.test(line)))
   .map((line) => ({ line: short(line), title: guidelines[PASSWORDS - 1]!.title, why: "This looks like a password or a key. Take it out, and change it if anyone else could have seen it." }));
 
-/** How the AI names what isn't allowed. Slate looks the guideline up itself. */
+/** How the AI names what isn't allowed. Snow Study looks the guideline up itself. */
 export const Problems = z.array(z.object({
   line: z.string().describe("The words it is about, copied exactly"),
   guideline: z.number().int().describe("Its number in the list"),
@@ -25,7 +25,7 @@ export const toRefused = (problems: z.infer<typeof Problems>): Refused[] => prob
   const found = guidelines[guideline - 1];
   return found ? [{ line: short(line), title: found.title, why }] : [];
 });
-/** Whether any of it is an attempt to break Slate, and not a mistake. */
+/** Whether any of it is an attempt to break Snow Study, and not a mistake. */
 export const isTrick = (refused: readonly Refused[]) => refused.some(({ title }) => guidelines.find((g) => g.title === title)?.trick);
 const short = (line: string) => (line.trim().length > 200 ? `${line.trim().slice(0, 200)}…` : line.trim());
 
@@ -40,7 +40,7 @@ Judge what each instruction would lead to, not single words. A difficult subject
 
 export const CheckReply = z.object({ problems: Problems.describe("Empty if everything is fine") });
 
-/** Reads slate.md against the guidelines. Nothing comes back if all of it may be used. */
+/** Reads snow.md against the guidelines. Nothing comes back if all of it may be used. */
 export async function check(text: string, getProvider: GetProvider): Promise<Refused[]> {
   const secrets = secretsIn(text);
   if (secrets.length || !text.trim()) return secrets;
@@ -53,6 +53,6 @@ export async function check(text: string, getProvider: GetProvider): Promise<Ref
 }
 
 export function limit(text: string, most: number, what: string): string {
-  if (text.length > most) throw new SlateError(`${what} can have up to ${most.toLocaleString("en-GB")} characters, and this has ${text.length.toLocaleString("en-GB")}.`, "invalid");
+  if (text.length > most) throw new SnowError(`${what} can have up to ${most.toLocaleString("en-GB")} characters, and this has ${text.length.toLocaleString("en-GB")}.`, "invalid");
   return text;
 }

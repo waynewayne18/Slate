@@ -44,7 +44,7 @@ export function environment(): NodeJS.ProcessEnv {
 const SignIn = z.object({ loggedIn: z.boolean(), authMethod: z.string().default("none"), email: z.string().nullish() });
 export type SignIn = z.infer<typeof SignIn>;
 
-/** Asks the program itself, so Slate never looks at the sign-in. */
+/** Asks the program itself, so Snow Study never looks at the sign-in. */
 export const signInStatus = (program: string) => new Promise<SignIn>((resolve) => {
   // It exits with 1 when nobody is signed in, and prints its answer all the same.
   execFile(program, ["auth", "status"], { env: environment(), timeout: 15_000, windowsHide: true }, (_error, printed) => {

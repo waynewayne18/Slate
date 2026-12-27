@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
-import type { TextRequest } from "@slate/core";
+import type { TextRequest } from "@snow/core";
 import { copilotConnection, copilotIncluded, type CopilotOptions } from "../src/connections/copilot/index.ts";
 import { authority, breaksOff, FakeGitHub, model, refuses, says, TOKEN } from "./fake-github.ts";
 import { MemorySecrets } from "./memory-secrets.ts";
@@ -14,7 +14,7 @@ describe.skipIf(!copilotIncluded())("GitHub Copilot", { timeout: 30_000 }, () =>
   let folder: string, github: FakeGitHub, secrets: MemorySecrets, copilot: ReturnType<typeof copilotConnection>;
   const connection = (options: Partial<CopilotOptions> = {}) => copilotConnection({ secrets, data: folder, env: { HTTPS_PROXY: github.address, SSL_CERT_FILE: join(folder, "authority.pem"), GH_TOKEN: "gho_someone_elses", GITHUB_TOKEN: "gho_someone_elses" }, ...options });
   const open = async () => {
-    folder = await mkdtemp(join(tmpdir(), "slate-copilot-"));
+    folder = await mkdtemp(join(tmpdir(), "snow-copilot-"));
     await writeFile(join(folder, "authority.pem"), authority);
     github = await new FakeGitHub().start();
     github.models = [model("gpt-big", "GPT Big", { vision: true, reasoning_effort: ["low", "high"] }), model("gpt-small", "GPT Small", { tokens: 2_000 }), model("gpt-off", "Off", { more: { policy: { state: "disabled", terms: "" } } })];
@@ -50,7 +50,7 @@ describe.skipIf(!copilotIncluded())("GitHub Copilot", { timeout: 30_000 }, () =>
       await github.browse(url!);
       const signedIn = { ready: true, waiting: false, detail: "Signed in as sam-student", models: [{ id: "gpt-big", name: "GPT Big" }, { id: "gpt-small", name: "GPT Small" }] };
       await vi.waitFor(async () => expect(await copilot.info()).toMatchObject(signedIn), 5_000);
-      // A new start of Slate reads the same sign-in.
+      // A new start of Snow Study reads the same sign-in.
       await copilot.close!();
       copilot = connection();
       expect(await copilot.info()).toMatchObject(signedIn);
@@ -66,7 +66,7 @@ describe.skipIf(!copilotIncluded())("GitHub Copilot", { timeout: 30_000 }, () =>
       await signIn();
       expect(await copilot.info()).toMatchObject({ ready: true });
     });
-    it("stops waiting after a while, when the student cancels in Slate, and when Slate closes", async () => {
+    it("stops waiting after a while, when the student cancels in Snow Study, and when Snow Study closes", async () => {
       const listening = (url: string) => fetch(new URL(url).searchParams.get("redirect_uri")!).then(() => true, () => false);
       copilot = connection({ waitMs: 30 });
       const late = (await copilot.connect()).url!;
@@ -117,7 +117,7 @@ describe.skipIf(!copilotIncluded())("GitHub Copilot", { timeout: 30_000 }, () =>
       github.revoked = false;
       await signIn();
       expect(await ask()).toBe("Hello");
-      // This time it happens while Slate is closed.
+      // This time it happens while Snow Study is closed.
       await copilot.close!();
       await rm(join(folder, "copilot/cache"), { recursive: true });
       github.revoked = true;
@@ -151,7 +151,7 @@ describe.skipIf(!copilotIncluded())("GitHub Copilot", { timeout: 30_000 }, () =>
     afterAll(shut);
     beforeEach(() => { github.chats.length = 0; github.replies = [says("Hello")]; });
 
-    it("sends exactly what Slate asks, without tools, and keeps no conversation", async () => {
+    it("sends exactly what Snow Study asks, without tools, and keeps no conversation", async () => {
       github.replies = [says("One two three")];
       const heard: string[] = [];
       expect(await ask({ material: "PRIVATE NOTES", onText: (chunk) => heard.push(chunk) })).toBe("One two three");

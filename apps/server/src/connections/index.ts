@@ -1,5 +1,5 @@
-import { SlateError } from "@slate/shared";
-import type { Connections } from "@slate/core";
+import { SnowError } from "@snow/shared";
+import type { Connections } from "@snow/core";
 import { keyConnections, openRouterConnection } from "./chat-completions/index.ts";
 import { chatGptConnection } from "./chatgpt/index.ts";
 import { claudeApiConnection } from "./claude-api/index.ts";
@@ -14,7 +14,7 @@ export interface ConnectionOptions {
   claudeCode: boolean;
 }
 
-/** Every way this copy of Slate can reach an AI, in the order Settings shows them. */
+/** Every way this copy of Snow Study can reach an AI, in the order Settings shows them. */
 export const createConnections = ({ secrets, data, claudeCode }: ConnectionOptions) => joinConnections([
   // Someone who switched this on did it to use it.
   ...(claudeCode ? [claudeCodeConnection()] : []),
@@ -28,7 +28,7 @@ export const createConnections = ({ secrets, data, claudeCode }: ConnectionOptio
 function joinConnections(all: readonly Connection[]): Connections & { close(): Promise<void> } {
   const find = (id: string) => {
     const connection = all.find((c) => c.id === id);
-    if (!connection) throw new SlateError("That AI isn't available in this copy of Slate. Choose another in Settings.", "missing");
+    if (!connection) throw new SnowError("That AI isn't available in this copy of Snow Study. Choose another in Settings.", "missing");
     return connection;
   };
   return {

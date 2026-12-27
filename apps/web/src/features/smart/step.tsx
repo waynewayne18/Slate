@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { nextStep } from "@slate/engine";
-import type { Card, OpenQuestion } from "@slate/shared";
+import { nextStep } from "@snow/engine";
+import type { Card, OpenQuestion } from "@snow/shared";
 import { useSettings } from "../../app/settings.tsx";
 import { useKeys } from "../../app/use-keys.ts";
 import { Flashcard } from "../../ui/flashcard/index.tsx";

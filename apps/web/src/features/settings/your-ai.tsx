@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { PRIVACY_PAGE, TUTOR, type ConnectionInfo } from "@slate/shared";
+import { PRIVACY_PAGE, TUTOR, type ConnectionInfo } from "@snow/shared";
 import { useAi } from "../../app/use-ai.ts";
 import { Await, Choice, Icon } from "../../ui/index.tsx";
 import { OutsideLink } from "../../ui/outside-link.tsx";
@@ -9,15 +9,15 @@ import { Ready } from "./ready.tsx";
 import { CheckAgain, KeyForm, SignIn } from "./set-up.tsx";
 import type { ConnectionProps } from "./use-connection.ts";
 
-/** Every way this copy of Slate can reach an AI. Nothing here knows about any one company: it all comes from `ConnectionInfo`. */
+/** Every way this copy of Snow Study can reach an AI. Nothing here knows about any one company: it all comes from `ConnectionInfo`. */
 export function YourAi() {
   const { ai, missing, ...load } = useAi();
   return <section className="ais">
     <h2>Your AI</h2>
-    <p className="soft">Slate uses it to write your questions and notes, mark your answers and run {TUTOR}, your tutor.</p>
+    <p className="soft">Snow Study uses it to write your questions and notes, mark your answers and run {TUTOR}, your tutor.</p>
     <FreeHint />
     <p className="small">An AI can get things wrong, or write something it shouldn't. <Report what="something the AI wrote" text="" /></p>
-    <p className="small">Your notes and answers go to the AI you choose. <OutsideLink href={PRIVACY_PAGE}>How Slate treats your data</OutsideLink></p>
+    <p className="small">Your notes and answers go to the AI you choose. <OutsideLink href={PRIVACY_PAGE}>How Snow Study treats your data</OutsideLink></p>
     <Await load={load}>{(connections) => {
       const props = (info: ConnectionInfo) => ({ info, used: info === ai && !missing, missing, reload: load.reload });
       const keys = connections.filter(needsKey);

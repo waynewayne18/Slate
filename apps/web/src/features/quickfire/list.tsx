@@ -1,5 +1,5 @@
-import { reviewedConcepts } from "@slate/engine";
-import { inUse, type OpenQuestion } from "@slate/shared";
+import { reviewedConcepts } from "@snow/engine";
+import { inUse, type OpenQuestion } from "@snow/shared";
 import { useApi } from "../../app/api-context.tsx";
 import { useLoad } from "../../app/use-load.ts";
 import { useRewrites } from "../../app/use-rewrites.ts";

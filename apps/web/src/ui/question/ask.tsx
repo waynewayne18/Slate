@@ -1,5 +1,5 @@
 import { useEffect, useRef, type ComponentProps, type ReactNode } from "react";
-import type { OpenQuestion } from "@slate/shared";
+import type { OpenQuestion } from "@snow/shared";
 import { Page } from "../index.tsx";
 import { Prose } from "../prose.tsx";
 import { FigureView, roomFor } from "./figure.tsx";

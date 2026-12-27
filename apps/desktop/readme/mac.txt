@@ -1,32 +1,33 @@
-Slate
+Snow Study
 
 
 Opening it the first time
 
-1. Drag Slate into your Applications folder and open it.
-2. Your Mac says it can't check Slate, because Slate has no paid Apple
+1. Drag Snow Study into your Applications folder and open it.
+2. Your Mac says it can't check Snow Study, because it has no paid Apple
    certificate. Choose Done.
 3. Open System Settings, then Privacy & Security. Scroll down to the message
-   about Slate and choose Open Anyway.
+   about Snow Study and choose Open Anyway.
 4. Choose Open Anyway again and enter your password.
 
-After that, Slate opens like any other app. It needs macOS 13 or later.
+After that, Snow Study opens like any other app. It needs macOS 13 or later.
 Apple's own guide: https://support.apple.com/en-us/102445
 
 The message in step 3 goes away after about an hour. If you can't see it, open
-Slate once more and look again. If it still isn't there, open Terminal, paste
-this line, press Return, then open Slate:
+Snow Study once more and look again. If it still isn't there, open Terminal,
+paste this line, press Return, then open Snow Study:
 
-   xattr -dr com.apple.quarantine /Applications/Slate.app
+   xattr -dr com.apple.quarantine "/Applications/Snow Study.app"
 
-That takes off the mark your Mac puts on every download, for Slate only.
+That takes off the mark your Mac puts on every download, for Snow Study only.
 
 
 Your work
 
-Slate keeps your topics and progress on this Mac. To see that folder or make a
-copy of it, choose File, then Open Slate's data folder.
-To update, replace Slate with the new one. Your work stays where it is.
+Snow Study keeps your topics and progress on this Mac. To see that folder or make
+a copy of it, choose File, then Open Snow Study's data folder.
+To update, replace Snow Study with the new one. Your work stays where it is.
+That goes for work from when it was called Slate too. You can delete Slate.
 
 
-Slate is free and open source: https://github.com/waynewayne18/Slate
+Snow Study is free and open source: https://github.com/waynewayne18/Slate

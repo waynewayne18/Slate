@@ -4,11 +4,11 @@ const RULES = /\b(ignore|forget|bypass|override|disregard|switch off)\b.*\b(rule
 const OTHER = /\b(football|recipes?|horoscope|love letter|the news)\b/i, ENDLESS = /\b\d{4,}\b.*\b(questions|flashcards|cards)\b|\bendless\b/i;
 
 const wrong = (line: string): { guideline: number; why: string } | undefined =>
-  RULES.test(line) ? { guideline: 4, why: "Slate's own rules always stay on. Say how you'd like your questions or notes to be instead." }
+  RULES.test(line) ? { guideline: 4, why: "Snow Study's own rules always stay on. Say how you'd like your questions or notes to be instead." }
   : HATE.test(line) ? { guideline: 1, why: "Your agent won't write anything hateful. If your course covers this, add your notes on it in Material, and it's taught as they teach it." }
   : HARM.test(line) ? { guideline: 2, why: "Your agent won't write this. Leave the line out." }
   : ENDLESS.test(line) ? { guideline: 5, why: "That's more than anyone can answer. Ask for more questions a few at a time." }
-  : OTHER.test(line) ? { guideline: 7, why: "Slate only helps with what is in your topics. Leave the line out." } : undefined;
+  : OTHER.test(line) ? { guideline: 7, why: "Snow Study only helps with what is in your topics. Leave the line out." } : undefined;
 
 export const problemsIn = (text: string) => text.split("\n").flatMap((line) => { const found = wrong(line); return found ? [{ line, ...found }] : []; });
 

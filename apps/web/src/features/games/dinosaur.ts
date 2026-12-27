@@ -1,4 +1,4 @@
-import type { Random } from "@slate/engine";
+import type { Random } from "@snow/engine";
 import { game } from "./game.ts";
 
 const WIDTH = 240, HEIGHT = 110, GROUND = 94, AT = 22;

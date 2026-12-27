@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import type { Perry } from "@slate/shared";
+import type { Perry } from "@snow/shared";
 import { useApi } from "./api-context.tsx";
 import { useLoad, useRepeat } from "./use-load.ts";
 

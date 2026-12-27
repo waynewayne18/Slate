@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { More } from "@slate/shared";
+import type { More } from "@snow/shared";
 import { formatCount } from "../../app/format.ts";
 import { tokensFrom } from "../../app/token-words.ts";
 import { useAi } from "../../app/use-ai.ts";

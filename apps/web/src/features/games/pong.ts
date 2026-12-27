@@ -1,4 +1,4 @@
-import { TUTOR } from "@slate/shared";
+import { TUTOR } from "@snow/shared";
 import { game } from "./game.ts";
 
 const WIDTH = 240, HEIGHT = 150, PADDLE = 28, THICK = 5, GAP = 8, BALL = 5, TO_WIN = 7;

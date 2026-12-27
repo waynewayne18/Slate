@@ -22,7 +22,7 @@ interface Seen { args: string[]; input: { message: { content: { text?: string; c
 
 let folder: string;
 beforeEach(async () => {
-  folder = await mkdtemp(join(tmpdir(), "slate-claude-code-"));
+  folder = await mkdtemp(join(tmpdir(), "snow-claude-code-"));
   await writeFile(join(folder, "claude"), program);
   await chmod(join(folder, "claude"), 0o755);
   vi.stubEnv("PATH", `${folder}${delimiter}${process.env.PATH ?? ""}`);
@@ -90,10 +90,10 @@ describe.skipIf(process.platform === "win32")("Claude Code", () => {
     prints(lines);
     await expect(generate()).rejects.toMatchObject({ kind, message: expect.stringMatching(message) as string });
   });
-  it("stops the program and clears up after it when Slate closes", async () => {
+  it("stops the program and clears up after it when Snow Study closes", async () => {
     prints("hang");
     const connection = claudeCodeConnection();
-    const reply = expect((await connection.open()).text({ system: "s", prompt: "p" })).rejects.toThrow("Slate closed");
+    const reply = expect((await connection.open()).text({ system: "s", prompt: "p" })).rejects.toThrow("Snow Study closed");
     const [run] = await vi.waitFor(seen, 5000);
     await connection.close!();
     await expect(stat(run!.folder)).rejects.toThrow("ENOENT");

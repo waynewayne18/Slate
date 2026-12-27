@@ -19,7 +19,7 @@ const SYSTEMS: Record<string, string> = { darwin: "mac", win32: "windows", linux
 /** What people call `platform`. */
 export function systemName(platform: string): string {
   const name = SYSTEMS[platform];
-  if (!name) throw new Error("Slate is packaged for darwin, win32 and linux.");
+  if (!name) throw new Error("Snow Study is packaged for darwin, win32 and linux.");
   return name;
 }
 

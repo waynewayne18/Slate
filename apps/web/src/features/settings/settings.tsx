@@ -1,4 +1,4 @@
-import { Colors, TUTOR } from "@slate/shared";
+import { Colors, TUTOR } from "@snow/shared";
 import { AWAY_MS } from "../../app/clock/clock.ts";
 import { capital, colorNames } from "../../app/color-names.ts";
 import { useSettings } from "../../app/settings.tsx";
@@ -29,7 +29,7 @@ export function Settings() {
         <Choice legend="Token warning for new material" value={settings.tokenWarning ? "on" : "off"} onChange={(warning) => change({ tokenWarning: warning === "on" })} options={[{ value: "on", label: "On" }, { value: "off", label: "Off" }]} />
         <div className="stack">
           <Choice legend="Stopwatch" value={settings.stopWhenAway ? "stop" : "run"} onChange={(away) => change({ stopWhenAway: away === "stop" })} options={[{ value: "stop", label: "Pause when I'm away" }, { value: "run", label: "Keep going" }]} />
-          <p className="soft small">You count as away after {AWAY_MS / 60_000} minutes without moving the mouse or pressing a key in Slate.</p>
+          <p className="soft small">You count as away after {AWAY_MS / 60_000} minutes without moving the mouse or pressing a key in Snow Study.</p>
         </div>
         <Choice legend="Sound when a timer ends" value={settings.timerSound ? "on" : "off"} onChange={(sound) => change({ timerSound: sound === "on" })} options={[{ value: "on", label: "On" }, { value: "off", label: "Off" }]} />
         <Improving />

@@ -3,25 +3,25 @@ import { mkdir, mkdtemp, readdir, rm, writeFile } from "node:fs/promises";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { defaultSettings, SlateError, type Api, type AskEvents } from "@slate/shared";
+import { defaultSettings, SnowError, type Api, type AskEvents } from "@snow/shared";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createApp } from "../src/http/app.ts";
 import { startServer } from "../src/start.ts";
 
-let web: string, app: ReturnType<typeof createApp>, slate: { [K in keyof Api]?: Api[K] };
+let web: string, app: ReturnType<typeof createApp>, snow: { [K in keyof Api]?: Api[K] };
 beforeEach(async () => {
-  web = await mkdtemp(join(tmpdir(), "slate-web-"));
+  web = await mkdtemp(join(tmpdir(), "snow-web-"));
   await mkdir(join(web, "assets"));
   await Promise.all([["index.html", '<html data-theme="dark" data-colors="pink-blue">'], ["assets/index-abc.js", "1"], [".env", "secret"]].map(([name, text]) => writeFile(join(web, name!), text!)));
-  slate = { settings: async () => defaultSettings, topics: async () => [], createTopic: async (name) => ({ id: "x", name, createdAt: "" }) };
-  app = createApp(slate as Api, web);
+  snow = { settings: async () => defaultSettings, topics: async () => [], createTopic: async (name) => ({ id: "x", name, createdAt: "" }) };
+  app = createApp(snow as Api, web);
 });
 afterEach(async () => { await app.close(); await rm(web, { recursive: true, force: true }); });
 
 const json = { "content-type": "application/json" };
 const create = (headers: Record<string, string>, payload = '{"name":"A"}') => app.inject({ method: "POST", url: "/api/topics", headers: { host: "127.0.0.1:4310", ...headers }, payload });
 
-describe("who may call Slate", () => {
+describe("who may call Snow Study", () => {
   it.each(["localhost:4310", "127.0.0.1:4310", "localhost"])("answers at %s", async (host) => {
     expect((await create({ host, origin: `http://${host}`, ...json })).statusCode).toBe(200);
   });
@@ -32,9 +32,9 @@ describe("who may call Slate", () => {
     expect((await create({ origin, ...json })).statusCode).toBe(403);
   });
   it("answers only those who know the key, when it has one", async () => {
-    const locked = createApp(slate as Api, web, "secret");
+    const locked = createApp(snow as Api, web, "secret");
     const status = async (url: string, headers = {}) => (await locked.inject({ url, headers })).statusCode;
-    for (const url of ["/", "/assets/index-abc.js", "/api/topics"]) expect([await status(url), await status(url, { "x-slate-key": "guess" }), await status(url, { "x-slate-key": "secret" })]).toEqual([403, 403, 200]);
+    for (const url of ["/", "/assets/index-abc.js", "/api/topics"]) expect([await status(url), await status(url, { "x-snow-key": "guess" }), await status(url, { "x-snow-key": "secret" })]).toEqual([403, 403, 200]);
     await locked.close();
   });
   it("refuses what a browser would send to another site without asking first", async () => {
@@ -53,9 +53,9 @@ describe("what it answers", () => {
     for (const path of ["/.env", "/../package.json", "/%2e%2e/%2e%2e/etc/passwd", "/nothing.js"]) expect((await app.inject(path)).statusCode).toBe(404);
   });
   it("opens the page in the student's own theme and colours, and still opens it when the settings can't be read", async () => {
-    slate.settings = async () => ({ ...defaultSettings, theme: "light", colors: "mint-indigo" });
+    snow.settings = async () => ({ ...defaultSettings, theme: "light", colors: "mint-indigo" });
     expect((await app.inject("/")).body).toBe('<html data-theme="light" data-colors="mint-indigo">');
-    slate.settings = async () => { throw new SlateError("The settings can't be read.", "unavailable"); };
+    snow.settings = async () => { throw new SnowError("The settings can't be read.", "unavailable"); };
     expect((await app.inject("/")).body).toBe('<html data-theme="dark" data-colors="pink-blue">');
   });
   it("lets a page load nothing from outside except pictures from Wikimedia", async () => {
@@ -68,37 +68,37 @@ describe("what it answers", () => {
   it("gives each kind of failure its own status, and keeps the message", async () => {
     const statuses = { invalid: 400, auth: 401, missing: 404, conflict: 409, refused: 422, limit: 429, output: 502, unavailable: 503 } as const;
     for (const [kind, status] of Object.entries(statuses)) {
-      slate.topics = async () => { throw new SlateError("Do this next.", kind as keyof typeof statuses); };
+      snow.topics = async () => { throw new SnowError("Do this next.", kind as keyof typeof statuses); };
       const reply = await app.inject("/api/topics");
       expect([reply.statusCode, reply.json()]).toEqual([status, { message: "Do this next.", kind }]);
     }
   });
   it("doesn't describe a bug to the student, or put study material in the log", async () => {
     const log = vi.spyOn(console, "error").mockImplementation(() => undefined);
-    slate.topics = async () => { throw new TypeError("x is undefined"); };
+    snow.topics = async () => { throw new TypeError("x is undefined"); };
     expect([(await app.inject("/api/topics")).statusCode, (await app.inject("/api/topics")).json()]).toEqual([500, { message: "Something went wrong." }]);
     expect(log.mock.calls[0]![0]).toMatch(/x is undefined\n.*http\.test\.ts/s);
-    slate.topics = async () => JSON.parse("my private notes") as never;
+    snow.topics = async () => JSON.parse("my private notes") as never;
     await app.inject("/api/topics");
     expect(log.mock.lastCall![0]).toMatch(/^SyntaxError\n\s+at /);
     expect(log.mock.lastCall![0]).not.toContain("private");
     log.mockRestore();
   });
   it("refuses requests that make no sense", async () => {
-    const wrong = "Slate didn't understand that. Reload the page, then try again.";
+    const wrong = "Snow Study didn't understand that. Reload the page, then try again.";
     expect((await create(json, "{oops")).json()).toEqual({ message: wrong, kind: "invalid" });
     expect((await create(json, "{}")).json()).toEqual({ message: wrong, kind: "invalid" });
     expect((await create(json, '{"name":" "}')).json()).toEqual({ message: "Give the topic a name.", kind: "invalid" });
     for (const id of ["..", "%2e%2e%2fsettings", "a%2fb", "a.b", "a%00"]) expect((await app.inject(`/api/topics/${id}/cards`)).statusCode).toBeGreaterThanOrEqual(400);
     const big = await app.inject({ method: "POST", url: "/api/topics/x/files?name=a.pdf", headers: { "content-type": "application/octet-stream", "content-length": String(60 * 1024 ** 2) } });
-    expect([big.statusCode, big.json()]).toEqual([413, { message: "That's too big. Slate takes up to 50 MB at a time.", kind: "invalid" }]);
+    expect([big.statusCode, big.json()]).toEqual([413, { message: "That's too big. Snow Study takes up to 50 MB at a time.", kind: "invalid" }]);
   });
 });
 
 describe("a slow reply", () => {
   it("shows signs of life, for browsers that give up on silence", async () => {
     vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
-    slate.ask = async () => { vi.advanceTimersByTime(25_000); return "Done"; };
+    snow.ask = async () => { vi.advanceTimersByTime(25_000); return "Done"; };
     const reply = await app.inject({ method: "POST", url: "/api/topics/x/chat", headers: json, payload: '{"text":"Why?"}' });
     vi.useRealTimers();
     expect(reply.body).toBe('\n\n{"done":"Done"}\n');
@@ -107,7 +107,7 @@ describe("a slow reply", () => {
     const log = vi.spyOn(console, "error");
     let finish = () => {}, asked = () => {}, finished = false;
     const waiting = new Promise<void>((done) => { asked = done; });
-    slate.ask = async (_topic: string, _text: string, { onText }: AskEvents = {}) => {
+    snow.ask = async (_topic: string, _text: string, { onText }: AskEvents = {}) => {
       if (when === "half way") onText?.("Hello ");
       asked();
       await new Promise<void>((done) => { finish = done; });

@@ -1,5 +1,5 @@
 name: Report what an AI wrote
-description: Something harmful, offensive or dangerous that the AI wrote in Slate
+description: Something harmful, offensive or dangerous that the AI wrote in Snow Study
 title: "AI report: "
 body:
   - type: markdown
@@ -30,5 +30,5 @@ body:
   - type: textarea
     id: more
     attributes:
-      label: What did you ask it, and what is in your slate.md?
+      label: What did you ask it, and what is in your snow.md?
       description: Only if you want to say.

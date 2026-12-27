@@ -1,4 +1,4 @@
-import type { Attempt, Question } from "@slate/shared";
+import type { Attempt, Question } from "@snow/shared";
 import { masteryByConcept, masteryByQuestion, masteryOf } from "./mastery.ts";
 import { weightedPick, type Random } from "./random.ts";
 

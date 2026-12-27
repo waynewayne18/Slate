@@ -1,5 +1,5 @@
 import type { CSSProperties, KeyboardEvent } from "react";
-import type { OpenQuestion } from "@slate/shared";
+import type { OpenQuestion } from "@snow/shared";
 import { Prose } from "../prose.tsx";
 
 export const letter = (option: number) => String.fromCharCode(65 + option);

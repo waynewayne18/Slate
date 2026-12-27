@@ -1,4 +1,4 @@
-import type { Attempt, Session } from "@slate/shared";
+import type { Attempt, Session } from "@snow/shared";
 import { formatDay } from "../../app/format.ts";
 import { Blocks } from "../../ui/index.tsx";
 import { attemptsOf, outOf, percent, total } from "../../ui/question/marks.ts";

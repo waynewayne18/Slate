@@ -1,5 +1,5 @@
-import type { ConnectionInfo } from "@slate/shared";
-import type { AiProvider } from "@slate/core";
+import type { ConnectionInfo } from "@snow/shared";
+import type { AiProvider } from "@snow/core";
 
 /** One way of reaching an AI. To add one, write a file here that returns this and list it in `index.ts`. */
 export interface Connection {
@@ -11,7 +11,7 @@ export interface Connection {
   /** Forgets the key or sign-in on this computer. */
   disconnect(): Promise<void>;
   open(model?: string): Promise<AiProvider>;
-  /** Stops anything left running, such as another program or a waiting sign-in. Called when Slate closes. */
+  /** Stops anything left running, such as another program or a waiting sign-in. Called when Snow Study closes. */
   close?(): Promise<void>;
 }
 

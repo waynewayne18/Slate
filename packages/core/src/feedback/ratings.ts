@@ -1,4 +1,4 @@
-import { Rating, SlateError, type Rate } from "@slate/shared";
+import { Rating, SnowError, type Rate } from "@snow/shared";
 import { z } from "zod";
 import type { Files } from "../ports.ts";
 import { JsonFiles } from "../storage/json-files.ts";
@@ -12,7 +12,7 @@ const Feedback = z.object({
   ratings: z.array(Kept),
   /** How many were added since the AI last looked for a pattern. */
   fresh: z.number(),
-  /** A line for slate.md that waits for the student's answer. */
+  /** A line for snow.md that waits for the student's answer. */
   waiting: z.object({ line: z.string(), why: z.string() }).optional(),
   /** The lines that the student didn't want. */
   declined: z.array(z.string()),
@@ -34,7 +34,7 @@ export class RatingStore {
   /** Saves a rating, or takes it back. A question or card that gets a thumbs down is out of sight from then on, and comes back if the student changes their mind. */
   async rate(topic: string, { what, id, good, why }: Rate): Promise<void> {
     const about = await this.textOf(topic, what, id), same = (r: Kept) => r.topic === topic && r.what === what && r.id === id;
-    if (about === undefined) throw new SlateError("That isn't in this topic any more.", "missing");
+    if (about === undefined) throw new SnowError("That isn't in this topic any more.", "missing");
     let before: Kept | undefined;
     await this.change((old) => {
       before = old.ratings.find(same);

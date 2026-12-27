@@ -1,4 +1,4 @@
-import type { Session } from "@slate/shared";
+import type { Session } from "@snow/shared";
 
 type Path = Pick<Session, "steps" | "answers">;
 

@@ -1,4 +1,4 @@
-import type { Attempt, Mode, Outline, Progress, Question, Session } from "@slate/shared";
+import type { Attempt, Mode, Outline, Progress, Question, Session } from "@snow/shared";
 import { masteryByConcept, masteryOf } from "./mastery.ts";
 
 /** A concept is reviewed once one of its questions has been answered in a smart session, marked or not. */

@@ -7,7 +7,7 @@
 
 ## Context
 
-Slate needs an AI to write its content and mark written answers. Somebody has to pay for that, and each AI company decides how an app may reach it. This is what they said on the date above:
+Snow Study needs an AI to write its content and mark written answers. Somebody has to pay for that, and each AI company decides how an app may reach it. This is what they said on the date above:
 
 - **OpenAI** lets an open-source app that runs on the person's computer use their ChatGPT plan, after they sign in on OpenAI's page ([documentation](https://developers.openai.com/siwc/token-sharing-open-source)). The plan has to be Plus or Pro.
 - **GitHub** makes a [Copilot SDK](https://github.com/microsoft/copilot-sdk) for other apps. It works with every Copilot plan, including the [free one for students](https://docs.github.com/en/copilot/get-started/plans).
@@ -22,12 +22,12 @@ On 2026-12-27 we looked at more of them:
 
 ## Decision
 
-Each person connects an account of their own, by the way that company offers. Slate never pays for anyone and never passes anyone's requests on.
+Each person connects an account of their own, by the way that company offers. Snow Study never pays for anyone and never passes anyone's requests on.
 
 - The downloads offer ChatGPT, GitHub Copilot, OpenRouter, and API keys for Claude, Gemini, Kimi, OpenAI and DeepSeek.
 - Claude Code is off unless someone switches it on in a copy they run or build for themselves. Its code isn't in the shared zips at all, a check makes sure of that, and a zip that has it says `personal` in its name.
 - Gemini, Kimi, OpenAI, DeepSeek and OpenRouter take the same kind of request, so they share the folder `chat-completions`. `companies.ts` holds what differs between them. The models come from each company's own list.
-- Every way is a `Connection` in a folder of its own under `apps/server/src/connections`. The rest of Slate only sees `AiProvider`, which has two methods.
+- Every way is a `Connection` in a folder of its own under `apps/server/src/connections`. The rest of Snow Study only sees `AiProvider`, which has two methods.
 
 ## Options considered
 

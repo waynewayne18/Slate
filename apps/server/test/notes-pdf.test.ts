@@ -1,5 +1,5 @@
 import { extractLinks, extractText, getDocumentProxy } from "unpdf";
-import type { NoteBlock, NoteSection } from "@slate/shared";
+import type { NoteBlock, NoteSection } from "@snow/shared";
 import { describe, expect, it } from "vitest";
 import { readsFromRight, toPaperOrder } from "../src/export/direction.ts";
 import { makePdf } from "../src/export/notes-pdf.ts";

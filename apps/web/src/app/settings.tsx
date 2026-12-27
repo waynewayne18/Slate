@@ -1,5 +1,5 @@
 import { createContext, use, useCallback, useEffect, useLayoutEffect, useState, type ReactNode } from "react";
-import { Colors, defaultSettings, type Settings } from "@slate/shared";
+import { Colors, defaultSettings, type Settings } from "@snow/shared";
 import { useApi } from "./api-context.tsx";
 
 interface Value { settings: Settings; change: (patch: Partial<Settings>) => void; reload: () => void; error?: string }

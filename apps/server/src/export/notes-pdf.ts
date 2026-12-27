@@ -1,5 +1,5 @@
-import type { NoteBlock, NoteSection } from "@slate/shared";
-import type { MakePdf } from "@slate/core";
+import type { NoteBlock, NoteSection } from "@snow/shared";
+import type { MakePdf } from "@snow/core";
 import { Paper, type TextStyle } from "./paper.ts";
 
 type Reference = Pick<NoteSection["related"][number], "sourceTitle" | "sourceUrl">;

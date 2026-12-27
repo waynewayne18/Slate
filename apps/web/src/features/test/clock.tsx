@@ -4,7 +4,7 @@ import { timeLeft, WARN_MS, warning } from "./words.ts";
 
 const WARNING_STAYS_MS = 20_000;
 
-/** The time left on the paper. It is worked out from when the paper ends, so closing Slate or a sleeping computer doesn't stop it. */
+/** The time left on the paper. It is worked out from when the paper ends, so closing Snow Study or a sleeping computer doesn't stop it. */
 export function Clock({ endsAt, onEnd }: { endsAt: string; onEnd: () => void }) {
   const end = Date.parse(endsAt);
   const [opened] = useState(Date.now), [now, setNow] = useState(opened);

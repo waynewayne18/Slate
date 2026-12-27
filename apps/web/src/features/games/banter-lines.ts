@@ -1,4 +1,4 @@
-import type { Mood } from "@slate/shared";
+import type { Mood } from "@snow/shared";
 
 /** One thing Perry says while playing against the student, and the face that goes with it. */
 export interface Line { mood: Mood; says: string }

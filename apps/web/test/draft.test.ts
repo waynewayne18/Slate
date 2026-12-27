@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { maxUploadBytes, SlateError, type Api, type Doubt, type FileData, type TopicChange } from "@slate/shared";
+import { maxUploadBytes, SnowError, type Api, type Doubt, type FileData, type TopicChange } from "@snow/shared";
 import { Draft, topicName, type Asking } from "../src/features/material/draft.ts";
 
 const file = (name: string, type = "application/pdf") => new File([`text of ${name}`], name, { type });
@@ -7,13 +7,13 @@ const file = (name: string, type = "application/pdf") => new File([`text of ${na
 vi.stubGlobal("createImageBitmap", async () => { throw new Error("Not a picture"); });
 
 /** Remembers what was saved, and refuses what `refuse` returns an error for. */
-function fakeApi(refuse: (call: string) => SlateError | undefined = () => undefined, doubt: Doubt | null = null) {
+function fakeApi(refuse: (call: string) => SnowError | undefined = () => undefined, doubt: Doubt | null = null) {
   const purposes: string[] = [], topics = new Map<string, string>(), sources: string[] = [], built: string[] = [];
   const attempt = (call: string) => { const error = refuse(call); if (error) throw error; };
   const api = {
     createTopic: async (name: string) => { attempt("createTopic"); const id = `topic-${topics.size + 1}`; topics.set(id, name); return { id, name, createdAt: "" }; },
     changeTopic: async (id: string, { name, purpose }: TopicChange) => {
-      if (!topics.has(id)) throw new SlateError("That topic doesn't exist.", "missing");
+      if (!topics.has(id)) throw new SnowError("That topic doesn't exist.", "missing");
       if (name) topics.set(id, name);
       if (purpose) purposes.push(purpose);
       return { id, name, createdAt: "" };
@@ -49,7 +49,7 @@ describe("making a topic", () => {
 
   it("adds nothing twice when one file fails and the student tries again", async () => {
     let broken = true;
-    const { api, topics, sources, built } = fakeApi((call) => (call === "b.pdf" && broken ? new SlateError("No text was found in this file.", "invalid") : undefined)), draft = new Draft();
+    const { api, topics, sources, built } = fakeApi((call) => (call === "b.pdf" && broken ? new SnowError("No text was found in this file.", "invalid") : undefined)), draft = new Draft();
     draft.write("Some notes"); draft.addFiles([file("a.pdf"), file("b.pdf"), file("c.pdf")]);
     expect(await draft.send(api, unasked)).toBeUndefined();
     expect(states(draft)).toEqual(["Some notes added", "a.pdf added", "b.pdf failed", "c.pdf added"]);
@@ -65,14 +65,14 @@ describe("making a topic", () => {
     const { api, sources } = fakeApi(), draft = new Draft(), film = file("lecture.mp4", "video/mp4");
     Object.defineProperty(film, "size", { value: maxUploadBytes + 1 });
     draft.addFiles([film, file("a.pdf")]);
-    expect(draft.get().parts[0]).toMatchObject({ state: "failed", why: "That's too big. Slate takes up to 50 MB at a time." });
+    expect(draft.get().parts[0]).toMatchObject({ state: "failed", why: "That's too big. Snow Study takes up to 50 MB at a time." });
     expect(await draft.send(api, unasked)).toBeUndefined();
     expect(states(draft)).toEqual(["lecture.mp4 failed", "a.pdf added"]);
     expect(sources).toEqual(["topic-1: a.pdf"]);
   });
 
   it("carries on without a file that was removed", async () => {
-    const { api, built } = fakeApi((call) => (call === "b.zip" ? new SlateError("Not this kind.", "invalid") : undefined)), draft = new Draft();
+    const { api, built } = fakeApi((call) => (call === "b.zip" ? new SnowError("Not this kind.", "invalid") : undefined)), draft = new Draft();
     draft.addFiles([file("a.pdf"), file("b.zip")]);
     await draft.send(api, unasked);
     draft.remove(draft.get().parts[1]!.id);
@@ -82,24 +82,24 @@ describe("making a topic", () => {
 
   it("keeps the text when the topic can't be made", async () => {
     let offline = true;
-    const { api, topics } = fakeApi((call) => (call === "createTopic" && offline ? new SlateError("Slate isn't answering.", "unavailable") : undefined)), draft = new Draft();
+    const { api, topics } = fakeApi((call) => (call === "createTopic" && offline ? new SnowError("Snow Study isn't answering.", "unavailable") : undefined)), draft = new Draft();
     draft.write("Some notes");
     expect(await draft.send(api, unasked)).toBeUndefined();
-    expect(draft.get().problem).toEqual({ message: "Slate isn't answering.", kind: "unavailable" });
+    expect(draft.get().problem).toEqual({ message: "Snow Study isn't answering.", kind: "unavailable" });
     offline = false;
     expect(await draft.send(api, unasked)).toBe("topic-1");
     expect(topics.size).toBe(1);
   });
 
   it("still opens the topic when no AI is connected, because everything is saved", async () => {
-    const { api, sources } = fakeApi((call) => (call === "build" ? new SlateError("Connect an AI in Settings first.", "auth") : undefined)), draft = new Draft();
+    const { api, sources } = fakeApi((call) => (call === "build" ? new SnowError("Connect an AI in Settings first.", "auth") : undefined)), draft = new Draft();
     draft.addFiles([file("a.pdf")]);
     expect(await draft.send(api, unasked)).toBe("topic-1");
     expect(sources).toHaveLength(1);
   });
 
   it("says that an AI is needed when a picture can't be read without one", async () => {
-    const { api } = fakeApi((call) => (call === "board.jpg" ? new SlateError("Connect an AI in Settings first.", "auth") : undefined)), draft = new Draft();
+    const { api } = fakeApi((call) => (call === "board.jpg" ? new SnowError("Connect an AI in Settings first.", "auth") : undefined)), draft = new Draft();
     draft.addFiles([file("a.pdf"), file("board.jpg", "image/jpeg")]);
     expect(await draft.send(api, unasked)).toBeUndefined();
     expect(draft.get().problem?.kind).toBe("auth");
@@ -107,7 +107,7 @@ describe("making a topic", () => {
 
   it("starts again when the half-made topic was deleted meanwhile", async () => {
     let broken = true;
-    const { api, topics, sources } = fakeApi((call) => (call === "b.pdf" && broken ? new SlateError("Try again.", "unavailable") : undefined)), draft = new Draft();
+    const { api, topics, sources } = fakeApi((call) => (call === "b.pdf" && broken ? new SnowError("Try again.", "unavailable") : undefined)), draft = new Draft();
     draft.addFiles([file("a.pdf"), file("b.pdf")]);
     await draft.send(api, unasked);
     topics.clear(); sources.length = 0; broken = false;
@@ -135,7 +135,7 @@ describe("making a topic", () => {
 
 describe("when the AI can't tell what the material is for", () => {
   const doubt: Doubt = { question: "Which module is this?", guesses: ["Compilers"] };
-  const send = async (answer: string, refuse?: (call: string) => SlateError | undefined) => {
+  const send = async (answer: string, refuse?: (call: string) => SnowError | undefined) => {
     const fake = fakeApi(refuse, doubt), draft = new Draft(), asked: Doubt[] = [];
     draft.write("a b c"); draft.rename("Week 1");
     const topic = await draft.send(fake.api, { ...unasked, purpose: async (question) => { asked.push(question); expect([fake.sources.length, fake.built.length, draft.get().reading]).toEqual([1, 0, true]); return answer; } });
@@ -151,7 +151,7 @@ describe("when the AI can't tell what the material is for", () => {
     expect([purposes, built]).toEqual([[], ["topic-1"]]);
   });
   it("doesn't ask, or wait, when finding out fails", async () => {
-    const { asked, built } = await send("", (call) => (call === "doubt" ? new SlateError("Usage limit reached.", "limit") : undefined));
+    const { asked, built } = await send("", (call) => (call === "doubt" ? new SnowError("Usage limit reached.", "limit") : undefined));
     expect([asked, built]).toEqual([[], ["topic-1"]]);
   });
   it("carries on by itself when the AI takes too long", async () => {
@@ -168,7 +168,7 @@ describe("when the AI can't tell what the material is for", () => {
 });
 
 it("tells the student how much there is before the AI reads any of it, and only saves it if they would rather wait", async () => {
-  const { api, sources, built } = fakeApi((call) => (call === "doubt" ? new SlateError("Nothing may be read yet.", "limit") : undefined)), draft = new Draft(), told: number[] = [];
+  const { api, sources, built } = fakeApi((call) => (call === "doubt" ? new SnowError("Nothing may be read yet.", "limit") : undefined)), draft = new Draft(), told: number[] = [];
   draft.write("a b c"); draft.addFiles([file("a.pdf")]);
   expect(await draft.send(api, { ...unasked, go: async (characters) => { told.push(characters); return false; } })).toBe("topic-1");
   expect([told, sources.length, built]).toEqual([[1005], 2, []]);

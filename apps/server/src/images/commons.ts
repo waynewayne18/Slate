@@ -1,4 +1,4 @@
-import type { FindImage } from "@slate/core";
+import type { FindImage } from "@snow/core";
 import { z } from "zod";
 
 const API = "https://commons.wikimedia.org/w/api.php";
@@ -20,7 +20,7 @@ export const findOnCommons = (fetch: typeof globalThis.fetch = globalThis.fetch)
     generator: "search", gsrnamespace: "6", gsrlimit: "5", gsrsearch: `filetype:bitmap|drawing ${phrase}`,
     prop: "imageinfo", iiprop: "url|extmetadata", iiurlwidth: String(WIDTH), iiextmetadatafilter: "Artist|LicenseShortName",
   });
-  const reply = await fetch(`${API}?${query}`, { headers: { "user-agent": "Slate/0.1" }, signal: AbortSignal.timeout(10_000) });
+  const reply = await fetch(`${API}?${query}`, { headers: { "user-agent": "Snow-Study/0.1" }, signal: AbortSignal.timeout(10_000) });
   if (!reply.ok) throw new Error(`Wikimedia Commons answered ${reply.status}.`);
   const pages = Found.parse(await reply.json()).query?.pages ?? [];
   for (const { imageinfo } of pages.sort((a, b) => a.index - b.index)) {

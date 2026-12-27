@@ -1,10 +1,10 @@
 import { setTimeout as sleep } from "node:timers/promises";
-import { SlateError, type ErrorKind } from "@slate/shared";
+import { SnowError, type ErrorKind } from "@snow/shared";
 import { z } from "zod";
 import type { Company } from "./companies.ts";
 
 /** Why a request failed. */
-export class ApiError extends SlateError {
+export class ApiError extends SnowError {
   /** `aboutThinking`: the model doesn't let the effort be chosen. */
   constructor(message: string, kind: ErrorKind, readonly aboutThinking = false) { super(message, kind); }
 }
@@ -65,5 +65,5 @@ export class ChatApi {
       await sleep(Math.max(wait, asked || 0));
     }
   }
-  readonly lost = () => new SlateError(`${this.company.name} can't be reached. Check your internet connection, then try again.`, "unavailable");
+  readonly lost = () => new SnowError(`${this.company.name} can't be reached. Check your internet connection, then try again.`, "unavailable");
 }

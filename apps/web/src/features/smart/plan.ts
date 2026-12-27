@@ -1,5 +1,5 @@
-import { isAnswered, isDone } from "@slate/engine";
-import type { Session, Step } from "@slate/shared";
+import { isAnswered, isDone } from "@snow/engine";
+import type { Session, Step } from "@snow/shared";
 
 type Plan = Pick<Session, "steps" | "cycles">;
 type Path = Plan & Pick<Session, "answers" | "position">;

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
-import type { TextRequest } from "@slate/core";
+import type { TextRequest } from "@snow/core";
 import { keyConnections, openRouterConnection } from "../src/connections/chat-completions/index.ts";
 import { MemorySecrets } from "./memory-secrets.ts";
 
@@ -146,7 +146,7 @@ describe("OpenRouter's sign-in", () => {
     expect(await (await router.open()).text({ system: "s", prompt: "p", effort: "low" })).toBe("Hello");
     expect(sent[1]).toMatchObject({ authorization: `Bearer ${key}`, body: { model: "~google/gemini-flash-latest", reasoning: { effort: "low" } } });
     await router.disconnect();
-    expect(await router.info()).toMatchObject({ ready: false, detail: expect.stringContaining("delete Slate's key") as string });
+    expect(await router.info()).toMatchObject({ ready: false, detail: expect.stringContaining("delete Snow Study's key") as string });
     expect(secrets.values.size).toBe(0);
   });
   it("connects nothing when OpenRouter turns the code down", async () => {

@@ -1,4 +1,4 @@
-import type { Attempt, Mode, Progress } from "@slate/shared";
+import type { Attempt, Mode, Progress } from "@snow/shared";
 import { total, type Total } from "../../ui/question/marks.ts";
 
 export type ConceptProgress = Progress["categories"][number]["concepts"][number];

@@ -1,6 +1,6 @@
 /**
  * A sandboxed frame may not submit forms, and then a browser doesn't even tell the page that someone tried.
- * Slate's forms never leave the page anyway, so a press of their button is passed on as the submit event itself. Enter in a field presses the button too.
+ * Snow Study's forms never leave the page anyway, so a press of their button is passed on as the submit event itself. Enter in a field presses the button too.
  */
 export function submitWithinPage(): void {
   addEventListener("click", (event) => {

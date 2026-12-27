@@ -15,9 +15,9 @@ const forSandbox: Plugin = {
 const samples = fileURLToPath(new URL("src/samples/index.ts", import.meta.url));
 const samplesApart: Plugin = {
   name: "samples-apart", apply: "build",
-  config: () => ({ build: { rolldownOptions: { external: [samples], output: { globals: { [samples]: "slateSamples" } } } } }),
+  config: () => ({ build: { rolldownOptions: { external: [samples], output: { globals: { [samples]: "snowSamples" } } } } }),
   async generateBundle() {
-    const [built] = [await build({ configFile: false, logLevel: "warn", build: { write: false, lib: { entry: samples, formats: ["iife"], name: "slateSamples" } } })].flat();
+    const [built] = [await build({ configFile: false, logLevel: "warn", build: { write: false, lib: { entry: samples, formats: ["iife"], name: "snowSamples" } } })].flat();
     if (!built || !("output" in built)) throw new Error("The sample topics weren't built.");
     this.emitFile({ type: "asset", fileName: "assets/samples.js", source: built.output[0].code });
   },
@@ -31,7 +31,7 @@ export default defineConfig({
   base: "./", plugins: [react(), samplesApart, withoutPdf, forSandbox],
   build: {
     modulePreload: false, cssCodeSplit: false, assetsInlineLimit: 100_000, chunkSizeWarningLimit: 700,
-    rolldownOptions: { output: { format: "iife", entryFileNames: "assets/slate.js", assetFileNames: "assets/slate[extname]" } },
+    rolldownOptions: { output: { format: "iife", entryFileNames: "assets/snow.js", assetFileNames: "assets/snow[extname]" } },
   },
   server: { host: "127.0.0.1", port: 4400, strictPort: true, fs: { allow: ["../.."] } },
 });

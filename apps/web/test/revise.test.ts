@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { SlateError, type AskEvents, type NoteSection, type Outline } from "@slate/shared";
+import { SnowError, type AskEvents, type NoteSection, type Outline } from "@snow/shared";
 import { sectionsOf } from "../src/features/notes/sections.ts";
 import { lastAbove, startersFor } from "../src/features/revise/sections.ts";
 import { ask, loadPast, newConversation, toExchanges, type Conversation } from "../src/features/revise/tutor/conversation.ts";
@@ -60,7 +60,7 @@ describe("the chat", () => {
 
   it("gives everything back when sending fails, even with more typed since", async () => {
     const chat = start();
-    const api = { ask: async () => { chat.change((c) => ({ ...c, draft: "And another thing" })); throw new SlateError("Your plan's limit is reached.", "limit"); } };
+    const api = { ask: async () => { chat.change((c) => ({ ...c, draft: "And another thing" })); throw new SnowError("Your plan's limit is reached.", "limit"); } };
     await ask(api, "t", joinQuote("a passage", "What is this?"), chat.change);
     expect(chat.now).toMatchObject({ quote: "a passage", draft: "What is this?\n\nAnd another thing", pending: undefined, problem: { message: "Your plan's limit is reached.", kind: "limit" } });
   });

@@ -44,7 +44,7 @@ function macIcon(size: number): Picture {
 
 /** What is left over at the edges when the cells of a grid are as large as they can be. */
 const spare = (size: number, { grid }: Drawing) => size % grid;
-/** A black tile with Slate's notched corners. */
+/** A black tile with Snow Study's notched corners. */
 function tileIcon(size: number): Picture {
   const picture = new Picture(size), least = Math.min(...TILES.map((tile) => spare(size, tile))), drawing = TILES.findLast((tile) => spare(size, tile) === least)!;
   const { grid } = drawing, cell = Math.floor(size / grid), notch = grid < 24 ? [1] : [2, 1], edge = Math.floor(least / 2);

@@ -1,4 +1,4 @@
-/* Corners that step in the same 4px cells as Slate's picture, which this is cut out of on Home. Its parts are whole cells high, so no cell is ever cut. */
+/* Corners that step in the same 4px cells as Snow Study's picture, which this is cut out of on Home. Its parts are whole cells high, so no cell is ever cut. */
 .adder, .adder-frame {
   --cell: 4px; --two: calc(var(--cell) * 2); --four: calc(var(--cell) * 4);
   clip-path: polygon(

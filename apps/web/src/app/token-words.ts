@@ -1,4 +1,4 @@
-import type { ConnectionInfo } from "@slate/shared";
+import type { ConnectionInfo } from "@snow/shared";
 
 /** Where the tokens come from that an AI uses. `ai` is the one in use, if that is known yet. */
 export const tokensFrom = (ai: ConnectionInfo | undefined) => (ai?.plan ? `count towards the limit of your ${ai.plan.name}` : ai?.setup === "key" ? "are charged to your API account" : "count towards your plan's limit or your API bill");

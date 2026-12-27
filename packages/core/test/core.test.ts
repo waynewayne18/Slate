@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { ContentBuilder, MemoryFiles, Moods, SettingsStore, StudyService, Temper, TopicStore, Tutor } from "@slate/core";
-import { seeded } from "@slate/engine";
-import type { Session } from "@slate/shared";
+import { ContentBuilder, MemoryFiles, Moods, SettingsStore, StudyService, Temper, TopicStore, Tutor } from "@snow/core";
+import { seeded } from "@snow/engine";
+import type { Session } from "@snow/shared";
 import { cardsToCsv } from "../src/content/cards-csv.ts";
 import { Forecast } from "../src/content/forecast.ts";
 import { toNotes } from "../src/content/normalise.ts";

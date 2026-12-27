@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { Attempt, Card, Outline, Question, Step } from "@slate/shared";
-import { dealCards, ideasIn, isDone, nextQuickfire, nextStep, planSmartSession, planTest, reviewedConcepts, seeded, summarise } from "@slate/engine";
+import type { Attempt, Card, Outline, Question, Step } from "@snow/shared";
+import { dealCards, ideasIn, isDone, nextQuickfire, nextStep, planSmartSession, planTest, reviewedConcepts, seeded, summarise } from "@snow/engine";
 
 const names = ["a", "b", "c", "d", "e", "f"];
 const outline: Outline = { sourceIds: [], categories: [{ id: "one", name: "One", concepts: names.slice(0, 3).map(concept) }, { id: "two", name: "Two", concepts: names.slice(3).map(concept) }] };

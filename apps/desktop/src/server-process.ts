@@ -1,7 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { join } from "node:path";
 import { getCACertificates, setDefaultCACertificates } from "node:tls";
-import { startServer } from "@slate/server/src/start.ts";
+import { startServer } from "@snow/server/src/start.ts";
 import type { Started, STORE_COPY } from "./server.ts";
 
 /** Fixed when the app is built: see scripts/build.ts. */

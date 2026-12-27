@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { inUse, type OpenQuestion } from "@slate/shared";
+import { inUse, type OpenQuestion } from "@snow/shared";
 import { useApi } from "../../app/api-context.tsx";
 import { formatCount } from "../../app/format.ts";
 import { useLoad } from "../../app/use-load.ts";

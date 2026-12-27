@@ -1,4 +1,4 @@
-import { allowed, guidelines, type Refused } from "@slate/shared";
+import { allowed, guidelines, type Refused } from "@snow/shared";
 import { Notice } from "../../ui/index.tsx";
 import { PerrySays } from "../../ui/perry/index.tsx";
 

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { CHANGE_MAX, type ChangePlan, type Rewrite, type TopicDetail } from "@slate/shared";
+import { CHANGE_MAX, type ChangePlan, type Rewrite, type TopicDetail } from "@snow/shared";
 import { useApi } from "../../app/api-context.tsx";
 import { formatCount } from "../../app/format.ts";
 import { tokensFrom } from "../../app/token-words.ts";
@@ -51,7 +51,7 @@ function Plan({ topic, plan, request, categoryId, onAgree, close }: Omit<Customi
     <h3>What will change</h3>
     <p dir="auto">{plan.summary || "Your agent didn't find anything to change. Say it differently and ask again."}</p>
     {rewrite.map((what) => <label key={what} className="tick-line"><input type="checkbox" checked={again.includes(what)} onChange={(e) => setAgain(e.target.checked ? [...again, what] : again.filter((other) => other !== what))} />{list(what)}</label>)}
-    {plan.line && <label className="tick-line"><input type="checkbox" checked={keep} onChange={(e) => setKeep(e.target.checked)} /><span>Add this to slate.md, so new things follow it in every topic: <q dir="auto">{plan.line}</q></span></label>}
+    {plan.line && <label className="tick-line"><input type="checkbox" checked={keep} onChange={(e) => setKeep(e.target.checked)} /><span>Add this to snow.md, so new things follow it in every topic: <q dir="auto">{plan.line}</q></span></label>}
     {again.length > 0 && <p className="soft small">This can take several minutes, and you can keep studying. The old ones stay until the new ones are ready, and your marks and progress stay too.</p>}
     <div className="row"><Button look="primary" disabled={nothing} onClick={() => onAgree({ rewrite: again, request, line: keep ? plan.line : "", ...(categoryId ? { categoryId } : {}) })}>{again.length ? "Write them again" : "Change it"}</Button><Button onClick={close}>Leave it as it is</Button></div>
   </section>;

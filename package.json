@@ -1,5 +1,5 @@
 {
-  "name": "slate",
+  "name": "snow-study",
   "private": true,
   "type": "module",
   "engines": {
@@ -11,10 +11,10 @@
   ],
   "scripts": {
     "dev": "concurrently -k npm:dev:server npm:dev:web",
-    "dev:server": "npm run dev -w @slate/server",
-    "dev:web": "npm run dev -w @slate/web",
-    "build": "npm run build -w @slate/web",
-    "start": "npm run build && npm run start -w @slate/server",
+    "dev:server": "npm run dev -w @snow/server",
+    "dev:web": "npm run dev -w @snow/web",
+    "build": "npm run build -w @snow/web",
+    "start": "npm run build && npm run start -w @snow/server",
     "typecheck": "tsc -b && tsc -p tsconfig.tests.json",
     "lint": "oxlint && knip",
     "test": "vitest run",

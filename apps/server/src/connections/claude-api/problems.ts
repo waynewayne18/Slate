@@ -1,5 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
-import { SlateError, type ErrorKind } from "@slate/shared";
+import { SnowError, type ErrorKind } from "@snow/shared";
 
 const tooMuch = "This topic has more material than Claude can read at once. Move some of it into another topic.";
 /** By the API's own error types, because an error in the middle of a reply has no HTTP status. */
@@ -19,14 +19,14 @@ const HUGE = 1_000_000;
 
 /** Turns what went wrong into something the student can act on. Anything it doesn't know is a bug, and comes back as it is. */
 export function explain(error: unknown, characters = 0): unknown {
-  if (error instanceof Anthropic.APIConnectionError) return new SlateError("Claude can't be reached. Check your internet connection, then try again.", "unavailable");
+  if (error instanceof Anthropic.APIConnectionError) return new SnowError("Claude can't be reached. Check your internet connection, then try again.", "unavailable");
   if (error instanceof Anthropic.APIError) {
-    if (error.errorCode === "enforced_spend_limit_reached") return new SlateError("Your Claude account has reached its monthly spending limit. Raise it at platform.claude.com, then try again.", "limit");
+    if (error.errorCode === "enforced_spend_limit_reached") return new SnowError("Your Claude account has reached its monthly spending limit. Raise it at platform.claude.com, then try again.", "limit");
     const known = problems[error.type ?? "api_error"];
-    if (known) return new SlateError(...known);
-    if (characters > HUGE) return new SlateError(tooMuch, "invalid");
-    return new SlateError(`Claude didn't accept this request. It said: ${error.apiMessage ?? "nothing more"}`, "invalid");
+    if (known) return new SnowError(...known);
+    if (characters > HUGE) return new SnowError(tooMuch, "invalid");
+    return new SnowError(`Claude didn't accept this request. It said: ${error.apiMessage ?? "nothing more"}`, "invalid");
   }
-  if (error instanceof Anthropic.AnthropicError) return new SlateError("The connection to Claude broke off. Try again.", "unavailable");
+  if (error instanceof Anthropic.AnthropicError) return new SnowError("The connection to Claude broke off. Try again.", "unavailable");
   return error;
 }

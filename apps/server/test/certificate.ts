@@ -7,8 +7,8 @@ export function certificateFor(...hosts: string[]): { key: string; cert: string;
   return {
     key: server.privateKey.export({ type: "pkcs8", format: "pem" }).toString(),
     // Its hosts, and that it is meant for a server. A Mac refuses one that doesn't say so.
-    cert: certificate("Slate test server", server.publicKey, ca.privateKey, [extension("551d11", names), extension("551d25", sequence(oid("2b06010505070301")))]),
-    authority: certificate("Slate test authority", ca.publicKey, ca.privateKey, [extension("551d13", sequence(der(0x01, Buffer.of(0xff))), true)]),
+    cert: certificate("Snow Study test server", server.publicKey, ca.privateKey, [extension("551d11", names), extension("551d25", sequence(oid("2b06010505070301")))]),
+    authority: certificate("Snow Study test authority", ca.publicKey, ca.privateKey, [extension("551d13", sequence(der(0x01, Buffer.of(0xff))), true)]),
   };
 }
 
@@ -17,7 +17,7 @@ function certificate(name: string, key: KeyObject, signer: KeyObject, extensions
   const DAY = 86_400_000, algorithm = sequence(oid("2a8648ce3d040302"));
   const body = sequence(
     der(0xa0, der(0x02, Buffer.of(2))), der(0x02, Buffer.concat([Buffer.of(1), randomBytes(8)])), algorithm,
-    subject("Slate test authority"), sequence(time(Date.now() - DAY), time(Date.now() + DAY)), subject(name),
+    subject("Snow Study test authority"), sequence(time(Date.now() - DAY), time(Date.now() + DAY)), subject(name),
     key.export({ type: "spki", format: "der" }), der(0xa3, sequence(...extensions)),
   );
   const whole = sequence(body, algorithm, der(0x03, Buffer.of(0), sign("sha256", body, signer)));
