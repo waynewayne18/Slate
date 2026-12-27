@@ -1,4 +1,4 @@
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import { copyFile, mkdir, mkdtemp, readdir, rm, writeFile } from "node:fs/promises";
 import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
@@ -36,10 +36,15 @@ try {
   if (family !== familyName(STORE)) throw new Error(`Windows calls it ${family}, and Slate thinks ${familyName(STORE)}.`);
 
   console.log(`Installed as ${family}`);
-  // Without a pipe for what it prints: Slate would hold on to that, and then this waits until Slate closes.
-  execFileSync("powershell.exe", options(`Invoke-CommandInDesktopPackage -PackageFamilyName '${family}' -AppId 'Slate' -Command 'Slate.exe' -Args '--remote-debugging-port=${PORT}' -PreventBreakaway`), { stdio: "ignore", env, timeout });
-  console.log("Started");
-  const page = await firstScreen(`http://127.0.0.1:${PORT}`);
+  const place = powershell(`(Get-AppxPackage -Name '${STORE.name}').InstallLocation`);
+  // This command lasts as long as Slate does, so nothing waits for it.
+  const start = spawn("powershell.exe", options(`Invoke-CommandInDesktopPackage -PackageFamilyName '${family}' -AppId 'Slate' -Command '${join(place, "Slate.exe")}' -Args '--remote-debugging-port=${PORT}' -PreventBreakaway`), { stdio: "inherit", env });
+  start.unref();
+  const page = await firstScreen(`http://127.0.0.1:${PORT}`).catch((error: unknown) => {
+    console.log(powershell("Get-Process Slate -ErrorAction SilentlyContinue | Format-Table Id, StartTime, MainWindowTitle, Path | Out-String -Width 300"));
+    console.log(powershell("Get-WinEvent -MaxEvents 15 -LogName 'Microsoft-Windows-AppModel-Runtime/Admin' -ErrorAction SilentlyContinue | Format-List TimeCreated, Message | Out-String -Width 300"));
+    throw error;
+  });
   const about = await page.run<About>(ask("GET", "/about"));
   if (!about.store) throw new Error("Slate doesn't know that it came from the Store.");
   await page.run(ask("POST", "/topics", JSON.stringify({ name: "Check" })));
