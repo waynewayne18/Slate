@@ -48,7 +48,7 @@ Fixed rules can't react to everything a good teacher would notice. In return, a 
 
 - Easier: changing how a session is built, without touching a prompt.
 - Easier: swapping the AI, because it is asked for the same few things.
-- A new topic starts with about three questions on each concept, which is what a smart session asks. Until 1.8.1 Snow Study asked for every idea an examiner could test, twice. In a trial that gave 495 questions on 2,000 words of notes and was 70% of what the topic cost, and nobody needs that many on the first day. Students ask for more when they want them, and those start with ideas that have no question yet.
+- A new topic starts with about three questions on each concept, which is what a smart session asks. Until 1.8.1 Snow Study asked for every idea an examiner could test, twice. In a trial that gave 495 questions on 2,000 words of notes and was 70% of what the topic cost, and nobody needs that many on the first day. Students ask for more when they want them, and those start with ideas that have no question yet. The same notes now cost about a third of what they did, because the web is also searched once for several sections and requests share the material that Claude has read.
 - An AI can still mark wrongly. The screen shows the scheme and a reason for each point, so the student can judge.
 - To look at again: marking the same answer twice when the first mark looks doubtful.
 
