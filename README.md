@@ -101,7 +101,7 @@ Snow Study has no accounts, no server of its own and no tracking. [PRIVACY.md](P
 ## Good to know
 
 - An AI can be wrong, in what it writes and in how it marks. You see the mark scheme and a reason for each mark so you can judge for yourself.
-- If an AI writes something harmful or offensive, press Report it. It is under Perry's replies, under a thumbs down and in Settings. It opens a form on GitHub that anyone can read.
+- If an AI writes something harmful or offensive, press Report it. It is under Perry's replies, under a thumbs down and on the Your AI page. It opens a form on GitHub that anyone can read.
 - A scanned PDF has no text in it. Add its pages as pictures instead.
 - A file can be up to 50 MB.
 - The PDF of your notes can't show Chinese, Japanese, Korean and some other scripts. It puts a box there and says so. Snow Study itself shows them.
@@ -117,7 +117,7 @@ npm install
 npm start          # then open http://127.0.0.1:4310
 ```
 
-To use your own Claude plan, install [Claude Code](https://code.claude.com/docs/en/setup), sign in to it and start Snow Study with `SNOW_CLAUDE_CODE=1`. Then choose Claude Code in Settings.
+To use your own Claude plan, install [Claude Code](https://code.claude.com/docs/en/setup), sign in to it and start Snow Study with `SNOW_CLAUDE_CODE=1`. Then choose Claude Code on the Your AI page.
 
 ```sh
 SNOW_CLAUDE_CODE=1 npm start                               # Mac and Linux
