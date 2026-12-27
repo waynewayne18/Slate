@@ -1,6 +1,9 @@
 /* The bar on the right, made like the sidebar on the left: see shell.css for the strip along the edge. */
 .edge.right { inset: 0 0 0 auto; } .edge.right::before { right: 0; }
-.side-list { position: absolute; inset: 0 0 0 auto; width: min(var(--sidebar), 100vw - 48px); display: flex; flex-direction: column; gap: 12px; padding: 12px; background: var(--panel); border-left: var(--px) solid var(--line); transform: translateX(100%); visibility: hidden; transition: transform var(--move), visibility 0s 240ms; }
+/* The mouse finds it anywhere in the empty margin beside the page, which is 800px wide. Presses go through to what is below. */
+.edge.right:not(.open) { pointer-events: none; }
+@media (hover: hover) { .edge.right:not(.open) { width: clamp(14px, (100% - var(--beside, 0px) - 800px) / 2 - 8px, 120px); } }
+.side-list { pointer-events: auto; position: absolute; inset: 0 0 0 auto; width: min(var(--sidebar), 100vw - 48px); display: flex; flex-direction: column; gap: 12px; padding: 12px; background: var(--panel); border-left: var(--px) solid var(--line); transform: translateX(100%); visibility: hidden; transition: transform var(--move), visibility 0s 240ms; }
 .edge.open .side-list { transform: none; visibility: visible; transition: transform var(--move); }
 .side-list-top { display: flex; align-items: center; min-height: 52px; } .side-list-top h2 { flex: 1; min-width: 0; padding-left: 6px; font: 400 var(--title-small)/1.2 var(--pixel); }
 @media (hover: hover) and (min-width: 600px) { .side-list-close { display: none; } }

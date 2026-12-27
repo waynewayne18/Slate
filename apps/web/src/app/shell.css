@@ -40,7 +40,7 @@ main:focus { outline: 0; }
 }
 
 @media (min-width: 900px) {
-  .workspace.locked { --topbar: 0px; display: grid; grid-template-columns: var(--sidebar) minmax(0, 1fr); }
+  .workspace.locked { --beside: var(--sidebar); --topbar: 0px; display: grid; grid-template-columns: var(--sidebar) minmax(0, 1fr); }
   .workspace.locked :is(.topbar > :not(.corner), .edge:not(.right)::before) { display: none; } .workspace.locked .topbar { justify-content: flex-end; }
   /* With the sidebar beside the page, the top row is only there for a clock. */
   .workspace.locked:has(.corner) { --topbar: 56px; } .workspace.locked:not(:has(.corner)) .topbar { display: none; }

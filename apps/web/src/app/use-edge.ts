@@ -23,6 +23,35 @@ export function useEdge(): Edge {
   return { open, change, edge: { onPointerEnter: mouse(true, OUT_MS), onPointerLeave: mouse(false, BACK_MS) } };
 }
 
+/** What the mouse may rest on at the side of the window without wanting the bar. */
+const CONTROLS = "a, button, input, select, textarea, label";
+
+/**
+ * Lets the mouse bring out a bar on the right from anywhere over its `strip`, and puts it away once the mouse has been over the bar and left it.
+ * It follows the mouse in the whole window, because the page's scrollbar lies there too and an element never hears of a mouse that is over it.
+ */
+export function useRightSide({ open, change }: Edge, strip: RefObject<HTMLElement | null>, bar: RefObject<HTMLElement | null>) {
+  const over = useRef(false);
+  const turn = (next: boolean) => {
+    if (next === over.current) return;
+    over.current = next;
+    change(next, next ? OUT_MS : BACK_MS);
+  };
+  const move = useEffectEvent((e: globalThis.PointerEvent) => {
+    const on = e.target as Element;
+    // A pressed button is a drag, as of the scrollbar.
+    if (e.pointerType !== "mouse" || e.buttons || on.closest("dialog")) return;
+    if (open) turn(e.clientX >= document.documentElement.clientWidth - bar.current!.offsetWidth);
+    else turn(e.clientX >= strip.current!.getBoundingClientRect().left && !on.closest(CONTROLS));
+  });
+  const leave = useEffectEvent(() => turn(false));
+  useEffect(() => {
+    const page = document.documentElement;
+    addEventListener("pointermove", move); page.addEventListener("pointerleave", leave);
+    return () => { removeEventListener("pointermove", move); page.removeEventListener("pointerleave", leave); };
+  }, []);
+}
+
 /** Puts an open bar away again: with Escape, by pressing somewhere else, or when the focus moves on. Give the bar what this returns. */
 export function useAway({ open, change }: Edge, bar: RefObject<HTMLElement | null>, opener: RefObject<HTMLElement | null>, busy: (bar: HTMLElement) => boolean = () => false) {
   const press = useEffectEvent((e: KeyboardEvent) => {

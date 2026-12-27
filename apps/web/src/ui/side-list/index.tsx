@@ -1,7 +1,7 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode, type RefObject } from "react";
 import { flushSync } from "react-dom";
 import { useSettings } from "../../app/settings.tsx";
-import { useAway, useEdge, type Edge } from "../../app/use-edge.ts";
+import { useAway, useEdge, useRightSide, type Edge } from "../../app/use-edge.ts";
 import { Button, Icon, type IconName } from "../index.tsx";
 import "./side-list.css";
 
@@ -21,7 +21,7 @@ interface SideGroup { id: string; name?: string; items: SideItem[] }
 export interface SideListState { bar: Edge; opener: RefObject<HTMLButtonElement | null> }
 export function useSideList(): SideListState { return { bar: useEdge(), opener: useRef<HTMLButtonElement>(null) }; }
 
-/** Brings the list out without a mouse at the edge. It goes in the heading of the page. */
+/** Brings the list out without a mouse at the side. It goes in the heading of the page. */
 export function SideListButton({ list: { bar, opener }, children }: { list: SideListState; children: ReactNode }) {
   const open = () => {
     flushSync(() => bar.change(true));
@@ -45,10 +45,11 @@ interface SideListProps {
   children?: ReactNode;
 }
 
-/** Everything a tab goes through, to go straight to any of it. It lies over the page while the mouse is at the right edge or its button was pressed, and beside it when locked. */
+/** Everything a tab goes through, to go straight to any of it. It lies over the page while the mouse is at the right side or its button was pressed, and beside it when locked. */
 export function SideList({ list: { bar, opener }, title, groups, current, lines, busy, onGo, children }: SideListProps) {
   const { settings: { listLocked: locked }, change: changeSettings } = useSettings();
-  const panel = useRef<HTMLElement>(null), away = useAway(bar, panel, opener);
+  const strip = useRef<HTMLDivElement>(null), panel = useRef<HTMLElement>(null), away = useAway(bar, panel, opener);
+  useRightSide(bar, strip, panel);
   // Only the list itself moves. The page behind it stays where it is.
   useEffect(() => {
     const box = panel.current!.querySelector(".side-list-items")!, item = box.querySelector("[aria-current]");
@@ -57,7 +58,7 @@ export function SideList({ list: { bar, opener }, title, groups, current, lines,
     if (at.top < from.top || at.bottom > from.bottom) box.scrollTop += at.top - from.top - from.height / 2;
   }, [current, bar.open]);
   const go = (id: string) => { onGo(id); bar.change(false); };
-  return <div className={`edge right ${bar.open ? "open" : ""} ${locked ? "locked" : ""}`} {...bar.edge}>
+  return <div ref={strip} className={`edge right ${bar.open ? "open" : ""} ${locked ? "locked" : ""}`}>
     <aside ref={panel} id="side-list" className="side-list" aria-label={title} {...away}>
       <header className="side-list-top"><h2>{title}</h2><Button look="quiet" icon={locked ? "locked" : "unlocked"} className="side-list-lock" aria-pressed={locked} aria-label="Keep this bar open" onClick={() => { changeSettings({ listLocked: !locked }); bar.change(locked); }} /><Button look="quiet" icon="close" className="side-list-close" aria-label="Close this bar" onClick={() => { bar.change(false); opener.current?.focus(); }} /></header>
       <nav className={lines ? "side-list-items lines" : "side-list-items"} aria-label={title}>{groups.map((group) => <section key={group.id}>
