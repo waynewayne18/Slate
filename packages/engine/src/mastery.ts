@@ -1,4 +1,4 @@
-import type { Attempt } from "@snow/shared";
+import type { Attempt } from "@slate/shared";
 
 const LEARNING_RATE = 0.4;
 const UNSEEN = 0.5;

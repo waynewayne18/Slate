@@ -1,5 +1,5 @@
-import type { AiProvider, AiRequest, TextRequest } from "@snow/core";
-import { SnowError } from "@snow/shared";
+import type { AiProvider, AiRequest, TextRequest } from "@slate/core";
+import { SlateError } from "@slate/shared";
 import { z } from "zod";
 import { readEventStream } from "../event-stream.ts";
 import { askForJson } from "../json-reply.ts";
@@ -60,7 +60,7 @@ async function readReply(response: Response, onText?: (chunk: string) => void): 
     else if (type === "error") throw toError((event as { error?: unknown }).error ?? event);
     else if (type === "response.incomplete") {
       if (Incomplete.safeParse(event).data?.response.incomplete_details.reason === "content_filter") throw declined();
-      throw new SnowError("ChatGPT stopped before the end of its reply. Try again, or choose another model in Settings.", "output");
+      throw new SlateError("ChatGPT stopped before the end of its reply. Try again, or choose another model in Settings.", "output");
     } else if (type === "response.completed") {
       if (refused && !text) throw declined();
       // A web search can name its sources beside the text and not in it.
@@ -70,4 +70,4 @@ async function readReply(response: Response, onText?: (chunk: string) => void): 
   }
   throw lostConnection();
 }
-const declined = () => new SnowError("ChatGPT declined to answer this.", "refused");
+const declined = () => new SlateError("ChatGPT declined to answer this.", "refused");

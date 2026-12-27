@@ -1,11 +1,11 @@
-import { inUse, SnowError, type Api, type OpenQuestion, type Question, type Source, type Topic } from "@snow/shared";
-import { reviewedConcepts, type Random } from "@snow/engine";
+import { inUse, SlateError, type Api, type OpenQuestion, type Question, type Source, type Topic } from "@slate/shared";
+import { reviewedConcepts, type Random } from "@slate/engine";
 import { ContentBuilder } from "./content/builder.ts";
 import { findDoubt } from "./content/material.ts";
 import { cardsToCsv } from "./content/cards-csv.ts";
 import { findGaps } from "./content/normalise.ts";
 import { planChange } from "./customise/plan.ts";
-import { following, SnowMdFile } from "./customise/snow-md.ts";
+import { following, SlateMdFile } from "./customise/slate-md.ts";
 import { Moods } from "./perry/mood.ts";
 import { Temper } from "./perry/temper.ts";
 import { Learner, taste } from "./feedback/learn.ts";
@@ -18,48 +18,48 @@ import { TopicStore } from "./storage/topic-store.ts";
 import { StudyService } from "./study/study-service.ts";
 import { Tutor } from "./study/tutor.ts";
 
-export interface SnowDeps {
+export interface SlateDeps {
   files: Files; connections: Connections; readUpload: ReadUpload; makePdf: MakePdf; findImage: FindImage; findRelease: FindRelease;
-  /** Of this copy of Snow Study, such as 0.1.0. */
+  /** Of this copy of Slate, such as 0.1.0. */
   version: string;
   /** Whether it came from a store, which then looks for new versions itself. */
   store?: boolean;
   random?: Random; now?: () => number;
-  /** Is told of a mistake in Snow Study itself that happened in work nobody is waiting for. */
+  /** Is told of a mistake in Slate itself that happened in work nobody is waiting for. */
   onBug?: (error: unknown) => void;
 }
 
 /** The whole app without its screens. Give it adapters for the outside world and it answers everything in `Api`. */
-export function createSnow({ files, connections, readUpload, makePdf, findImage, findRelease, version, store: fromStore = false, random = Math.random, now = Date.now, onBug = console.error }: SnowDeps): Api {
+export function createSlate({ files, connections, readUpload, makePdf, findImage, findRelease, version, store: fromStore = false, random = Math.random, now = Date.now, onBug = console.error }: SlateDeps): Api {
   const settings = new SettingsStore(files);
-  const store = new TopicStore(files, now), folders = new FolderStore(files), temper = new Temper(), snowMd = new SnowMdFile(files, temper);
+  const store = new TopicStore(files, now), folders = new FolderStore(files), temper = new Temper(), slateMd = new SlateMdFile(files, temper);
   const ratings = new RatingStore(files, store), moods = new Moods(files, store, temper, now);
   const getProvider: GetProvider = async () => {
     const { connection, models } = await settings.get();
     // A program that was already signed in works without being picked first.
     const id = connection || (await connections.list()).find((c) => c.ready)?.id;
-    if (!id) throw new SnowError("Connect an AI in Settings first.", "auth");
-    return following(await connections.open(id, models[id]), await snowMd.inUse());
+    if (!id) throw new SlateError("Connect an AI in Settings first.", "auth");
+    return following(await connections.open(id, models[id]), await slateMd.inUse());
   };
   const builder = new ContentBuilder({
     store, getProvider, findImage, random, now, checks: async () => (await settings.get()).checkQuestions,
     taste: async (topic, what) => ((await settings.get()).ratings ? taste((await ratings.get()).ratings, topic, what) : ""),
-  }), learner = new Learner(ratings, snowMd, getProvider);
+  }), learner = new Learner(ratings, slateMd, getProvider);
   const study = new StudyService(store, getProvider, random, now);
   const tutor = new Tutor(store, getProvider, builder, temper, moods, now);
 
   const known = async (id: string): Promise<Topic> => {
     const topic = await store.topic(id);
-    if (!topic) throw new SnowError("That topic doesn't exist.", "missing");
+    if (!topic) throw new SlateError("That topic doesn't exist.", "missing");
     return topic;
   };
   const sourceOf = async (topic: string, id: string): Promise<Source> => {
     const source = (await store.sources(topic)).find((s) => s.id === id);
-    if (!source) throw new SnowError("That material isn't in this topic.", "missing");
+    if (!source) throw new SlateError("That material isn't in this topic.", "missing");
     return source;
   };
   const knownFolder = async (id: string): Promise<string> => {
-    if (!(await folders.all()).some((f) => f.id === id)) throw new SnowError("That folder doesn't exist.", "missing");
+    if (!(await folders.all()).some((f) => f.id === id)) throw new SlateError("That folder doesn't exist.", "missing");
     return id;
   };
   /** Every call on a topic checks that the topic exists first. */
@@ -83,7 +83,7 @@ export function createSnow({ files, connections, readUpload, makePdf, findImage,
       return store.changeTopic(topic, change);
     }),
     removeTopic: on(async (topic) => {
-      if (builder.busy(topic)) throw new SnowError("Snow Study is still writing for this topic. Delete it when that has finished.", "conflict");
+      if (builder.busy(topic)) throw new SlateError("Slate is still writing for this topic. Delete it when that has finished.", "conflict");
       await store.removeTopic(topic);
       await ratings.forget(topic);
     }),
@@ -105,22 +105,22 @@ export function createSnow({ files, connections, readUpload, makePdf, findImage,
     sourceText: on(async (topic, sourceId) => (await store.sourceText(topic, await sourceOf(topic, sourceId))) ?? ""),
     sourceFile: on(async (topic, sourceId) => {
       const source = await sourceOf(topic, sourceId), data = await store.sourceFile(topic, source);
-      if (!data || !source.file) throw new SnowError("Snow Study has only the words of this file.", "missing");
+      if (!data || !source.file) throw new SlateError("Slate has only the words of this file.", "missing");
       return { name: source.name, type: source.file, data };
     }),
     keepFile: on(async (topic, sourceId, file) => {
-      const source = await sourceOf(topic, sourceId), differs = new SnowError(`That isn't the same file as ${source.name}. Choose the one you added to this topic.`, "invalid");
+      const source = await sourceOf(topic, sourceId), differs = new SlateError(`That isn't the same file as ${source.name}. Choose the one you added to this topic.`, "invalid");
       const { text, type } = await readUpload(file, () => Promise.reject(differs));
       if (withoutSpace(text) !== withoutSpace((await store.sourceText(topic, source)) ?? "")) throw differs;
       return store.keepFile(topic, source, { ...file, type });
     }),
     doubt: on(async (topic) => findDoubt(await getProvider(), store, topic)),
     build: on(async (topic) => {
-      if (!(await store.sources(topic)).length) throw new SnowError("Add some material first.", "conflict");
-      if (builder.busy(topic)) throw new SnowError("Snow Study is still writing for this topic. Try again when that has finished.", "conflict");
+      if (!(await store.sources(topic)).length) throw new SlateError("Add some material first.", "conflict");
+      if (builder.busy(topic)) throw new SlateError("Slate is still writing for this topic. Try again when that has finished.", "conflict");
       await getProvider();
       // The screens read what went wrong from the build status.
-      builder.start(topic).catch((error: unknown) => { if (!(error instanceof SnowError)) onBug(error); });
+      builder.start(topic).catch((error: unknown) => { if (!(error instanceof SlateError)) onBug(error); });
     }),
 
     cards: on((topic) => store.cards(topic)),
@@ -128,7 +128,7 @@ export function createSnow({ files, connections, readUpload, makePdf, findImage,
     questions: on(async (topic) => (await store.questions(topic)).map(withoutAnswer)),
     writeMore: on((topic, more) => builder.writeMore(topic, more)),
     rewrite: on((topic, change) => builder.rewrite(topic, change)),
-    planChange: on(async (topic, wish) => planChange(wish, await store.outline(topic), await snowMd.inUse(), getProvider, temper)),
+    planChange: on(async (topic, wish) => planChange(wish, await store.outline(topic), await slateMd.inUse(), getProvider, temper)),
     exportCards: async (id) => ({ name: `${(await known(id)).name} flashcards.csv`, type: "text/csv", data: new TextEncoder().encode(cardsToCsv(inUse(await store.cards(id)))) }),
     exportNotes: async (id) => { const { name } = await known(id); return { name: `${name} notes.pdf`, type: "application/pdf", data: await makePdf(name, await store.notes(id)) }; },
 
@@ -156,8 +156,8 @@ export function createSnow({ files, connections, readUpload, makePdf, findImage,
     perry: () => moods.get(),
     noteReading: () => moods.noteReading(),
 
-    snowMd: () => snowMd.get(),
-    saveSnowMd: (text) => snowMd.save(text, getProvider),
+    slateMd: () => slateMd.get(),
+    saveSlateMd: (text) => slateMd.save(text, getProvider),
     suggestion: async () => { const { ratings: rated, suggestions } = await settings.get(); return rated && suggestions ? learner.suggestion() : null; },
     settleSuggestion: (accept) => learner.settle(accept),
 

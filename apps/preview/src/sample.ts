@@ -1,4 +1,4 @@
-import type { NoteBlock, NoteSection } from "@snow/shared";
+import type { NoteBlock, NoteSection } from "@slate/shared";
 import type { Entry } from "./diary.ts";
 
 /** A topic written by hand. The pretend AI hands it to the real builder, which checks and files it like any other. */
@@ -44,7 +44,7 @@ export interface Written {
   weak: string; good: string;
 }
 
-/** Black on white, with Snow Study's pink and blue to pick things out. It is shown as an image, so only system fonts work. */
+/** Black on white, with Slate's pink and blue to pick things out. It is shown as an image, so only system fonts work. */
 export const drawing = (width: number, height: number, alt: string, body: string): Drawing => ({
   alt,
   svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" font-family="Arial, Helvetica, sans-serif" font-size="16" text-anchor="middle"><defs><marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 10 5 0 10z"/></marker></defs><rect width="100%" height="100%" fill="#fff"/>${body}</svg>`,

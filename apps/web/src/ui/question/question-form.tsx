@@ -1,5 +1,5 @@
 import { useId, type ReactNode } from "react";
-import type { OpenQuestion } from "@snow/shared";
+import type { OpenQuestion } from "@slate/shared";
 import { useKeys } from "../../app/use-keys.ts";
 import { Button } from "../index.tsx";
 import { Answer, letter } from "./answer.tsx";

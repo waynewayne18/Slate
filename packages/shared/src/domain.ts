@@ -17,7 +17,7 @@ export type Folder = z.infer<typeof Folder>;
 
 export const Source = z.object({
   id: z.string(), name: z.string(), addedAt: z.string(), characters: z.number(),
-  /** What kind of file it was, as a media type. Pasted text has none, and neither has a file from before Snow Study kept them. */
+  /** What kind of file it was, as a media type. Pasted text has none, and neither has a file from before Slate kept them. */
   file: z.string().optional(),
 });
 export type Source = z.infer<typeof Source>;
@@ -169,7 +169,7 @@ export const BuildStatus = z.object({
 });
 export type BuildStatus = z.infer<typeof BuildStatus>;
 
-/** A pair of colours: what is learned, then what is still ahead. Snow Study's screens have the tones of each in palettes.css. */
+/** A pair of colours: what is learned, then what is still ahead. Slate's screens have the tones of each in palettes.css. */
 export const Colors = z.enum(["pink-blue", "orange-violet", "green-purple", "mint-indigo", "coral-teal", "gold-blue", "cherry-darkred", "cherry-sky", "darkred-gold"]);
 export type Colors = z.infer<typeof Colors>;
 
@@ -195,22 +195,22 @@ export const Settings = z.object({
   smartQuestions: Amount,
   /** What quickfire asks about: what smart sessions have covered, or everything. */
   quickfireFrom: QuickfireFrom,
-  /** Whether Snow Study says how long new material is before the AI reads it. */
+  /** Whether Slate says how long new material is before the AI reads it. */
   tokenWarning: z.boolean(),
   topicView: z.enum(["grid", "list"]),
   /** The ids of folders whose topics are hidden. */
   closedFolders: z.array(z.string()),
-  /** Whether the stopwatch stops by itself once nothing has been touched in Snow Study for a while. */
+  /** Whether the stopwatch stops by itself once nothing has been touched in Slate for a while. */
   stopWhenAway: z.boolean(),
   /** Whether the timer plays a sound at its end. */
   timerSound: z.boolean(),
-  /** Whether Snow Study may go online by itself, when it opens, to look for a new version. */
+  /** Whether Slate may go online by itself, when it opens, to look for a new version. */
   lookForUpdates: z.boolean(),
   /** Whether the AI reads its new questions once more before the student sees them. It costs extra tokens. */
   checkQuestions: z.boolean(),
   /** Whether there are thumbs beside questions, cards and notes, and the AI learns from them. */
   ratings: z.boolean(),
-  /** Whether the AI may suggest lines for snow.md when it sees a pattern in the ratings. */
+  /** Whether the AI may suggest lines for slate.md when it sees a pattern in the ratings. */
   suggestions: z.boolean(),
   /** Messages that are shown once and have been read. */
   dismissed: z.array(z.string()),

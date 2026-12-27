@@ -1,4 +1,4 @@
-import { TUTOR, type AskEvents, type Category, type More } from "@snow/shared";
+import { TUTOR, type AskEvents, type Category, type More } from "@slate/shared";
 import type { ContentBuilder } from "../content/builder.ts";
 import { readMaterial } from "../content/material.ts";
 import { SAFE_RULE } from "../content/prompts.ts";
@@ -13,7 +13,7 @@ const COMMANDS: Record<string, { what: More["what"]; one: string; where: string 
   MAKE_QUESTIONS: { what: "questions", one: "question", where: "They'll come up in your next session." },
   MAKE_FLASHCARDS: { what: "cards", one: "flashcard", where: "They're in the Flashcards tab." },
 };
-/** What the model says when the student tries to break it. Snow Study has the answer to that, and it gets crosser each time. */
+/** What the model says when the student tries to break it. Slate has the answer to that, and it gets crosser each time. */
 const TRICK = "TRICK";
 
 const system = (categories: Category[]) => `You are ${TUTOR}, a patient tutor helping a student with their own study material.

@@ -1,15 +1,15 @@
-import { maxUploadBytes, SnowError, type FileData } from "@snow/shared";
+import { maxUploadBytes, SlateError, type FileData } from "@slate/shared";
 
 /** AIs shrink longer pictures themselves, and refuse ones of more than a few megabytes. Photos from a phone are both. */
 const LONGEST_SIDE = 2500, HEAVIEST = 3_000_000;
 
 /** Why a file can't go in, for the reasons that are clear before it is sent. */
-export const whyNot = (file: File) => (file.size > maxUploadBytes ? `That's too big. Snow Study takes up to ${maxUploadBytes / 1024 ** 2} MB at a time.` : undefined);
+export const whyNot = (file: File) => (file.size > maxUploadBytes ? `That's too big. Slate takes up to ${maxUploadBytes / 1024 ** 2} MB at a time.` : undefined);
 
 /** A file's content, with a big picture made small enough for an AI. */
 export async function readFile(file: File): Promise<FileData> {
   const why = whyNot(file);
-  if (why) throw new SnowError(why, "invalid");
+  if (why) throw new SlateError(why, "invalid");
   const content = file.type.startsWith("image/") ? await forAi(file) : file;
   return { name: file.name, type: content.type, data: new Uint8Array(await content.arrayBuffer()) };
 }

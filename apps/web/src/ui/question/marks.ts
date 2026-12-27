@@ -1,4 +1,4 @@
-import type { Attempt, OpenQuestion, Outline, Session, SessionMode } from "@snow/shared";
+import type { Attempt, OpenQuestion, Outline, Session, SessionMode } from "@slate/shared";
 import { formatCount } from "../../app/format.ts";
 
 export interface Total { awarded: number; max: number }

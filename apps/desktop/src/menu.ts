@@ -1,6 +1,6 @@
 import { app, clipboard, Menu, shell, type MenuItemConstructorOptions, type WebContents } from "electron";
 import { join } from "node:path";
-import { PRIVACY_PAGE, SOURCE_PAGE } from "@snow/shared";
+import { PRIVACY_PAGE, SOURCE_PAGE } from "@slate/shared";
 import { webPage } from "./addresses.ts";
 
 type Item = MenuItemConstructorOptions;
@@ -8,7 +8,7 @@ const mac = process.platform === "darwin";
 const line: Item = { type: "separator" };
 
 export function setMenu(data: string): void {
-  const about: Item = { role: "about", label: "About Snow Study" };
+  const about: Item = { role: "about", label: "About Slate" };
   const edit: Item[] = [
     { role: "undo", label: "Undo" }, { role: "redo", label: "Redo" }, line,
     { role: "cut", label: "Cut" }, { role: "copy", label: "Copy" }, { role: "paste", label: "Paste" }, { role: "pasteAndMatchStyle", label: "Paste without formatting" }, line,
@@ -22,22 +22,22 @@ export function setMenu(data: string): void {
     { role: "togglefullscreen", label: "Full screen" },
   ];
   Menu.setApplicationMenu(Menu.buildFromTemplate([
-    ...(mac ? [{ label: "Snow Study", submenu: [about, line, { role: "hide", label: "Hide Snow Study" }, { role: "hideOthers", label: "Hide others" }, { role: "unhide", label: "Show all" }, line, { role: "quit", label: "Quit Snow Study" }] } satisfies Item] : []),
+    ...(mac ? [{ label: "Slate", submenu: [about, line, { role: "hide", label: "Hide Slate" }, { role: "hideOthers", label: "Hide others" }, { role: "unhide", label: "Show all" }, line, { role: "quit", label: "Quit Slate" }] } satisfies Item] : []),
     { label: "&File", submenu: [
-      { label: "Open Snow Study's data folder", click: () => { void shell.openPath(data); } }, line,
+      { label: "Open Slate's data folder", click: () => { void shell.openPath(data); } }, line,
       mac ? { role: "close", label: "Close window" } : { role: "quit", label: "Quit" },
     ] },
     { label: "&Edit", submenu: edit },
     { label: "&View", submenu: view },
     ...(mac ? [{ role: "windowMenu", label: "Window", submenu: [{ role: "minimize", label: "Minimise" }, { role: "zoom", label: "Zoom" }, line, { role: "front", label: "Bring all to front" }] } satisfies Item] : []),
     { role: "help", label: "&Help", submenu: [
-      { label: "Snow Study on GitHub", click: () => { void shell.openExternal(SOURCE_PAGE); } },
+      { label: "Slate on GitHub", click: () => { void shell.openExternal(SOURCE_PAGE); } },
       { label: "Privacy", click: () => { void shell.openExternal(PRIVACY_PAGE); } },
       { label: "Licences", click: () => { void shell.openPath(join(process.resourcesPath, "THIRD-PARTY-LICENCES.txt")); } },
       ...(mac ? [] : [line, about]),
     ] },
   ]));
-  app.setAboutPanelOptions({ applicationName: "Snow Study", applicationVersion: app.getVersion(), version: "", copyright: "Free and open source, under the MIT licence.", website: SOURCE_PAGE });
+  app.setAboutPanelOptions({ applicationName: "Slate", applicationVersion: app.getVersion(), version: "", copyright: "Free and open source, under the MIT licence.", website: SOURCE_PAGE });
 }
 
 /** Electron has no right-click menu of its own, and many people paste their notes with one. */

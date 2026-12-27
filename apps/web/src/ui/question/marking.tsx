@@ -1,4 +1,4 @@
-import type { Session } from "@snow/shared";
+import type { Session } from "@slate/shared";
 import { useApi } from "../../app/api-context.tsx";
 import { useLoad, useRepeat } from "../../app/use-load.ts";
 import { Blocks, Button, Creature, Page } from "../index.tsx";

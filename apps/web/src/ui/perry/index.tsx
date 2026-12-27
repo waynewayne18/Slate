@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { TUTOR, type Mood } from "@snow/shared";
+import { TUTOR, type Mood } from "@slate/shared";
 import { faces } from "../../art/moods.ts";
 import { Creature } from "../art.tsx";
 import "./perry.css";

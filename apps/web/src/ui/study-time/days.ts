@@ -1,4 +1,4 @@
-import type { StudyTime } from "@snow/shared";
+import type { StudyTime } from "@slate/shared";
 
 export interface Day { date: Date; seconds: number }
 const midnight = (at: Date, back = 0) => new Date(at.getFullYear(), at.getMonth(), at.getDate() - back);

@@ -1,4 +1,4 @@
-import { Amount, QuickfireFrom, Rating, StudyTime, type Api } from "@snow/shared";
+import { Amount, QuickfireFrom, Rating, StudyTime, type Api } from "@slate/shared";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { check, Id, sessionOf, studyTimeOf, topicOf } from "./inputs.ts";
@@ -16,49 +16,49 @@ const Rate = Rating.extend({ id: Id, good: z.boolean().nullable() });
 const Message = z.object({ text: z.string().trim().min(1, "Write something to ask first.").max(50_000, "That message is too long. Shorten it, then send it again.") });
 
 /** Sessions, quickfire, results, study time and the chat with Perry. */
-export function studyRoutes(app: FastifyInstance, snow: Api): void {
-  app.get("/api/topics/:topic/sessions", (request) => snow.sessions(topicOf(request)));
+export function studyRoutes(app: FastifyInstance, slate: Api): void {
+  app.get("/api/topics/:topic/sessions", (request) => slate.sessions(topicOf(request)));
   app.post("/api/topics/:topic/sessions", (request, reply) => {
     const topic = topicOf(request), { mode, ...options } = check(Start, request.body);
-    return slowly(reply, () => snow.startSession(topic, mode, options));
+    return slowly(reply, () => slate.startSession(topic, mode, options));
   });
-  app.get("/api/topics/:topic/sessions/current", (request) => snow.currentSession(topicOf(request), check(Which, request.query).mode));
+  app.get("/api/topics/:topic/sessions/current", (request) => slate.currentSession(topicOf(request), check(Which, request.query).mode));
   app.post("/api/topics/:topic/sessions/:session/advance", (request, reply) => {
     const { topic, session } = sessionOf(request), { position, answer } = check(Step, request.body);
-    return slowly(reply, () => snow.advance(topic, session, position, answer));
+    return slowly(reply, () => slate.advance(topic, session, position, answer));
   });
   app.post("/api/topics/:topic/sessions/:session/go-to", (request) => {
     const { topic, session } = sessionOf(request), { position } = check(Step, request.body);
-    return snow.goToStep(topic, session, position);
+    return slate.goToStep(topic, session, position);
   });
   app.put("/api/topics/:topic/sessions/:session/answers", async (request, reply) => {
     const { topic, session } = sessionOf(request), { questionId, answer } = check(Answer, request.body);
-    await snow.saveAnswer(topic, session, questionId, answer);
+    await slate.saveAnswer(topic, session, questionId, answer);
     return reply.send();
   });
-  app.post("/api/topics/:topic/sessions/:session/finish", (request, reply) => { const { topic, session } = sessionOf(request); return slowly(reply, () => snow.finishSession(topic, session)); });
+  app.post("/api/topics/:topic/sessions/:session/finish", (request, reply) => { const { topic, session } = sessionOf(request); return slowly(reply, () => slate.finishSession(topic, session)); });
 
-  app.get("/api/topics/:topic/quickfire", (request) => snow.quickfire(topicOf(request), check(Range, request.query).from));
+  app.get("/api/topics/:topic/quickfire", (request) => slate.quickfire(topicOf(request), check(Range, request.query).from));
   app.post("/api/topics/:topic/quickfire", (request, reply) => {
     const topic = topicOf(request), { questionId, answer } = check(Answer, request.body);
-    return slowly(reply, () => snow.answerQuickfire(topic, questionId, answer));
+    return slowly(reply, () => slate.answerQuickfire(topic, questionId, answer));
   });
-  app.get("/api/topics/:topic/ratings", (request) => snow.ratings(topicOf(request)));
-  app.put("/api/topics/:topic/ratings", async (request, reply) => { await snow.rate(topicOf(request), check(Rate, request.body)); return reply.send(); });
-  app.get("/api/topics/:topic/attempts", (request) => snow.attempts(topicOf(request)));
-  app.get("/api/topics/:topic/progress", (request) => snow.progress(topicOf(request)));
+  app.get("/api/topics/:topic/ratings", (request) => slate.ratings(topicOf(request)));
+  app.put("/api/topics/:topic/ratings", async (request, reply) => { await slate.rate(topicOf(request), check(Rate, request.body)); return reply.send(); });
+  app.get("/api/topics/:topic/attempts", (request) => slate.attempts(topicOf(request)));
+  app.get("/api/topics/:topic/progress", (request) => slate.progress(topicOf(request)));
 
-  app.get("/api/topics/:topic/study-times", (request) => snow.studyTimes(topicOf(request)));
+  app.get("/api/topics/:topic/study-times", (request) => slate.studyTimes(topicOf(request)));
   app.put("/api/topics/:topic/study-times/:time", async (request, reply) => {
     const { topic, time } = studyTimeOf(request);
-    await snow.saveStudyTime(topic, { id: time, ...check(Studied, request.body) });
+    await slate.saveStudyTime(topic, { id: time, ...check(Studied, request.body) });
     return reply.send();
   });
-  app.delete("/api/topics/:topic/study-times/:time", async (request, reply) => { const { topic, time } = studyTimeOf(request); await snow.removeStudyTime(topic, time); return reply.send(); });
+  app.delete("/api/topics/:topic/study-times/:time", async (request, reply) => { const { topic, time } = studyTimeOf(request); await slate.removeStudyTime(topic, time); return reply.send(); });
 
-  app.get("/api/topics/:topic/chat", (request) => snow.chat(topicOf(request)));
+  app.get("/api/topics/:topic/chat", (request) => slate.chat(topicOf(request)));
   app.post("/api/topics/:topic/chat", (request, reply) => {
     const topic = topicOf(request), { text } = check(Message, request.body);
-    return slowly(reply, (send) => snow.ask(topic, text, { onText: (piece) => send({ text: piece }), onStatus: (status) => send({ status }) }));
+    return slowly(reply, (send) => slate.ask(topic, text, { onText: (piece) => send({ text: piece }), onStatus: (status) => send({ status }) }));
   });
 }

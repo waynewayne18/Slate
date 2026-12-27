@@ -1,17 +1,17 @@
-import type { ConnectionInfo } from "@snow/shared";
+import type { ConnectionInfo } from "@slate/shared";
 import { useApi } from "../../app/api-context.tsx";
 import { useSettings } from "../../app/settings.tsx";
 
 export interface ConnectionProps {
   info: ConnectionInfo;
-  /** Whether this is the one that Snow Study uses. */
+  /** Whether this is the one that Slate uses. */
   used: boolean;
-  /** Whether Snow Study has none that it can use. */
+  /** Whether Slate has none that it can use. */
   missing: boolean;
   reload: () => void;
 }
 
-/** Sets a connection up or undoes that, then reads the new state. When Snow Study has none to use, the one being set up is the one meant. */
+/** Sets a connection up or undoes that, then reads the new state. When Slate has none to use, the one being set up is the one meant. */
 export function useConnection({ info: { id }, missing, reload }: ConnectionProps) {
   const api = useApi(), { change, reload: reloadSettings } = useSettings();
   const connect = async (key?: string) => {

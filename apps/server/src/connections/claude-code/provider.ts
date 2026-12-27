@@ -1,6 +1,6 @@
 import { totalmem } from "node:os";
-import { SnowError } from "@snow/shared";
-import type { AiProvider, AiRequest, TextRequest } from "@snow/core";
+import { SlateError } from "@slate/shared";
+import type { AiProvider, AiRequest, TextRequest } from "@slate/core";
 import { z } from "zod";
 import { runClaude, type Result } from "./run.ts";
 
@@ -8,7 +8,7 @@ export interface ClaudeCodeOptions {
   program: string;
   model: string;
   stop: AbortSignal;
-  /** What is under way, so that Snow Study can wait until each has cleared up after itself. */
+  /** What is under way, so that Slate can wait until each has cleared up after itself. */
   running: Set<Promise<unknown>>;
 }
 
@@ -23,7 +23,7 @@ export class ClaudeCode implements AiProvider {
   async generate<T extends z.ZodType>({ schema, ...request }: AiRequest & { schema: T }): Promise<z.infer<T>> {
     const { $schema: _version, ...shape } = z.toJSONSchema(schema, { target: "draft-7" });
     const reply = schema.safeParse((await this.ask(request, ["--tools", "", "--json-schema", JSON.stringify(shape)])).structured_output);
-    if (!reply.success) throw new SnowError("Claude's reply couldn't be used. Try again.", "output");
+    if (!reply.success) throw new SlateError("Claude's reply couldn't be used. Try again.", "output");
     return reply.data;
   }
 
@@ -55,11 +55,11 @@ export class ClaudeCode implements AiProvider {
   }
 }
 
-function explain({ result, errors, stop_reason, api_error, api_error_status: status }: Result): SnowError {
+function explain({ result, errors, stop_reason, api_error, api_error_status: status }: Result): SlateError {
   const words = result || errors.join(" ") || "nothing more";
-  if (stop_reason === "refusal") return new SnowError("Claude declined this one. Try asking for it in another way, or choose another model in Settings.", "refused");
-  if (api_error === "prompt_too_long") return new SnowError("This topic has more material than Claude can read at once. Move some of it into another topic.", "invalid");
-  if (api_error === "no_credential" || status === 401 || status === 403) return new SnowError("Claude Code isn't signed in any more. Open a terminal, run claude and sign in, then try again.", "auth");
-  if (status === 429) return new SnowError(`You've reached a limit on your Claude plan. Claude Code said: ${words}`, "limit");
-  return new SnowError(`Claude Code couldn't finish this. Try again in a few minutes. It said: ${words}`, "unavailable");
+  if (stop_reason === "refusal") return new SlateError("Claude declined this one. Try asking for it in another way, or choose another model in Settings.", "refused");
+  if (api_error === "prompt_too_long") return new SlateError("This topic has more material than Claude can read at once. Move some of it into another topic.", "invalid");
+  if (api_error === "no_credential" || status === 401 || status === 403) return new SlateError("Claude Code isn't signed in any more. Open a terminal, run claude and sign in, then try again.", "auth");
+  if (status === 429) return new SlateError(`You've reached a limit on your Claude plan. Claude Code said: ${words}`, "limit");
+  return new SlateError(`Claude Code couldn't finish this. Try again in a few minutes. It said: ${words}`, "unavailable");
 }

@@ -7,8 +7,8 @@ import { Face } from "./face.tsx";
 
 /** Why it isn't running, unless the student paused it. */
 const WHY: Partial<Record<NonNullable<Clock["stop"]>, string>> = {
-  away: `Paused, because nothing was touched in Snow Study for ${AWAY_MS / 60_000} minutes. Those minutes aren't counted.`,
-  closed: "Paused, because Snow Study was closed or your computer was asleep.",
+  away: `Paused, because nothing was touched in Slate for ${AWAY_MS / 60_000} minutes. Those minutes aren't counted.`,
+  closed: "Paused, because Slate was closed or your computer was asleep.",
 };
 
 /** The clock that is on. There is only one, so it can belong to another topic than the one on screen. */

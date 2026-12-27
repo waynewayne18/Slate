@@ -1,5 +1,5 @@
-import type { Api, OpenQuestion, Session, StudyTime } from "@snow/shared";
-import type { Random } from "@snow/engine";
+import type { Api, OpenQuestion, Session, StudyTime } from "@slate/shared";
+import type { Random } from "@slate/engine";
 import type { Sample, SampleQuestion } from "./sample.ts";
 
 /** What a student did with a topic on one day. `smart` is how many steps they got through, and a number after `test` puts a clock on it. */

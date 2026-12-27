@@ -26,7 +26,7 @@ async function licenceTexts(folder: string): Promise<string> {
   return (await Promise.all(texts.map((file) => readFile(join(file.parentPath, file.name), "utf8")))).map((text) => text.trim()).join("\n\n");
 }
 
-/** One file with the licence of everything that Snow Study is made of and passes on. */
+/** One file with the licence of everything that Slate is made of and passes on. */
 export async function writeLicences(file: string, packages: readonly Licence[]): Promise<void> {
   const from = (path: string) => licenceTexts(join(repository, path));
   const all: Licence[] = [
@@ -38,7 +38,7 @@ export async function writeLicences(file: string, packages: readonly Licence[]):
   ];
   const missing = all.filter(({ text, identifier }) => !text && !identifier);
   if (missing.length) throw new Error(`No licence was found for ${missing.map(({ name }) => name).join(", ")}.`);
-  const intro = `Snow Study is made with the software and fonts below, and each keeps its own licence.\nElectron contains Chromium, Node.js and others. Their licences are in LICENSES.chromium.html.\n`;
+  const intro = `Slate is made with the software and fonts below, and each keeps its own licence.\nElectron contains Chromium, Node.js and others. Their licences are in LICENSES.chromium.html.\n`;
   const sections = all.map(({ name, version, identifier, text }) => {
     const title = [name, version, identifier && `(${identifier})`].filter(Boolean).join(" ");
     return `${"=".repeat(80)}\n${title}\n${"=".repeat(80)}\n\n${text || "Its package names this licence and includes no text of its own."}\n`;

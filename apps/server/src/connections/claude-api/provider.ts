@@ -1,8 +1,8 @@
 import type Anthropic from "@anthropic-ai/sdk";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import type { BetaContentBlock, BetaContentBlockParam, BetaJSONOutputFormat, BetaMessage, BetaMessageParam, BetaToolUnion } from "@anthropic-ai/sdk/resources/beta/messages";
-import { SnowError } from "@snow/shared";
-import type { AiProvider, AiRequest, TextRequest } from "@snow/core";
+import { SlateError } from "@slate/shared";
+import type { AiProvider, AiRequest, TextRequest } from "@slate/core";
 import type { z } from "zod";
 import { explain } from "./problems.ts";
 
@@ -25,11 +25,11 @@ export class ClaudeApi implements AiProvider {
     for (let attempt = 1; attempt <= 2; attempt++) {
       const { stop_reason, content } = await this.send(request, [toTurn(request)], { format: { type, schema: shape } });
       if (stop_reason === "schema_enforcement_failed") continue;
-      if (stop_reason !== "end_turn") throw new SnowError("Claude had more to write than fits in one reply. Try again.", "output");
+      if (stop_reason !== "end_turn") throw new SlateError("Claude had more to write than fits in one reply. Try again.", "output");
       const reply = schema.safeParse(parseJson(content.findLast((block) => block.type === "text")?.text));
       if (reply.success) return reply.data;
     }
-    throw new SnowError("Claude's reply couldn't be used. Try again.", "output");
+    throw new SlateError("Claude's reply couldn't be used. Try again.", "output");
   }
 
   async text({ web, images = [], onText, ...request }: TextRequest): Promise<string> {
@@ -54,7 +54,7 @@ export class ClaudeApi implements AiProvider {
       });
       if (onText) stream.on("text", (chunk) => onText(chunk));
       const message = await stream.finalMessage();
-      if (message.stop_reason === "refusal") throw new SnowError("Claude declined this one. Try asking for it in another way, or choose another model in Settings.", "refused");
+      if (message.stop_reason === "refusal") throw new SlateError("Claude declined this one. Try asking for it in another way, or choose another model in Settings.", "refused");
       return message;
     } catch (error) {
       throw explain(error, system.length + material.length + prompt.length);

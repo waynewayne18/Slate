@@ -25,8 +25,8 @@ export class Paper {
   private incomplete = false;
 
   constructor(private readonly title: string) {
-    // Naming a font here keeps pdfkit from looking for its own ones, which aren't there once Snow Study is bundled as an app.
-    this.doc = new PDFDocument({ size: "A4", margin: 0, bufferPages: true, font: plainFont, displayTitle: true, info: { Title: title, Creator: "Snow Study" } });
+    // Naming a font here keeps pdfkit from looking for its own ones, which aren't there once Slate is bundled as an app.
+    this.doc = new PDFDocument({ size: "A4", margin: 0, bufferPages: true, font: plainFont, displayTitle: true, info: { Title: title, Creator: "Slate" } });
     this.finished = new Promise((resolve, reject) => { this.doc.on("data", (piece: Buffer) => this.pieces.push(piece)).on("end", resolve).on("error", reject); });
     this.right = this.doc.page.width - MARGIN;
     this.bottom = this.doc.page.height - FOOT;
@@ -83,7 +83,7 @@ export class Paper {
   bookmark(name: string): void { this.doc.outline.addItem(name); }
 
   async finish(): Promise<Uint8Array> {
-    if (this.incomplete) this.text(`Some characters couldn't be printed, and are shown as ${MISSING}. They are all there in Snow Study.`, { soft: true });
+    if (this.incomplete) this.text(`Some characters couldn't be printed, and are shown as ${MISSING}. They are all there in Slate.`, { soft: true });
     const { count } = this.doc.bufferedPageRange();
     for (let i = 0; i < count; i++) {
       this.doc.switchToPage(i);

@@ -1,5 +1,5 @@
-import type { AiProvider, Connections } from "@snow/core";
-import { SnowError, type ConnectionInfo } from "@snow/shared";
+import type { AiProvider, Connections } from "@slate/core";
+import { SlateError, type ConnectionInfo } from "@slate/shared";
 import { PREVIEW, signedOut } from "../connections.ts";
 
 const SIGN_IN_MS = 6_000;
@@ -14,7 +14,7 @@ export function pretendConnections(ai: AiProvider, connected: boolean): Connecti
   return {
     list: async () => list.map((info) => ({ ...info })),
     connect: async (id, key) => {
-      if (key === "bad") throw new SnowError("The company didn't accept this key. Check that you copied all of it.", "auth");
+      if (key === "bad") throw new SlateError("The company didn't accept this key. Check that you copied all of it.", "auth");
       if (key) { change(id, { ready: true, detail: `Key ending in ${key.slice(-4)}` }); return {}; }
       change(id, { waiting: true, detail: "Finish signing in on the page that opened" });
       setTimeout(() => signIn(id), SIGN_IN_MS);
@@ -23,7 +23,7 @@ export function pretendConnections(ai: AiProvider, connected: boolean): Connecti
     disconnect: async (id) => { change(id, { ready: false, waiting: false, detail: "Not signed in", models: [] }); },
     open: async (id) => {
       // The samples are prepared before anything is picked.
-      if (id !== PREVIEW && !list.some((c) => c.id === id && c.ready)) throw new SnowError("Connect an AI in Settings first.", "auth");
+      if (id !== PREVIEW && !list.some((c) => c.id === id && c.ready)) throw new SlateError("Connect an AI in Settings first.", "auth");
       return ai;
     },
   };

@@ -1,5 +1,5 @@
-import type { AiRequest } from "@snow/core";
-import type { ConnectionInfo } from "@snow/shared";
+import type { AiRequest } from "@slate/core";
+import type { ConnectionInfo } from "@slate/shared";
 
 type Effort = NonNullable<AiRequest["effort"]>;
 
@@ -65,7 +65,7 @@ export const companies: Record<string, Company> = {
 /** Not in the table, because it has a sign-in: https://openrouter.ai/docs/guides/overview/auth/oauth */
 export const openRouter: Company = {
   name: "OpenRouter", api: "https://openrouter.ai/api/v1", billing: "openrouter.ai/settings/credits",
-  about: "One account for the models of many companies, such as Gemini, Kimi, Grok and GLM. You pay OpenRouter from credit that you add there. For the free ones, pick \"Free models\" once you're connected. They allow 50 requests a day, which one topic can use up, and may learn from what you send. Snow Study isn't made or endorsed by OpenRouter.",
+  about: "One account for the models of many companies, such as Gemini, Kimi, Grok and GLM. You pay OpenRouter from credit that you add there. For the free ones, pick \"Free models\" once you're connected. They allow 50 requests a day, which one topic can use up, and may learn from what you send. Slate isn't made or endorsed by OpenRouter.",
   help: { label: "See the models and prices", url: "https://openrouter.ai/models" },
   // Free ones are seldom in the part of the list that is asked for. https://openrouter.ai/docs/guides/routing/routers/free-router
   always: [{ id: "openrouter/free", name: "Free models, picked by OpenRouter" }],

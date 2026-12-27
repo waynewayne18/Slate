@@ -1,6 +1,6 @@
-import type { Mood } from "@snow/shared";
+import type { Mood } from "@slate/shared";
 
-/** What a mood sounds like. The words are Snow Study's own, so a mood costs nothing to show. */
+/** What a mood sounds like. The words are Slate's own, so a mood costs nothing to show. */
 export interface Lines { /** For the student to read. One is picked. */ says: readonly string[]; /** For the AI that speaks as Perry. */ feels: string }
 
 export const LINES: Readonly<Record<Exclude<Mood, "calm">, Lines>> = {

@@ -1,5 +1,5 @@
 import { memo, useDeferredValue, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { TUTOR } from "@snow/shared";
+import { TUTOR } from "@slate/shared";
 import { Button, Icon } from "../../../ui/index.tsx";
 import { Report } from "../../../ui/report.tsx";
 import type { Exchange, Pending } from "./conversation.ts";

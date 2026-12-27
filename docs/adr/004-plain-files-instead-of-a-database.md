@@ -6,11 +6,11 @@
 
 ## Context
 
-Each topic keeps its own material and progress, and questions were asked for in a folder for each topic with a folder for each category in it. One person uses a copy of Snow Study. A topic holds hundreds of questions, not millions.
+Each topic keeps its own material and progress, and questions were asked for in a folder for each topic with a folder for each category in it. One person uses a copy of Slate. A topic holds hundreds of questions, not millions.
 
 ## Decision
 
-Snow Study keeps JSON files in one folder.
+Slate keeps JSON files in one folder.
 
 - Questions are in `questions/<topic>/<category>/<concept>.json`, and the rest of a topic in `topics/<topic>/`.
 - Every file is checked against its schema when it is read.
@@ -25,7 +25,7 @@ Snow Study keeps JSON files in one folder.
 |---|---|---|---|
 | Questions in folders, as asked | Yes | No | No |
 | Read, fix or share by hand | With any text editor | With a tool | No |
-| Back up | Copy a folder | Copy a file while Snow Study is closed | Hard |
+| Back up | Copy a folder | Copy a file while Slate is closed | Hard |
 | Speed with thousands of questions | Fine | Better | Fine |
 | Speed with millions | Poor | Good | Poor |
 | Complexity | Low, but safe saving is our own work | Medium | Low |
@@ -43,7 +43,7 @@ SQLite would have made saving safer for less code. Files won because the folders
 ## Consequences
 
 - Easier: backing up, moving to another computer, and mending a bad question by hand.
-- Harder: two copies of Snow Study mustn't use the same folder at once. The desktop app only opens once.
+- Harder: two copies of Slate mustn't use the same folder at once. The desktop app only opens once.
 - Only `apps/server/src/storage` saves a student's work on the disk, and only `packages/core/src/storage` knows the file names. A database could take their place without a change to the study rules or the screens.
 - To look at again if a topic takes long to open.
 

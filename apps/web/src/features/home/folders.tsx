@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { Folder } from "@snow/shared";
+import type { Folder } from "@slate/shared";
 import { useApi } from "../../app/api-context.tsx";
 import { formatCount } from "../../app/format.ts";
 import { useAction } from "../../app/use-load.ts";

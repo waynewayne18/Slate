@@ -8,7 +8,7 @@ import { placeWindow, readState, saveState } from "./window-state.ts";
 /** Copying, such as a sign-in code. Everything else a page can ask for, from the camera to notifications, is refused. */
 const ALLOWED = new Set(["clipboard-sanitized-write"]);
 
-/** Opens Snow Study's window on its own server, where and how it was last time. */
+/** Opens Slate's window on its own server, where and how it was last time. */
 export function openWindow({ url: home, headers }: Pick<Server, "url" | "headers">, onCrash: () => void): BrowserWindow {
   const file = join(app.getPath("userData"), "window.json");
   const state = readState(file);
@@ -17,12 +17,12 @@ export function openWindow({ url: home, headers }: Pick<Server, "url" | "headers
   nativeTheme.themeSource = themeOf(state.ground);
   refusePermissions();
   session.defaultSession.webRequest.onBeforeSendHeaders({ urls: [`${home}/*`] }, ({ requestHeaders }, send) => send({ requestHeaders: { ...requestHeaders, ...headers } }));
-  // On a Mac the system checks spelling. Elsewhere Electron would fetch a dictionary from Google, and Snow Study contacts nobody unasked.
+  // On a Mac the system checks spelling. Elsewhere Electron would fetch a dictionary from Google, and Slate contacts nobody unasked.
   session.defaultSession.setSpellCheckerLanguages([]);
   const window = new BrowserWindow({
     ...placeWindow(state.area, [main.workArea, ...others.map((display) => display.workArea)]),
-    minWidth: 400, minHeight: 480, title: "Snow Study", icon: join(import.meta.dirname, "icon.png"),
-    // Shown once the page has drawn itself, so opening Snow Study never flashes white.
+    minWidth: 400, minHeight: 480, title: "Slate", icon: join(import.meta.dirname, "icon.png"),
+    // Shown once the page has drawn itself, so opening Slate never flashes white.
     show: false, backgroundColor: state.ground,
     autoHideMenuBar: true,
     webPreferences: {
@@ -37,7 +37,7 @@ export function openWindow({ url: home, headers }: Pick<Server, "url" | "headers
   addRightClickMenu(contents);
   contents.on("render-process-gone", (_event, { reason }) => { if (reason !== "clean-exit") onCrash(); });
 
-  // The page says which colour it stands on, so the title bar, menus and dialogs can match Snow Study's own light or dark setting.
+  // The page says which colour it stands on, so the title bar, menus and dialogs can match Slate's own light or dark setting.
   contents.on("did-change-theme-color", (_event, color) => {
     if (!color) return;
     state.ground = color;
@@ -52,7 +52,7 @@ export function openWindow({ url: home, headers }: Pick<Server, "url" | "headers
 
 const themeOf = (ground: string) => (parseInt(ground.slice(1), 16) > 0x808080 ? "light" : "dark");
 
-/** Study material and AI replies are shown in this page, so it may do as little as possible: it stays on Snow Study, and other sites open in the person's browser. */
+/** Study material and AI replies are shown in this page, so it may do as little as possible: it stays on Slate, and other sites open in the person's browser. */
 function guard(contents: WebContents, home: string): void {
   const leave = (address: string) => {
     const page = webPage(address);

@@ -1,4 +1,4 @@
-import type { Session } from "@snow/shared";
+import type { Session } from "@slate/shared";
 import { roundName, stepName, toMap } from "./plan.ts";
 
 /** How big a block can be for this many steps to stay readable. */

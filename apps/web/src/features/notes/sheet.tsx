@@ -1,5 +1,5 @@
 import { memo } from "react";
-import type { NoteBlock, NoteSection } from "@snow/shared";
+import type { NoteBlock, NoteSection } from "@slate/shared";
 import { Inline, Prose } from "../../ui/index.tsx";
 import { Rate } from "../../ui/rate/index.tsx";
 import { OutsideLink } from "../../ui/outside-link.tsx";

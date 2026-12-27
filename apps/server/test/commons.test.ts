@@ -22,7 +22,7 @@ it("takes the best match that has a licence, with its credit in plain words", as
   const { found, asked } = await search([page(3, "Third"), page(2, "Second"), page(1, "First", { extmetadata: {} })]);
   expect(found).toEqual({ url: "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Second.jpg/960px-Second.jpg", credit: "Ada & Co, CC BY-SA 4.0, Wikimedia Commons", creditUrl: "https://commons.wikimedia.org/wiki/File:Second.jpg" });
   expect(asked.url.searchParams.get("gsrsearch")).toBe("filetype:bitmap|drawing network switch");
-  expect(asked.headers.get("user-agent")).toBe("Snow-Study/0.1");
+  expect(asked.headers.get("user-agent")).toBe("Slate/0.1");
 });
 it("never points a picture or a link anywhere else", async () => {
   expect((await search([page(1, "A", { thumburl: "https://elsewhere.example/a.jpg" }), page(2, "B", { descriptionurl: "javascript:alert(1)" })])).found).toBeUndefined();

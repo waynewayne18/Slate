@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { inUse, type Attempt, type OpenQuestion } from "@snow/shared";
+import { inUse, type Attempt, type OpenQuestion } from "@slate/shared";
 import { useApi } from "../../app/api-context.tsx";
 import { useLoad } from "../../app/use-load.ts";
 import { useRewrites } from "../../app/use-rewrites.ts";

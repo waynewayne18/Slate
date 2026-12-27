@@ -1,5 +1,5 @@
 import { join } from "node:path";
-import { SnowError } from "@snow/shared";
+import { SlateError } from "@slate/shared";
 import type { Connection, Secrets } from "../connection.ts";
 import { SignIns } from "../sign-ins.ts";
 import { within } from "../within.ts";
@@ -23,10 +23,10 @@ export interface CopilotOptions {
 }
 
 /** What the student may use at the moment, or why they can't. */
-interface Access { models: CopilotModel[]; trouble?: SnowError; until: number }
-const none = (trouble: SnowError): Access => ({ models: [], trouble, until: 0 });
+interface Access { models: CopilotModel[]; trouble?: SlateError; until: number }
+const none = (trouble: SlateError): Access => ({ models: [], trouble, until: 0 });
 
-/** A copy of Snow Study can leave GitHub's program out, because it is large. */
+/** A copy of Slate can leave GitHub's program out, because it is large. */
 export const copilotIncluded = () => findRuntime() !== undefined;
 
 /** The student's own GitHub Copilot plan, through the SDK that GitHub makes for other apps: https://docs.github.com/en/copilot/how-tos/copilot-sdk */
@@ -52,15 +52,15 @@ export function copilotConnection({ secrets, data, env = process.env, waitMs = 1
     const { rpc } = await runtime.use();
     const [account] = await rpc.account.list();
     if (!account || account.health === "error") { await ended(); return none(new SignedOut()); }
-    if (account.health === "unavailable") return none(new SnowError("This GitHub account can't use Copilot. Turn it on at github.com/settings/copilot, or sign out and use another account.", "auth"));
+    if (account.health === "unavailable") return none(new SlateError("This GitHub account can't use Copilot. Turn it on at github.com/settings/copilot, or sign out and use another account.", "auth"));
     if (account.health === "warning") return none(unanswered());
     const models = (await rpc.models.list({})).models.filter(({ policy }) => !policy || policy.state === "enabled");
-    return models.length ? { models, until: Date.now() + MODELS_LAST_MS } : none(new SnowError("GitHub lists no models for your Copilot plan. Check it at github.com/settings/copilot.", "auth"));
+    return models.length ? { models, until: Date.now() + MODELS_LAST_MS } : none(new SlateError("GitHub lists no models for your Copilot plan. Check it at github.com/settings/copilot.", "auth"));
   };
   /** Trouble isn't kept, because it may have passed. */
   const currentAccess = async () => {
     if (Date.now() < access.until) return access;
-    looking ??= look().catch((error: unknown) => none(error instanceof SnowError ? error : unanswered()))
+    looking ??= look().catch((error: unknown) => none(error instanceof SlateError ? error : unanswered()))
       .then((found) => (access = found)).finally(() => { looking = undefined; });
     return looking;
   };
@@ -73,14 +73,14 @@ export function copilotConnection({ secrets, data, env = process.env, waitMs = 1
       // Signing out stops the program, and everything that was waiting for it fails.
       if (!(await login())) throw new SignedOut();
       // What the runtime says about other faults can quote GitHub's servers, so it isn't passed on.
-      throw error instanceof SnowError ? error : unanswered();
+      throw error instanceof SlateError ? error : unanswered();
     }
   };
 
   const signIns = new SignIns(async () => {
     const failed = async (error: unknown): Promise<never> => {
       await forget();
-      throw error instanceof SnowError ? error : new SnowError("GitHub didn't finish the sign-in, so nothing was connected. Check at github.com/settings/copilot that you have Copilot, then try again.", "auth");
+      throw error instanceof SlateError ? error : new SlateError("GitHub didn't finish the sign-in, so nothing was connected. Check at github.com/settings/copilot that you have Copilot, then try again.", "auth");
     };
     await forget();
     try {
@@ -101,7 +101,7 @@ export function copilotConnection({ secrets, data, env = process.env, waitMs = 1
       const name = await login().catch(() => undefined);
       return {
         id: "copilot", name: "GitHub Copilot", setup: "sign-in", ready: Boolean(name) && trouble?.kind !== "auth", waiting,
-        about: "Uses your GitHub Copilot plan, including the free ones. What Snow Study asks counts towards your monthly allowance, which is small on the free plans, and GitHub may train AI on it unless you turn that off in your Copilot settings. GitHub's page asks you to let in GitHub Copilot CLI, the program Snow Study uses, with wide access to your account. Snow Study uses it only for Copilot and keeps the sign-in on this computer. Snow Study isn't made or endorsed by GitHub.",
+        about: "Uses your GitHub Copilot plan, including the free ones. What Slate asks counts towards your monthly allowance, which is small on the free plans, and GitHub may train AI on it unless you turn that off in your Copilot settings. GitHub's page asks you to let in GitHub Copilot CLI, the program Slate uses, with wide access to your account. Slate uses it only for Copilot and keeps the sign-in on this computer. Slate isn't made or endorsed by GitHub.",
         plan: { name: "GitHub Copilot plan", usageUrl: "https://github.com/settings/copilot" },
         help: { label: "Get Copilot free as a student", url: "https://docs.github.com/en/copilot/how-tos/copilot-on-github/set-up-copilot/enable-copilot/set-up-for-students" },
         detail: waiting ? "Finish signing in on the page that opened in your browser. When it tells you to go back to your terminal, come back here."
@@ -121,7 +121,7 @@ export function copilotConnection({ secrets, data, env = process.env, waitMs = 1
       const { models, trouble } = await currentAccess();
       if (trouble) throw trouble;
       const model = id ? models.find((m) => m.id === id) : models[0];
-      if (!model) throw new SnowError("That model isn't on your Copilot plan any more. Choose another in Settings.", "missing");
+      if (!model) throw new SlateError("That model isn't on your Copilot plan any more. Choose another in Settings.", "missing");
       return new CopilotProvider(converse, model);
     },
     close: async () => { await signIns.stop(); await runtime.stop(); },

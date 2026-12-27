@@ -1,4 +1,4 @@
-import type { Doubt } from "@snow/shared";
+import type { Doubt } from "@slate/shared";
 import type { AiProvider } from "../ports.ts";
 import type { TopicStore } from "../storage/topic-store.ts";
 import * as prompts from "./prompts.ts";

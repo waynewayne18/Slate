@@ -1,4 +1,4 @@
-import type { FileData } from "@snow/shared";
+import type { FileData } from "@slate/shared";
 
 /** Hands a file to the browser as a download. */
 export function saveFile({ name, type, data }: FileData): void {

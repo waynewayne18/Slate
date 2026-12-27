@@ -1,9 +1,9 @@
 import type { CopilotClient } from "@microsoft/copilot-sdk";
-import { SnowError } from "@snow/shared";
+import { SlateError } from "@slate/shared";
 import type { SignIn } from "../sign-ins.ts";
 
 /**
- * Signs in with the runtime's own registration at GitHub, so Snow Study needs none:
+ * Signs in with the runtime's own registration at GitHub, so Slate needs none:
  * https://docs.github.com/en/copilot/how-tos/copilot-sdk/auth/authenticate
  * The runtime waits for the browser to come back, checks the reply and keeps the token itself.
  */
@@ -17,5 +17,5 @@ export async function startSignIn({ rpc: { account: { authenticate } } }: Copilo
     if (end.kind !== "completed") throw new Error("Nobody was signed in.");
     await save(end.account.login);
   };
-  return { url: page.url, finished: finish(), cancel: (why) => reject(new SnowError(why, "auth")) };
+  return { url: page.url, finished: finish(), cancel: (why) => reject(new SlateError(why, "auth")) };
 }

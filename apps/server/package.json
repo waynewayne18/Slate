@@ -1,5 +1,5 @@
 {
-  "name": "@snow/server",
+  "name": "@slate/server",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -12,8 +12,8 @@
     "@anthropic-ai/sdk": "^1.25.0",
     "@fastify/static": "^11.0.0",
     "@microsoft/copilot-sdk": "^2.0.16",
-    "@snow/core": "*",
-    "@snow/shared": "*",
+    "@slate/core": "*",
+    "@slate/shared": "*",
     "bidi-js": "^1.1.0",
     "fastify": "^5.12.10",
     "fflate": "^0.8.4",

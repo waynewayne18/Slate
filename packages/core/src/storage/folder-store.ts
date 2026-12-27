@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { Folder, SnowError } from "@snow/shared";
+import { Folder, SlateError } from "@slate/shared";
 import { uniqueId } from "../names.ts";
 import type { Files } from "../ports.ts";
 import { JsonFiles } from "./json-files.ts";
@@ -33,5 +33,5 @@ export class FolderStore {
 }
 
 function refuseSecond(folders: readonly Folder[], name: string): void {
-  if (byName(folders, name)) throw new SnowError(`You already have a folder called ${name}.`, "invalid");
+  if (byName(folders, name)) throw new SlateError(`You already have a folder called ${name}.`, "invalid");
 }

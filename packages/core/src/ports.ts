@@ -1,4 +1,4 @@
-import type { ConnectionInfo, Figure, FileData, NoteSection, Release } from "@snow/shared";
+import type { ConnectionInfo, Figure, FileData, NoteSection, Release } from "@slate/shared";
 import type { z } from "zod";
 
 /** What the core needs from outside. Each app supplies its own, so nothing in here knows about disks, networks or AI companies. */
@@ -23,7 +23,7 @@ export interface AiRequest {
   material?: string;
   prompt: string;
   effort?: "low" | "medium" | "high";
-  /** The student's snow.md goes along with it. The core adds that itself, so a provider never sees this. */
+  /** The student's slate.md goes along with it. The core adds that itself, so a provider never sees this. */
   customisable?: boolean;
 }
 export interface TextRequest extends AiRequest {
@@ -42,7 +42,7 @@ export interface AiProvider {
 }
 export type GetProvider = () => Promise<AiProvider>;
 
-/** The ways this copy of Snow Study can reach an AI. */
+/** The ways this copy of Slate can reach an AI. */
 export interface Connections {
   list(): Promise<ConnectionInfo[]>;
   connect(id: string, key?: string): Promise<{ url?: string }>;
@@ -56,6 +56,6 @@ export type FindImage = (phrase: string) => Promise<FoundImage | undefined>;
 
 /** Turns an uploaded file into text, and says what kind of file it is, going by what is in it. Pictures need an AI. */
 export type ReadUpload = (file: FileData, getProvider: GetProvider) => Promise<{ text: string; type: string }>;
-/** The version of Snow Study that was published last. */
+/** The version of Slate that was published last. */
 export type FindRelease = () => Promise<Release | undefined>;
 export type MakePdf = (title: string, notes: NoteSection[]) => Promise<Uint8Array>;

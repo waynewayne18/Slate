@@ -1,5 +1,5 @@
 import { memo, useCallback, useEffect, useId, useRef, useState } from "react";
-import type { OpenQuestion } from "@snow/shared";
+import type { OpenQuestion } from "@slate/shared";
 import { formatCount } from "../../app/format.ts";
 import { useStored } from "../../app/use-kept.ts";
 import { Button, Loading } from "../../ui/index.tsx";
@@ -12,7 +12,7 @@ import { HandInCheck } from "./hand-in-check.tsx";
 import { QuestionList } from "./list.tsx";
 import { flagsKey, NO_FLAGS, placeKey, questionsOn, type Sitting, type SittingActions } from "./use-sitting.ts";
 
-const SAVING = { saved: "Saved", saving: "Saving", retrying: "Not saved yet. Snow Study keeps trying, and your answers stay here." };
+const SAVING = { saved: "Saved", saving: "Saving", retrying: "Not saved yet. Slate keeps trying, and your answers stay here." };
 
 /** Every question on one page, answered in any order. */
 export function Paper({ topic, reload, questions, sitting, test }: TabProps & { questions: readonly OpenQuestion[]; sitting: Sitting; test: SittingActions }) {

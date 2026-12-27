@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { Attempt, BuildStatus, Card, ChatMessage, NoteSection, Outline, Question, Session, SnowError, Source, StudyTime, Topic, type FileData, type TopicChange } from "@snow/shared";
+import { Attempt, BuildStatus, Card, ChatMessage, NoteSection, Outline, Question, Session, SlateError, Source, StudyTime, Topic, type FileData, type TopicChange } from "@slate/shared";
 import { InOrder } from "../in-order.ts";
 import { nameKey, uniqueId } from "../names.ts";
 import type { Files } from "../ports.ts";
@@ -14,7 +14,7 @@ import { JsonFiles } from "./json-files.ts";
 export class TopicStore {
   private readonly json: JsonFiles;
   private readonly making = new InOrder();
-  /** The ids of topics deleted since Snow Study started. A screen can still hold one, and a mark can still be on its way to it. */
+  /** The ids of topics deleted since Slate started. A screen can still hold one, and a mark can still be on its way to it. */
   private readonly gone = new Set<string>();
   constructor(private readonly files: Files, private readonly now = () => Date.now()) { this.json = new JsonFiles(files); }
 
@@ -33,7 +33,7 @@ export class TopicStore {
   }
   changeTopic(id: string, change: TopicChange): Promise<Topic> {
     return this.json.change(Topic, `topics/${id}/topic.json`, (old) => {
-      if (!old) throw new SnowError("That topic doesn't exist.", "missing");
+      if (!old) throw new SlateError("That topic doesn't exist.", "missing");
       const { purpose, folder, ...rest } = { ...old, ...change };
       return { ...rest, ...(purpose ? { purpose } : {}), ...(folder ? { folder } : {}) };
     });

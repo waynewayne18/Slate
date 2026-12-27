@@ -23,7 +23,7 @@ const NOTHING: Played = { day: "", seconds: 0 };
 /** Today's time for minigames, on this computer. It is undefined until the study times are in. */
 export function useAllowance() {
   const api = useApi(), { clock, saves } = useClock(), [played, setPlayed] = useStored("games/played", NOTHING);
-  // Snow Study can stay open past midnight.
+  // Slate can stay open past midnight.
   const [now, setNow] = useState(() => new Date()), day = now.toDateString();
   useRepeat(useCallback(() => setNow(new Date()), []), 60_000, true);
   // Studying counts in whichever topic it was.

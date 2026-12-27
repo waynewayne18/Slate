@@ -1,5 +1,5 @@
-import { SnowError, type FileData } from "@snow/shared";
-import type { GetProvider, ImageInput, ReadUpload } from "@snow/core";
+import { SlateError, type FileData } from "@slate/shared";
+import type { GetProvider, ImageInput, ReadUpload } from "@slate/core";
 import { readNotebook, readText } from "./plain-text.ts";
 import { readDocument } from "./read-document.ts";
 
@@ -11,13 +11,13 @@ const MOST_PICTURE = 7 * 1024 ** 2;
 /** For what a browser can't show. */
 const OTHER = "application/octet-stream";
 
-const invalid = (message: string) => new SnowError(message, "invalid");
+const invalid = (message: string) => new SlateError(message, "invalid");
 /** By the messages that `readDocument` fails with. */
 const problems: Record<string, string> = {
   "locked": "This file is locked with a password. Save a copy without one, then add that.",
   "too big": "There's too much in this file to read. Split it into smaller ones, then add those.",
   "too slow": "This file took too long to read. Split it into smaller ones, then add those.",
-  "other kind": "Snow Study can't read this kind of file. If you can save it as a PDF, add that instead.",
+  "other kind": "Slate can't read this kind of file. If you can save it as a PDF, add that instead.",
 };
 
 /** Turns an uploaded file into text. What is in it decides how it is read, because a name can be wrong. */

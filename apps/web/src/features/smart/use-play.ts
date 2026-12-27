@@ -1,4 +1,4 @@
-import { SnowError, type Attempt, type Session, type SessionOptions } from "@snow/shared";
+import { SlateError, type Attempt, type Session, type SessionOptions } from "@slate/shared";
 import { useApi } from "../../app/api-context.tsx";
 import { useSettings } from "../../app/settings.tsx";
 import { useKept } from "../../app/use-kept.ts";
@@ -41,7 +41,7 @@ export function usePlay(topic: string) {
   const run = async (from: Shown, work: () => Promise<Shown>) => {
     setPlay({ ...from, busy: true, problem: undefined });
     try { show(await work()); } catch (error) {
-      const now = error instanceof SnowError && error.kind === "conflict" ? await catchUp(from.session).catch(() => undefined) : undefined;
+      const now = error instanceof SlateError && error.kind === "conflict" ? await catchUp(from.session).catch(() => undefined) : undefined;
       if (now) show(now); else setPlay({ ...from, busy: false, problem: problemOf(error) });
     }
   };

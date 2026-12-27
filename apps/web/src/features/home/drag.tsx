@@ -1,7 +1,7 @@
 import { useState, type DragEvent, type ReactNode } from "react";
 
 /** Marks a topic that is being dragged, so that nothing else can be dropped on a folder. */
-const TOPIC = "application/x-snow-topic";
+const TOPIC = "application/x-slate-topic";
 
 export function startDrag(e: DragEvent, topic: string): void {
   e.dataTransfer.setData(TOPIC, topic);

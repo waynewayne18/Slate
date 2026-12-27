@@ -1,4 +1,4 @@
-import { seeded } from "@snow/engine";
+import { seeded } from "@slate/engine";
 import { describe, expect, it } from "vitest";
 import { allowance } from "../src/features/games/allowance.ts";
 import { dinosaur } from "../src/features/games/dinosaur.ts";

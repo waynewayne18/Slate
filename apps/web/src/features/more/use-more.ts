@@ -1,4 +1,4 @@
-import type { More, TopicDetail } from "@snow/shared";
+import type { More, TopicDetail } from "@slate/shared";
 import { useApi } from "../../app/api-context.tsx";
 import { problemOf, type Problem } from "../../app/problem.ts";
 import { useKept } from "../../app/use-kept.ts";

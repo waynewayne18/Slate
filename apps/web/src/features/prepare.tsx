@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { TopicDetail } from "@snow/shared";
+import type { TopicDetail } from "@slate/shared";
 import { useApi } from "../app/api-context.tsx";
 import { Link, type Place } from "../app/router.tsx";
 import { useAi } from "../app/use-ai.ts";
@@ -15,7 +15,7 @@ export function usePrepare({ topic, reload }: TabProps): { why: string; actions:
   const api = useApi(), { ai, missing } = useAi();
   const start = useAction(async () => { await api.build(topic.id); reload(); });
   const settings: Place = { screen: "topic", topic: topic.id, tab: "settings" };
-  if (missing) return { missing, why: "Snow Study needs an AI to turn this material into questions.", actions: <Link className="btn primary" to={settings}>Connect an AI</Link> };
+  if (missing) return { missing, why: "Slate needs an AI to turn this material into questions.", actions: <Link className="btn primary" to={settings}>Connect an AI</Link> };
 
   const { state, error, kind } = topic.build, failed = state === "failed";
   const why = start.error ?? (failed ? error : undefined) ?? "This material hasn't been turned into questions yet.";

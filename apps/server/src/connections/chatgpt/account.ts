@@ -1,12 +1,12 @@
 import { randomUUID } from "node:crypto";
-import { SnowError } from "@snow/shared";
+import { SlateError } from "@slate/shared";
 import { z } from "zod";
 import type { Secrets } from "../connection.ts";
 import { oneAtATime } from "../in-turn.ts";
 import { requestTokens, revoke, SignInRefused, type OpenAi } from "./oauth.ts";
 
 const Saved = z.object({
-  /** The ID OpenAI gave this copy of Snow Study for this account. */
+  /** The ID OpenAI gave this copy of Slate for this account. */
   clientId: z.string(),
   /** Tells OpenAI who is coming back, so that the student needn't choose an account again. */
   idToken: z.string(),
@@ -24,7 +24,7 @@ const OVER = ["invalid_grant", "invalid_refresh_token", "token_expired", "refres
 /** OpenAI no longer knows this client, so the next sign-in has to register again. */
 const CLIENT_GONE = ["invalid_client", "unauthorized_client"];
 
-export const signInAgain = () => new SnowError("You're signed out of ChatGPT. Sign in again in Settings.", "auth");
+export const signInAgain = () => new SlateError("You're signed out of ChatGPT. Sign in again in Settings.", "auth");
 
 /** The student's ChatGPT sign-in, kept in `Secrets`. */
 export class ChatGptAccount {
@@ -38,7 +38,7 @@ export class ChatGptAccount {
     try { return Saved.parse(JSON.parse(text)); } catch { return undefined; }
   }
 
-  /** Stands for this copy of Snow Study and says nothing about the student. It is made once and outlives every sign-in. */
+  /** Stands for this copy of Slate and says nothing about the student. It is made once and outlives every sign-in. */
   async hostId(): Promise<string> {
     const known = await this.secrets.get(HOST);
     if (known) return known;
@@ -70,7 +70,7 @@ export class ChatGptAccount {
         if (!(error instanceof SignInRefused)) throw error;
         if (CLIENT_GONE.includes(error.code)) await this.write(undefined);
         else if (OVER.includes(error.code)) await this.write({ ...account, tokens: undefined });
-        else throw new SnowError("ChatGPT couldn't renew your sign-in just now. Try again in a few minutes.", "unavailable");
+        else throw new SlateError("ChatGPT couldn't renew your sign-in just now. Try again in a few minutes.", "unavailable");
         throw signInAgain();
       }
     });

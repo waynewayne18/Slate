@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, type ReactNode } from "react";
-import type { Attempt, OpenQuestion, PointResult } from "@snow/shared";
+import type { Attempt, OpenQuestion, PointResult } from "@slate/shared";
 import { Creature, Hearts, Icon, Prose } from "../index.tsx";
 import { Rate } from "../rate/index.tsx";
 import { letter } from "./answer.tsx";

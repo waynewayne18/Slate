@@ -1,4 +1,4 @@
-import type { Folder, TopicSummary } from "@snow/shared";
+import type { Folder, TopicSummary } from "@slate/shared";
 
 /** Every folder with the topics in it, and the topics that are in none. */
 export const byFolder = (topics: readonly TopicSummary[], folders: readonly Folder[]) => ({

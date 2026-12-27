@@ -1,6 +1,6 @@
 const THIS_COMPUTER = new Set(["127.0.0.1", "localhost", "[::1]"]);
 
-/** The only page the window may show is Snow Study's own. Another path on the same server would leave the person on a bare reply. */
+/** The only page the window may show is Slate's own. Another path on the same server would leave the person on a bare reply. */
 export function isHome(home: string, address: string): boolean {
   if (!URL.canParse(address)) return false;
   const url = new URL(address);

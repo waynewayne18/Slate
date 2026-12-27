@@ -1,11 +1,11 @@
-import type { StudyTime } from "@snow/shared";
+import type { StudyTime } from "@slate/shared";
 
-/** Nothing touched in Snow Study for this long counts as being away. */
+/** Nothing touched in Slate for this long counts as being away. */
 export const AWAY_MS = 5 * 60_000;
-/** A window that is hidden still gets a turn every minute. A longer silence means that Snow Study was closed or the computer slept. */
+/** A window that is hidden still gets a turn every minute. A longer silence means that Slate was closed or the computer slept. */
 const GAP_MS = 3 * 60_000;
 
-/** hand: the student paused it. away: nobody was there. closed: Snow Study wasn't open. time-up: the timer reached its end. finished: the student ended it. */
+/** hand: the student paused it. away: nobody was there. closed: Slate wasn't open. time-up: the timer reached its end. finished: the student ended it. */
 export type Stop = "hand" | "away" | "closed" | "time-up" | "finished";
 /** A timer or stopwatch that has been started. All times are in milliseconds, as from `Date.now()`. */
 export interface Clock {

@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import type { Coverage } from "@snow/shared";
+import type { Coverage } from "@slate/shared";
 import { capital, colorNames } from "../../app/color-names.ts";
 import { Link } from "../../app/router.tsx";
 import { useSettings } from "../../app/settings.tsx";
@@ -10,7 +10,7 @@ import { Discs } from "../../ui/index.tsx";
 /** In cells. Side by side, the discs keep a small gap, so that nothing covered doesn't look like a little. */
 const RADIUS = 26, GAP = 2, COLUMNS = 4 * RADIUS + GAP + 2, ROWS = 2 * RADIUS + 2, LARGEST_CELL = 4;
 
-/** Snow Study's picture with its meaning: one disc is the material, the other is the student, and they share what has been covered. */
+/** Slate's picture with its meaning: one disc is the material, the other is the student, and they share what has been covered. */
 export function Covered({ topic, coverage: { covered, total } }: { topic: string; coverage: Coverage }) {
   const share = covered / total, { learned, ahead } = colorNames(useSettings().settings.colors);
   // It starts from the last visit, so what moves is what has been covered since.

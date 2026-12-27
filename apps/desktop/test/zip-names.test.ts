@@ -1,4 +1,4 @@
-import { zipEnding } from "@snow/server/src/updates/github.ts";
+import { zipEnding } from "@slate/server/src/updates/github.ts";
 import { expect, it } from "vitest";
 import { zipFor } from "../scripts/paths.ts";
 

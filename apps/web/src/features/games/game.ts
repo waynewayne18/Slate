@@ -1,4 +1,4 @@
-import type { Random } from "@snow/engine";
+import type { Random } from "@slate/engine";
 import type { Standing } from "./banter.ts";
 
 export type Key = "up" | "down" | "left" | "right" | "go";

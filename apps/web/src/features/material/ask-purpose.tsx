@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import type { Doubt } from "@snow/shared";
+import type { Doubt } from "@slate/shared";
 import { Button, Dialog } from "../../ui/index.tsx";
 import { LONGEST_PURPOSE } from "./names.ts";
 

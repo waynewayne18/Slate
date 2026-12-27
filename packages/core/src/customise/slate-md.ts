@@ -1,4 +1,4 @@
-import { SNOW_MD_MAX, type SnowMd } from "@snow/shared";
+import { SLATE_MD_MAX, type SlateMd } from "@slate/shared";
 import { z } from "zod";
 import { InOrder } from "../in-order.ts";
 import type { AiProvider, AiRequest, Files, GetProvider } from "../ports.ts";
@@ -7,25 +7,23 @@ import { check, isTrick, limit, visible } from "./check.ts";
 import type { Temper } from "../perry/temper.ts";
 
 /** What the student wrote last. It is a plain file, so it can be opened and copied like any other. */
-const TEXT = "snow.md";
-/** What both files were called when Snow Study was called Slate. They are read until there are new ones. */
-const EARLIER = { text: "slate.md", passed: "slate-md.json" };
+const TEXT = "slate.md";
 /** What passed the check. Only this ever reaches a prompt, so a change to the file itself does nothing until it has been checked too. */
-const PASSED = "snow-md.json", Passed = z.object({ inUse: z.string() });
+const PASSED = "slate-md.json", Passed = z.object({ inUse: z.string() });
 
 /** The student's own instructions for the AI, for all topics. */
-export class SnowMdFile {
+export class SlateMdFile {
   private readonly json: JsonFiles;
   private readonly saving = new InOrder();
   constructor(private readonly files: Files, private readonly temper: Temper) { this.json = new JsonFiles(files); }
 
-  async get(): Promise<SnowMd> { return { text: (await this.files.read(TEXT)) ?? (await this.files.read(EARLIER.text)) ?? "", inUse: await this.inUse(), refused: [] }; }
-  async inUse(): Promise<string> { return ((await this.json.get(Passed, PASSED)) ?? (await this.json.get(Passed, EARLIER.passed)))?.inUse ?? ""; }
+  async get(): Promise<SlateMd> { return { text: (await this.files.read(TEXT)) ?? "", inUse: await this.inUse(), refused: [] }; }
+  async inUse(): Promise<string> { return (await this.json.get(Passed, PASSED))?.inUse ?? ""; }
 
   /** Keeps the text whatever happens, and puts it to use if it passes. Until then the last one that did stays in use. */
-  save(written: string, getProvider: GetProvider): Promise<SnowMd> {
+  save(written: string, getProvider: GetProvider): Promise<SlateMd> {
     return this.saving.run(TEXT, async () => {
-      const text = limit(visible(written), SNOW_MD_MAX, "snow.md");
+      const text = limit(visible(written), SLATE_MD_MAX, "slate.md");
       await this.files.write(TEXT, text);
       const before = await this.inUse();
       if (text === before) return { text, inUse: text, refused: [] };
@@ -37,7 +35,7 @@ export class SnowMdFile {
   }
 }
 
-/** Passes on the student's instructions with every request that they are meant for. They come after Snow Study's own rules, which win. */
+/** Passes on the student's instructions with every request that they are meant for. They come after Slate's own rules, which win. */
 export function following(ai: AiProvider, inUse: string): AiProvider {
   const add = <T extends AiRequest>({ customisable, ...request }: T) => ({ ...request, system: customisable && inUse.trim() ? `${request.system}\n\n${wishes(inUse)}` : request.system });
   return { ...(ai.atOnce ? { atOnce: ai.atOnce } : {}), generate: (request) => ai.generate({ ...add(request), schema: request.schema }), text: (request) => ai.text(add(request)) };

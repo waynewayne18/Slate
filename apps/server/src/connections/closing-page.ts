@@ -1,4 +1,4 @@
-/** What the browser shows when it comes back from a sign-in page. It only ever holds Snow Study's own words. */
+/** What the browser shows when it comes back from a sign-in page. It only ever holds Slate's own words. */
 export const closingPage = (title: string, text: string) => `<!doctype html>
 <html lang="en-GB">
 <meta charset="utf-8">

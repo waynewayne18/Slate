@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import type { FileData, Source } from "@snow/shared";
+import type { FileData, Source } from "@slate/shared";
 import { useApi } from "../../../app/api-context.tsx";
 import { saveFile } from "../../../app/save-file.ts";
 import { useAction, useLoad } from "../../../app/use-load.ts";
@@ -10,7 +10,7 @@ import "./reader.css";
 const PDF = "application/pdf";
 
 interface ReaderProps { topic: string; source: Source; /** The source has its file from now on. */ onKept: () => void; onClose: () => void }
-/** One piece of material, over the whole window. A PDF or a picture is shown as it is, and anything else as the words that Snow Study took from it. */
+/** One piece of material, over the whole window. A PDF or a picture is shown as it is, and anything else as the words that Slate took from it. */
 export function Reader({ topic, source, onKept, onClose }: ReaderProps) {
   const api = useApi(), { id, name, file: type } = source;
   const dialog = useRef<HTMLDialogElement>(null);
@@ -29,7 +29,7 @@ export function Reader({ topic, source, onKept, onClose }: ReaderProps) {
   </dialog>;
 }
 
-/** The library that draws a PDF is bigger than the rest of Snow Study, so it is only fetched for one. */
+/** The library that draws a PDF is bigger than the rest of Slate, so it is only fetched for one. */
 function Pdf({ load }: { load: () => Promise<FileData> }) {
   const both = useLoad(() => Promise.all([load(), import("./pdf.tsx")]), "pdf");
   return <Await load={both}>{([file, { PdfPages }]) => <PdfPages data={file.data} />}</Await>;
@@ -53,12 +53,12 @@ function Words({ topic, source, onKept }: Omit<ReaderProps, "onClose">) {
   const lost = !source.file && /\.pdf$/i.test(source.name);
   return <div className="reader-text" tabIndex={0} role="region" aria-label="Words in this material"><div>
     {lost && <div className="reader-lost notched">
-      <p>This was added before Snow Study kept whole files, so only its words are here. Choose the same file again to see its pages. Your questions and notes stay as they are.</p>
+      <p>This was added before Slate kept whole files, so only its words are here. Choose the same file again to see its pages. Your questions and notes stay as they are.</p>
       {keep.error && <p role="alert">{keep.error}</p>}
       <Button icon="upload" aria-disabled={keep.busy} onClick={() => picker.current!.click()}>Choose the file</Button>
       <input ref={picker} type="file" hidden accept=".pdf" onChange={(e) => { const [file] = e.target.files!; e.target.value = ""; if (file) void keep.run(file); }} />
     </div>}
-    {source.file === "application/octet-stream" && <p className="soft">These are the words Snow Study took from the file. To see its layout and pictures, download it.</p>}
+    {source.file === "application/octet-stream" && <p className="soft">These are the words Slate took from the file. To see its layout and pictures, download it.</p>}
     <Await load={text}>{(words) => <p className="reader-words" dir="auto">{words}</p>}</Await>
   </div></div>;
 }

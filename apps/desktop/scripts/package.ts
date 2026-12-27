@@ -9,7 +9,7 @@ import { checkContents } from "./check-contents.ts";
 import { addCopilot, COPILOT_FOLDER } from "./copilot.ts";
 import { appFolder, desktop, icons, licences, packagedApp, productName, repository, systemName, work, zipFor } from "./paths.ts";
 
-/** Makes release/Snow Study-<version>-<system>-<arch>.zip: one folder that opens without anything else being installed. */
+/** Makes release/Slate-<version>-<system>-<arch>.zip: one folder that opens without anything else being installed. */
 const { values } = parseArgs({ options: {
   platform: { type: "string", default: process.platform }, arch: { type: "string", default: process.arch },
   "claude-code": { type: "boolean", default: false },
@@ -25,7 +25,7 @@ const [packaged] = await packager({
   asar: { unpackDir: COPILOT_FOLDER },
   extraResource: licences,
   afterExtract: [keepEnglish],
-  appBundleId: "io.github.waynewayne18.snow-study", appCategoryType: "public.app-category.education", appCopyright: "Copyright (c) 2026 waynewayne18",
+  appBundleId: "io.github.waynewayne18.slate", appCategoryType: "public.app-category.education", appCopyright: "Copyright (c) 2026 waynewayne18",
   win32metadata: { CompanyName: productName },
 });
 if (!packaged) throw new Error("Nothing was packaged.");
@@ -43,14 +43,14 @@ await checkContents(folder, claudeCode);
 await makeZip(folder, zip);
 console.log(`${zip}  ${((await stat(zip)).size / 1e6).toFixed(0)} MB`);
 
-/** Snow Study's words are English, so Chromium's other languages only add weight. */
+/** Slate's words are English, so Chromium's other languages only add weight. */
 async function keepEnglish({ buildPath }: HookFunctionArgs): Promise<void> {
   const names = await readdir(buildPath, { recursive: true });
   const languages = names.filter((name) => /\.lproj$|[\\/]?locales[\\/].*\.pak$/.test(name) && !/^en[-_.]/.test(basename(name)));
   for (const name of languages) await rm(join(buildPath, name), { recursive: true, force: true });
 }
 
-/** Turns off the ways to make Snow Study run something other than Snow Study: https://www.electronjs.org/docs/latest/tutorial/fuses */
+/** Turns off the ways to make Slate run something other than Slate: https://www.electronjs.org/docs/latest/tutorial/fuses */
 async function setFuses(path: string): Promise<void> {
   await flipFuses(path, {
     version: FuseVersion.V1, strictlyRequireAllFuses: false,
@@ -70,7 +70,7 @@ function sign(app: string): void {
   execFileSync("codesign", ["--verify", "--deep", "--strict", app], { stdio: "inherit" });
 }
 
-/** The page on opening Snow Study for the first time, and the licences. */
+/** The page on opening Slate for the first time, and the licences. */
 async function addPapers(to: string): Promise<void> {
   const papers = join(to, "Licences");
   await mkdir(papers);

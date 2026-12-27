@@ -1,4 +1,4 @@
-import type { NoteBlock } from "@snow/shared";
+import type { NoteBlock } from "@slate/shared";
 import { PLAIN, sameWord } from "./marking.ts";
 import type { Sample, SampleCategory, SampleConcept } from "./sample.ts";
 

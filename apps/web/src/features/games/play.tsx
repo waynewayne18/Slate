@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react";
-import { TUTOR } from "@snow/shared";
+import { TUTOR } from "@slate/shared";
 import { digits } from "../../app/clock/clock.ts";
 import { formatDuration } from "../../app/format.ts";
 import { Link } from "../../app/router.tsx";

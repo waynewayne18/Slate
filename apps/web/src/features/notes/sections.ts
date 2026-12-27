@@ -1,4 +1,4 @@
-import type { NoteSection, Outline } from "@snow/shared";
+import type { NoteSection, Outline } from "@slate/shared";
 
 export interface WrittenSection { id: string; number: number; title: string; concepts: string[]; /** Missing until they are written. */ notes?: NoteSection }
 

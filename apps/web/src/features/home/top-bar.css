@@ -1,6 +1,5 @@
 .top-bar { display: flex; align-items: center; gap: 4px; min-height: 68px; padding: 12px clamp(12px, 4vw, 40px); }
 .top-bar-name { display: flex; align-items: center; gap: 12px; margin-right: auto; color: var(--ink); font: 400 var(--title)/1.15 var(--pixel); text-decoration: none; } .top-bar-name:hover { color: var(--ink); }
-.top-bar-words { display: grid; } .top-bar-words small { margin-top: 1px; color: var(--soft); font-size: var(--text); line-height: 1; letter-spacing: 0.06em; }
 /* It stays in sight while there is a clock in it. */
 .top-bar:has(.corner) { position: sticky; top: 0; z-index: 10; background: var(--ground); } .top-bar .corner { margin-left: 8px; }
 @media (max-width: 640px) { .top-bar:has(.corner) { flex-wrap: wrap; } .top-bar .corner { margin-left: auto; } }

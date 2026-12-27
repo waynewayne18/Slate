@@ -8,7 +8,7 @@ import { SecretsFile } from "../src/storage/secrets.ts";
 import { MemorySecrets } from "./memory-secrets.ts";
 
 let data: string, path: string;
-beforeEach(async () => { data = await mkdtemp(join(tmpdir(), "snow-secrets-")); path = join(data, "secrets.json"); });
+beforeEach(async () => { data = await mkdtemp(join(tmpdir(), "slate-secrets-")); path = join(data, "secrets.json"); });
 afterEach(async () => { await rm(data, { recursive: true, force: true }); });
 
 it("offers Claude Code only to someone who switched it on", async () => {

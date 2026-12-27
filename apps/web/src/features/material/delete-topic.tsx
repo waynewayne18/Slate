@@ -1,4 +1,4 @@
-import type { Topic } from "@snow/shared";
+import type { Topic } from "@slate/shared";
 import { useApi } from "../../app/api-context.tsx";
 import { useClock } from "../../app/clock/provider.tsx";
 import { useAction } from "../../app/use-load.ts";
@@ -14,7 +14,7 @@ export function DeleteTopic({ topic: { id, name }, onDeleted, onClose }: { topic
     onDeleted();
   });
   return <Dialog title={<>Delete <bdi>{name}</bdi>?</>} onClose={onClose}>{(close) => <>
-    <p>Its material, questions, flashcards, notes, marks, study time and chat move to the trash folder inside Snow Study's data folder. To get them back you would have to move them out of there yourself.</p>
+    <p>Its material, questions, flashcards, notes, marks, study time and chat move to the trash folder inside Slate's data folder. To get them back you would have to move them out of there yourself.</p>
     {remove.error && <p role="alert">{remove.error}</p>}
     {/* The first button gets the focus when this opens, so that is the harmless one. */}
     <div className="row"><Button onClick={close}>Keep it</Button><Button look="primary" aria-disabled={remove.busy} onClick={remove.run}>Delete it</Button></div>

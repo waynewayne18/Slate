@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { createSnow, MemoryFiles } from "@snow/core";
-import type { Api, Mood } from "@snow/shared";
+import { createSlate, MemoryFiles } from "@slate/core";
+import type { Api, Mood } from "@slate/shared";
 import { LINES } from "../src/perry/lines.ts";
 import { moodAt } from "../src/perry/mood.ts";
 import { FakeAi } from "./fake-ai.ts";
@@ -20,7 +20,7 @@ describe("Perry's mood", () => {
     expect(["glad", "sad"]).not.toContain(mood(9, 0.2));
     expect(mood(2, 1, 0)).not.toBe("glad");
   });
-  it("is cross with somebody who tries to break Snow Study, whatever else there is", () => {
+  it("is cross with somebody who tries to break Slate, whatever else there is", () => {
     expect(moodAt(NOW, [NOW - 9 * DAY], true).mood).toBe("cross");
   });
   it("comes and goes by itself, a bit less than half of the time, and stays the same for an hour or two", () => {
@@ -37,33 +37,33 @@ describe("Perry's mood", () => {
 });
 
 describe("Perry in the app", () => {
-  let ai: FakeAi, snow: Api, now: number, topic: string;
+  let ai: FakeAi, slate: Api, now: number, topic: string;
   beforeEach(async () => {
     ai = new FakeAi(); now = NOW;
-    snow = createSnow({
+    slate = createSlate({
       files: new MemoryFiles(), now: () => now, connections: { list: async () => [{ id: "a", name: "a", about: "", setup: "installed", ready: true, detail: "", models: [] }], connect: async () => ({}), disconnect: async () => {}, open: async () => ai },
       readUpload: async () => ({ text: "", type: "text/plain" }), makePdf: async () => new Uint8Array(), findImage: async () => undefined, findRelease: async () => undefined, version: "0.9.0",
     });
-    topic = (await snow.createTopic("Networks")).id;
+    topic = (await slate.createTopic("Networks")).id;
   });
   it("cheers up when a question is asked, and lets the AI know how it felt", async () => {
     now += 5 * DAY;
-    expect(await snow.perry()).toMatchObject({ mood: "sad", says: expect.stringContaining("5 days") });
-    await snow.ask(topic, "Why?");
+    expect(await slate.perry()).toMatchObject({ mood: "sad", says: expect.stringContaining("5 days") });
+    await slate.ask(topic, "Why?");
     expect(ai.calls.at(-1)!.system).toContain("You feel sad");
-    expect((await snow.perry()).mood).toBe("glad");
+    expect((await slate.perry()).mood).toBe("glad");
   });
   it("counts reading as studying", async () => {
     now += 5 * DAY;
-    await snow.noteReading();
-    expect((await snow.perry()).mood).toBe("glad");
+    await slate.noteReading();
+    expect((await slate.perry()).mood).toBe("glad");
     // The same sitting, not a new one.
-    now += HOUR / 2; await snow.noteReading();
-    expect((await snow.perry()).mood).toBe("glad");
+    now += HOUR / 2; await slate.noteReading();
+    expect((await slate.perry()).mood).toBe("glad");
   });
   it("counts time with the timer from its end", async () => {
     now += 5 * DAY;
-    await snow.saveStudyTime(topic, { id: "a", kind: "timer", startedAt: new Date(now - HOUR).toISOString(), seconds: 3600 });
-    expect((await snow.perry()).mood).toBe("glad");
+    await slate.saveStudyTime(topic, { id: "a", kind: "timer", startedAt: new Date(now - HOUR).toISOString(), seconds: 3600 });
+    expect((await slate.perry()).mood).toBe("glad");
   });
 });

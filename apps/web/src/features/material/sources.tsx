@@ -1,9 +1,9 @@
 import { useState } from "react";
-import type { TopicDetail } from "@snow/shared";
+import type { TopicDetail } from "@slate/shared";
 import { formatCount, formatDay } from "../../app/format.ts";
 import { Reader } from "./reader/index.tsx";
 
-/** Everything that was added to the topic. Each opens inside Snow Study. */
+/** Everything that was added to the topic. Each opens inside Slate. */
 export function Sources({ topic, reload }: { topic: TopicDetail; reload: () => void }) {
   const [open, setOpen] = useState<string>(), reading = topic.sources.find((s) => s.id === open);
   return <section className="stack">

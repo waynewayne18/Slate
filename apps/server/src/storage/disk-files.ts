@@ -1,7 +1,7 @@
 import { constants } from "node:fs";
 import { lstat, mkdir, open, readdir, readFile, realpath } from "node:fs/promises";
 import { dirname, join, relative, sep } from "node:path";
-import type { Files } from "@snow/core";
+import type { Files } from "@slate/core";
 import { errorCode, isTemp, move, replaceFile } from "./replace-file.ts";
 
 /** Starts with a letter or number of any alphabet, so "..", an absolute path, a hidden file and a NUL are all refused. */

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { StudyTime } from "@snow/shared";
+import type { StudyTime } from "@slate/shared";
 import { useApi } from "../../app/api-context.tsx";
 import { formatDay, formatDuration } from "../../app/format.ts";
 import { useAction } from "../../app/use-load.ts";

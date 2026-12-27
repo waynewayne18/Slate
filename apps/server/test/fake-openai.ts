@@ -57,7 +57,7 @@ export class FakeOpenAi {
   get address(): string { return `http://127.0.0.1:${(this.server.address() as AddressInfo).port}`; }
   get openAi(): OpenAi { return { auth: this.address, api: `${this.address}/v1` }; }
   get refreshes(): number { return this.exchanges.filter((e) => e.get("grant_type") === "refresh_token").length; }
-  /** The student removes Snow Study in ChatGPT's settings. */
+  /** The student removes Slate in ChatGPT's settings. */
   endSessions(): void { this.refreshTokens.clear(); this.accessTokens.clear(); }
   /** The access tokens stop working before their time, but the sign-in itself is fine. */
   dropAccess(): void { this.accessTokens.clear(); }

@@ -1,4 +1,4 @@
-import type { QuickfireFrom } from "@snow/shared";
+import type { QuickfireFrom } from "@slate/shared";
 import { useApi } from "../../app/api-context.tsx";
 import { Link } from "../../app/router.tsx";
 import { useLoad } from "../../app/use-load.ts";

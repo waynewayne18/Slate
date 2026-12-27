@@ -6,7 +6,7 @@
 
 ## Context
 
-The code should be as modular as possible, so that one part can change without breaking others. Snow Study also has to run in four places that have little in common: a desktop app, a server that is started by hand, a preview that is only a web page, and the tests.
+The code should be as modular as possible, so that one part can change without breaking others. Slate also has to run in four places that have little in common: a desktop app, a server that is started by hand, a preview that is only a web page, and the tests.
 
 ## Decision
 

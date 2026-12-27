@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Step } from "@snow/shared";
+import type { Step } from "@slate/shared";
 import { answeredIn, placeIn, roundName, stepName, stopsIn, toMap, wayOn, whyAsked } from "../src/features/smart/plan.ts";
 
 const card = (cycle: number): Step => ({ kind: "card", cycle, cardId: "c" });

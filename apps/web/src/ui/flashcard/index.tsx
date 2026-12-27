@@ -1,4 +1,4 @@
-import type { Card } from "@snow/shared";
+import type { Card } from "@slate/shared";
 import { Prose } from "../prose.tsx";
 import "./flashcard.css";
 

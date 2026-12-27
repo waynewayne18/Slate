@@ -8,7 +8,7 @@ const MOST_MEMORY_MB = 1024;
 const program = join(import.meta.dirname, `document-worker${extname(import.meta.filename)}`);
 
 /**
- * Reads a document in another thread. A big one doesn't hold up the rest of Snow Study, and one made to do harm runs into a limit.
+ * Reads a document in another thread. A big one doesn't hold up the rest of Slate, and one made to do harm runs into a limit.
  * An error's message is all that comes back out of a thread, so it says in a word or two what was wrong.
  */
 export const readDocument = (job: DocumentJob) => new Promise<string>((resolve, reject) => {

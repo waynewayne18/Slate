@@ -2,11 +2,11 @@ import { createHash } from "node:crypto";
 import { cp, rename, rm, stat } from "node:fs/promises";
 import { join } from "node:path";
 
-/** What Snow Study is called in the Microsoft Store. These come from Partner Center, under Product identity, and aren't secret. The Store refuses a package where they differ. */
+/** What Slate is called in the Microsoft Store. These come from Partner Center, under Product identity, and aren't secret. The Store refuses a package where they differ. */
 export const STORE = {
   /** The name that is reserved there. */
-  title: "Snow Study",
-  name: "WayneMT.SnowStudy",
+  title: "Slate Study",
+  name: "WayneMT.SlateStudy",
   publisher: "CN=20ADCBEB-5747-4821-B4B9-838102535A3E",
   publisherName: "WayneMT",
 } as const;
@@ -28,7 +28,7 @@ export const storeData = (localAppData: string) => join(localAppData, "Packages"
 export async function bringWork(from: string, to: string): Promise<void> {
   const exists = (path: string) => stat(path).then(() => true, () => false);
   if (await exists(to) || !(await exists(from))) return;
-  // Under another name until all of it is there, in case Snow Study is closed halfway.
+  // Under another name until all of it is there, in case Slate is closed halfway.
   const part = `${to}.part`;
   await rm(part, { recursive: true, force: true });
   await cp(from, part, { recursive: true });

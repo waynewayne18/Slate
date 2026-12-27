@@ -1,4 +1,4 @@
-import type { Random } from "@snow/engine";
+import type { Random } from "@slate/engine";
 import { BANTER, type Line } from "./banter-lines.ts";
 
 /** Both sides' points in a game against Perry, and how many win it. */

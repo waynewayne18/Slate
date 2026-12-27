@@ -1,5 +1,5 @@
 import type { z } from "zod";
-import type { AiProvider, AiRequest, TextRequest } from "@snow/core";
+import type { AiProvider, AiRequest, TextRequest } from "@slate/core";
 import { CheckReply } from "../src/customise/check.ts";
 import { PlanReply } from "../src/customise/plan.ts";
 import { ReviewReply } from "../src/content/review.ts";

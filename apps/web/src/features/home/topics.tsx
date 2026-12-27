@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { Folder, TopicSummary } from "@snow/shared";
+import type { Folder, TopicSummary } from "@slate/shared";
 import { useApi } from "../../app/api-context.tsx";
 import { byFolder } from "../../app/by-folder.ts";
 import { colorNames } from "../../app/color-names.ts";
@@ -52,9 +52,9 @@ export function Topics() {
   </section>;
 }
 
-/** snow.md is the same in every topic, so any of them will do. */
+/** slate.md is the same in every topic, so any of them will do. */
 function Hint({ topic }: { topic: TopicSummary | undefined }) {
-  return <p className="soft small">hint: check out {topic ? <Link to={{ screen: "topic", topic: topic.id, tab: "snow-md" }}>snow.md</Link> : "snow.md"}</p>;
+  return <p className="soft small">hint: check out {topic ? <Link to={{ screen: "topic", topic: topic.id, tab: "slate-md" }}>slate.md</Link> : "slate.md"}</p>;
 }
 
 /** Nothing to list yet, so this shows what will be here, with the creature of the topic that is being named above. */

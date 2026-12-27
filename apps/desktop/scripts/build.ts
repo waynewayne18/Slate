@@ -21,7 +21,7 @@ export async function build({ claudeCode }: BuildOptions): Promise<void> {
   await drawIcons(icons);
   await cp(join(icons, "icon.png"), join(appFolder, "icon.png"));
   await writeLicences(licences, packages);
-  await writeFile(join(appFolder, "package.json"), JSON.stringify({ name: "snow-study", productName, version, type: "module", main: "main.js" }));
+  await writeFile(join(appFolder, "package.json"), JSON.stringify({ name: "slate", productName, version, type: "module", main: "main.js" }));
 }
 
 /** The window's program, the server, and the server's reader of PDF and Office files. */
@@ -35,7 +35,7 @@ async function bundlePrograms(claudeCode: boolean): Promise<Licence[]> {
     // Older packages still call require, which a module doesn't have.
     banner: { js: 'import { createRequire as requireFrom } from "node:module"; const require = requireFrom(import.meta.url);' },
     plugins: [
-      // The Copilot SDK can load its runtime into this process with koffi. Snow Study runs it as a separate program instead.
+      // The Copilot SDK can load its runtime into this process with koffi. Slate runs it as a separate program instead.
       swap(/node_modules[\\/]koffi[\\/]/, "export default undefined;"),
       ...(claudeCode ? [] : [swap(/connections[\\/]claude-code[\\/]index\.ts$/, "export const claudeCodeConnection = undefined;")]),
     ],

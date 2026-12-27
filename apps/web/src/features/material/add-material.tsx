@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { uploadTypes, type Doubt } from "@snow/shared";
+import { uploadTypes, type Doubt } from "@slate/shared";
 import { useApi } from "../../app/api-context.tsx";
 import { formatBytes } from "../../app/format.ts";
 import { Link } from "../../app/router.tsx";

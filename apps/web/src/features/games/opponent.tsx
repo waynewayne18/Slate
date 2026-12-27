@@ -1,4 +1,4 @@
-import { TUTOR } from "@snow/shared";
+import { TUTOR } from "@slate/shared";
 import { Perry } from "../../ui/perry/index.tsx";
 import type { Line } from "./banter-lines.ts";
 

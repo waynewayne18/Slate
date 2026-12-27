@@ -1,4 +1,4 @@
-import { defaultSettings, Settings } from "@snow/shared";
+import { defaultSettings, Settings } from "@slate/shared";
 import type { Files } from "../ports.ts";
 import { JsonFiles } from "./json-files.ts";
 

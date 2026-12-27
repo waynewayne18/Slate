@@ -13,6 +13,6 @@ export const ErrorKind = z.enum([
 export type ErrorKind = z.infer<typeof ErrorKind>;
 
 /** Every failure the student should read about. Its message is shown as it is. Anything else thrown is a bug. */
-export class SnowError extends Error {
+export class SlateError extends Error {
   constructor(message: string, readonly kind: ErrorKind) { super(message); }
 }

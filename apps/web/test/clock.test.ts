@@ -27,7 +27,7 @@ describe("a timer", () => {
   it("runs on when nothing is touched, because the student may be reading on paper", () => {
     expect(run(timer(), 20 * MINUTE, nobody).stop).toBeUndefined();
   });
-  it("waits while Snow Study is closed or the computer sleeps", () => {
+  it("waits while Slate is closed or the computer sleeps", () => {
     const clock = look(run(timer(), 10 * MINUTE), START + 8 * 60 * MINUTE, 0, true);
     expect([clock.stop, studied(clock)]).toEqual(["closed", 10 * MINUTE]);
   });

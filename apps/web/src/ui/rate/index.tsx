@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { Rating } from "@snow/shared";
+import type { Rating } from "@slate/shared";
 import { useRatings, useSuggestion } from "../../app/ratings.tsx";
 import { Link, usePlace } from "../../app/router.tsx";
 import type { Problem } from "../../app/problem.ts";
@@ -28,6 +28,6 @@ export function Rate({ what, id, text, inList }: { what: Rating["what"]; id: str
       {what !== "notes" && <span className="soft small">You won't get this {name} again. Press the thumb once more to keep it.</span>}
     </div>}
     {problem && <p className="small" role="alert">{problem.message}</p>}
-    {rating && suggestion && place.screen === "topic" && <p className="small">Your agent has spotted a pattern in your ratings. <Link to={{ ...place, tab: "snow-md" }}>See its suggestion</Link></p>}
+    {rating && suggestion && place.screen === "topic" && <p className="small">Your agent has spotted a pattern in your ratings. <Link to={{ ...place, tab: "slate-md" }}>See its suggestion</Link></p>}
   </div>;
 }

@@ -1,4 +1,4 @@
-import type { Random } from "@snow/engine";
+import type { Random } from "@slate/engine";
 import { game, type Key } from "./game.ts";
 
 const CELL = 10, COLUMNS = 24, ROWS = 16;

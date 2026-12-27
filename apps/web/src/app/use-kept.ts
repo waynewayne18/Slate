@@ -1,7 +1,6 @@
 import { useCallback, useSyncExternalStore } from "react";
 
 export type Change<T> = (next: T | ((before: T) => T)) => void;
-/** From when Snow Study was called Slate. With another one, everybody would lose what is kept here. */
 const PREFIX = "slate/";
 const values = new Map<string, unknown>(), listeners = new Set<() => void>();
 const subscribe = (changed: () => void) => { listeners.add(changed); return () => { listeners.delete(changed); }; };
@@ -18,7 +17,7 @@ export function useKept<T>(key: string, initial: T): [T, Change<T>] {
   return [value, useCallback((next) => write(key, after(read(key, initial), next)), [key, initial])];
 }
 
-/** The same for plain data, and it is still there the next time Snow Study opens: what a student has typed or flagged but not sent. */
+/** The same for plain data, and it is still there the next time Slate opens: what a student has typed or flagged but not sent. */
 export function useStored<T>(key: string, initial: T): [T, Change<T>] {
   const value = useSyncExternalStore(subscribe, () => stored.get(key, initial));
   return [value, useCallback((next) => stored.set(key, after(stored.get(key, initial), next), initial), [key, initial])];

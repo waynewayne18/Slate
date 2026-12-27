@@ -2,7 +2,7 @@ import type { FastifyInstance } from "fastify";
 import { Refusal } from "./problems.ts";
 
 /** The header that brings the key. */
-export const KEY = "x-snow-key";
+export const KEY = "x-slate-key";
 
 const headers = {
   // The pictures are found on Wikimedia Commons. Nothing else comes from outside, and nothing is sent there.
@@ -12,19 +12,19 @@ const headers = {
 };
 
 /**
- * Lets only pages served from this computer use Snow Study, so that no other website can read notes or spend an AI plan.
+ * Lets only pages served from this computer use Slate, so that no other website can read notes or spend an AI plan.
  * - Host: another site can point its own name at this computer, and its pages then count as ours to a browser.
  * - Origin: a browser says which page sent a request.
- * - Content type: a browser asks first before it sends these types to another site, and Snow Study never agrees.
+ * - Content type: a browser asks first before it sends these types to another site, and Slate never agrees.
  * - Key: another person who is logged in to this computer can reach the address too, but doesn't know the key of the app's own window.
  */
 export function guard(app: FastifyInstance, key?: string): void {
   app.addHook("onRequest", async (request, reply) => {
     reply.headers(headers);
     const { host = "", origin, "content-type": type = "" } = request.headers;
-    if (!isHere(`http://${host}`) || (origin !== undefined && !isHere(origin))) throw new Refusal(403, "Snow Study only answers pages on this computer.");
-    if (key !== undefined && request.headers[KEY] !== key) throw new Refusal(403, "Snow Study only answers its own window.");
-    if (!["GET", "HEAD"].includes(request.method) && !/^application\/(json|octet-stream)\b/.test(type)) throw new Refusal(415, "Snow Study only takes JSON and files.");
+    if (!isHere(`http://${host}`) || (origin !== undefined && !isHere(origin))) throw new Refusal(403, "Slate only answers pages on this computer.");
+    if (key !== undefined && request.headers[KEY] !== key) throw new Refusal(403, "Slate only answers its own window.");
+    if (!["GET", "HEAD"].includes(request.method) && !/^application\/(json|octet-stream)\b/.test(type)) throw new Refusal(415, "Slate only takes JSON and files.");
   });
 }
 

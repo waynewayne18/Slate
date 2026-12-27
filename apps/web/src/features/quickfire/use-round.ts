@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent } from "react";
-import type { Attempt, OpenQuestion, QuickfireFrom } from "@snow/shared";
+import type { Attempt, OpenQuestion, QuickfireFrom } from "@slate/shared";
 import { useApi } from "../../app/api-context.tsx";
 import { problemOf, type Problem } from "../../app/problem.ts";
 import { useSettings } from "../../app/settings.tsx";
@@ -32,7 +32,7 @@ export function useRound(topic: string) {
     if (question) dropDraft(question.id);
     return question;
   };
-  /** The question that was on screen when Snow Study was closed, with what was typed. If there is none, a new one. */
+  /** The question that was on screen when Slate was closed, with what was typed. If there is none, a new one. */
   const resume = async () => {
     const id = stored.get(unanswered, "");
     return (id && (await api.questions(topic)).find((q) => q.id === id)) || fetchNext();

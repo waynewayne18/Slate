@@ -1,6 +1,6 @@
 import { useRef } from "react";
 import { flushSync } from "react-dom";
-import type { BuildStatus, Folder, TopicSummary } from "@snow/shared";
+import type { BuildStatus, Folder, TopicSummary } from "@slate/shared";
 import { isWaiting, usePrepare } from "../features/prepare.tsx";
 import { Settings } from "../features/settings/settings.tsx";
 import { tabs, type TabProps } from "../features/tabs.ts";
@@ -62,7 +62,7 @@ const Underway = ({ build: { step, done, total, secondsLeft } }: { build: BuildS
 
 /** Offers to prepare what isn't yet. When nothing is, the tab says so in its middle (see `NotReady`), except on the pages that work without any. */
 function Unprepared({ on, ...props }: TabProps & { on: string }) {
-  const { build, outline } = props.topic, works = ["material", "timer", "snow-md", "games", "settings"].includes(on);
+  const { build, outline } = props.topic, works = ["material", "timer", "slate-md", "games", "settings"].includes(on);
   if (build.state !== "failed" && (build.state === "running" || !isWaiting(props.topic))) return null;
   return (works || outline.categories.length > 0) && <Strip {...props} on={on} />;
 }

@@ -1,6 +1,6 @@
 /** GitHub sends people on from here if the repository gets another name. */
 export const SOURCE_PAGE = "https://github.com/waynewayne18/Slate";
-/** Where anyone can download Snow Study. */
+/** Where anyone can download Slate. */
 export const RELEASES_PAGE = `${SOURCE_PAGE}/releases`;
 export const PRIVACY_PAGE = `${SOURCE_PAGE}/blob/main/PRIVACY.md`;
 

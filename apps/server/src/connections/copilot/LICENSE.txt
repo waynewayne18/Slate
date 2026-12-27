@@ -1,7 +1,7 @@
 The files copilot-runtime (copilot-runtime.exe on Windows) and runtime.node are the
-GitHub Copilot runtime. GitHub made them, and Snow Study passes them on unchanged so
-that you can use your own Copilot plan. They keep their own licences, below. Snow
-Study's own licence doesn't cover them.
+GitHub Copilot runtime. GitHub made them, and Slate passes them on unchanged so that you
+can use your own Copilot plan. They keep their own licences, below. Slate's own licence
+doesn't cover them.
 
 --------------------------------------------------------------------------------
 

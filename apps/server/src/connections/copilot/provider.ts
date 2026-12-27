@@ -1,6 +1,6 @@
 import type { CopilotClient, CopilotSession, CreateSessionOptions, ErrorData } from "@microsoft/copilot-sdk";
-import type { AiProvider, AiRequest, TextRequest } from "@snow/core";
-import { SnowError } from "@snow/shared";
+import type { AiProvider, AiRequest, TextRequest } from "@slate/core";
+import { SlateError } from "@slate/shared";
 import type { z } from "zod";
 import { askForJson } from "../json-reply.ts";
 
@@ -10,7 +10,7 @@ export type CopilotModel = Awaited<ReturnType<CopilotClient["rpc"]["models"]["li
 export type Converse = <T>(options: CreateSessionOptions, talk: (session: CopilotSession) => Promise<T>) => Promise<T>;
 
 /** There is no sign-in, or GitHub no longer accepts it. */
-export class SignedOut extends SnowError {
+export class SignedOut extends SlateError {
   constructor() { super("You're signed out of GitHub Copilot. Sign in again in Settings.", "auth"); }
 }
 
@@ -26,11 +26,11 @@ export class CopilotProvider implements AiProvider {
   }
 
   async text({ system, material, prompt, effort, web, images = [], onText }: TextRequest): Promise<string> {
-    if (web) throw new SnowError("Snow Study can't search the web with GitHub Copilot. Choose another AI in Settings for that.", "unavailable");
+    if (web) throw new SlateError("Slate can't search the web with GitHub Copilot. Choose another AI in Settings for that.", "unavailable");
     // The runtime would leave the pictures out without a word. GitHub doesn't say what "Auto" can see, but it only picks models that suit the request.
-    if (images.length && !(this.model.capabilities.supports?.vision ?? this.model.id === "auto")) throw new SnowError("This model can't look at pictures. Choose another one in Settings.", "refused");
+    if (images.length && !(this.model.capabilities.supports?.vision ?? this.model.id === "auto")) throw new SlateError("This model can't look at pictures. Choose another one in Settings.", "refused");
     return this.converse({
-      model: this.model.id, clientName: "Snow Study",
+      model: this.model.id, clientName: "Slate",
       // The material comes first, because a start that Copilot has read before costs the student less. The rules after it say to treat it as data.
       systemMessage: { mode: "replace", content: material ? `${material}\n\n${system}` : system },
       ...(effort && this.model.supportedReasoningEfforts?.includes(effort) ? { inference: { reasoningEffort: effort } } : {}),
@@ -38,14 +38,14 @@ export class CopilotProvider implements AiProvider {
       events: { streaming: true },
       github: { telemetryEnabled: false },
       state: { infiniteSessions: { enabled: false } },
-      // Otherwise the runtime puts the time and other remarks around what Snow Study asks.
+      // Otherwise the runtime puts the time and other remarks around what Slate asks.
       hooks: { handlers: { onUserPromptTransformed: ({ prompt }) => ({ modifiedTransformedPrompt: prompt }) } },
     }, async (session) => {
       const reply = listen(session, onText);
       const attachments = images.map((i) => ({ type: "blob" as const, data: Buffer.from(i.data).toString("base64"), mimeType: i.mediaType }));
       await session.sendAndWait({ prompt, attachments }, LONGEST_MS).catch(() => { throw reply.tooLong ? tooMuch() : toError(reply.problem); });
       if (reply.declined) throw declined();
-      if (reply.cutOff) throw new SnowError("Copilot stopped before the end of its reply. Try again, or choose another model in Settings.", "output");
+      if (reply.cutOff) throw new SlateError("Copilot stopped before the end of its reply. Try again, or choose another model in Settings.", "output");
       return reply.text;
     });
   }
@@ -64,18 +64,18 @@ function listen(session: CopilotSession, onText?: (chunk: string) => void): Repl
   return reply;
 }
 
-export const unanswered = () => new SnowError("GitHub Copilot isn't answering. Check your internet connection, then try again in a few minutes.", "unavailable");
-const declined = () => new SnowError("Copilot declined to answer this.", "refused");
-const tooMuch = () => new SnowError("There is too much material for this model to read at once. Choose another model in Settings, or split the topic in two.", "invalid");
+export const unanswered = () => new SlateError("GitHub Copilot isn't answering. Check your internet connection, then try again in a few minutes.", "unavailable");
+const declined = () => new SlateError("Copilot declined to answer this.", "refused");
+const tooMuch = () => new SlateError("There is too much material for this model to read at once. Choose another model in Settings, or split the topic in two.", "invalid");
 
 /** Puts what went wrong in words for the student. The runtime's own message is left out, because it quotes what the server said. */
-function toError({ errorType, errorCode, statusCode }: Partial<ErrorData> = {}): SnowError {
+function toError({ errorType, errorCode, statusCode }: Partial<ErrorData> = {}): SlateError {
   if (statusCode === 401 || errorType === "authentication") return new SignedOut();
   if (errorCode === "static_context_blocked") return tooMuch();
   switch (errorType) {
-    case "authorization": return new SnowError("GitHub doesn't let this account use Copilot here. Check your plan at github.com/settings/copilot, or choose another AI in Settings.", "auth");
-    case "quota": case "session_limits": return new SnowError("Your Copilot plan's allowance is used up. See when it renews at github.com/settings/copilot, or choose another AI in Settings.", "limit");
-    case "rate_limit": return new SnowError("GitHub Copilot is getting too many requests at once. Wait a minute, then try again.", "limit");
+    case "authorization": return new SlateError("GitHub doesn't let this account use Copilot here. Check your plan at github.com/settings/copilot, or choose another AI in Settings.", "auth");
+    case "quota": case "session_limits": return new SlateError("Your Copilot plan's allowance is used up. See when it renews at github.com/settings/copilot, or choose another AI in Settings.", "limit");
+    case "rate_limit": return new SlateError("GitHub Copilot is getting too many requests at once. Wait a minute, then try again.", "limit");
     case "policy": return declined();
     case "context_limit": return tooMuch();
     default: return unanswered();

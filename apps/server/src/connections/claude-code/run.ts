@@ -4,7 +4,7 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
-import { SnowError } from "@snow/shared";
+import { SlateError } from "@slate/shared";
 import { z } from "zod";
 import { environment } from "./program.ts";
 
@@ -30,7 +30,7 @@ export interface Run {
 
 /** Asks Claude Code one thing. It gets an empty folder to work in, and the study material goes in through its standard input. */
 export async function runClaude({ program, args, system, content, stop, onText }: Run): Promise<Result> {
-  const cwd = await mkdtemp(join(tmpdir(), "snow-"));
+  const cwd = await mkdtemp(join(tmpdir(), "slate-"));
   try {
     // In a file, because every program on the computer can read another one's arguments.
     await writeFile(join(cwd, "system.txt"), system);
@@ -49,11 +49,11 @@ export async function runClaude({ program, args, system, content, stop, onText }
     child.stdin.on("error", () => { /* It stopped before it had read everything. What it printed says why. */ });
     child.stdin.end(`${JSON.stringify({ type: "user", message: { role: "user", content }, parent_tool_use_id: null })}\n`);
     const [[, killed]] = await Promise.all([once(child, "close"), read()]);
-    if (killed) throw new SnowError("Claude Code took too long and was stopped. Try again.", "unavailable");
-    if (!result) throw new SnowError(`Claude Code stopped before it answered. Run "claude update" in a terminal, then try again.${complaint.trim() && ` It said: ${complaint.trim()}`}`, "unavailable");
+    if (killed) throw new SlateError("Claude Code took too long and was stopped. Try again.", "unavailable");
+    if (!result) throw new SlateError(`Claude Code stopped before it answered. Run "claude update" in a terminal, then try again.${complaint.trim() && ` It said: ${complaint.trim()}`}`, "unavailable");
     return result;
   } catch (error) {
-    throw stop.aborted ? new SnowError("Snow Study closed before this finished.", "unavailable") : error;
+    throw stop.aborted ? new SlateError("Slate closed before this finished.", "unavailable") : error;
   } finally {
     await rm(cwd, { recursive: true, force: true, maxRetries: 3 });
   }

@@ -1,4 +1,4 @@
-import { CHANGE_MAX, maxUploadBytes, type Api, type FileData } from "@snow/shared";
+import { CHANGE_MAX, maxUploadBytes, type Api, type FileData } from "@slate/shared";
 import type { FastifyInstance, FastifyReply } from "fastify";
 import { z } from "zod";
 import { check, folderOf, Id, sourceOf, topicOf } from "./inputs.ts";
@@ -18,52 +18,52 @@ const wish = z.string().trim().min(1, "Say what should be different.").max(CHANG
 const Rewrite = z.object({ what: z.enum(["cards", "questions", "notes"]), categoryId: Id.optional(), request: wish });
 
 /** The folders that topics can be put in. */
-export function folderRoutes(app: FastifyInstance, snow: Api): void {
-  app.get("/api/folders", () => snow.folders());
-  app.post("/api/folders", (request) => snow.createFolder(check(FolderName, request.body).name));
-  app.patch("/api/folders/:folder", (request) => snow.renameFolder(folderOf(request), check(FolderName, request.body).name));
-  app.delete("/api/folders/:folder", async (request, reply) => { await snow.removeFolder(folderOf(request)); return reply.send(); });
+export function folderRoutes(app: FastifyInstance, slate: Api): void {
+  app.get("/api/folders", () => slate.folders());
+  app.post("/api/folders", (request) => slate.createFolder(check(FolderName, request.body).name));
+  app.patch("/api/folders/:folder", (request) => slate.renameFolder(folderOf(request), check(FolderName, request.body).name));
+  app.delete("/api/folders/:folder", async (request, reply) => { await slate.removeFolder(folderOf(request)); return reply.send(); });
 }
 
 /** A topic, the material in it and what is made from that. */
-export function topicRoutes(app: FastifyInstance, snow: Api): void {
-  app.get("/api/topics", () => snow.topics());
-  app.post("/api/topics", (request) => snow.createTopic(check(Name, request.body).name));
-  app.get("/api/topics/:topic", (request) => snow.topic(topicOf(request)));
-  app.patch("/api/topics/:topic", (request) => snow.changeTopic(topicOf(request), check(Change, request.body)));
-  app.delete("/api/topics/:topic", async (request, reply) => { await snow.removeTopic(topicOf(request)); return reply.send(); });
+export function topicRoutes(app: FastifyInstance, slate: Api): void {
+  app.get("/api/topics", () => slate.topics());
+  app.post("/api/topics", (request) => slate.createTopic(check(Name, request.body).name));
+  app.get("/api/topics/:topic", (request) => slate.topic(topicOf(request)));
+  app.patch("/api/topics/:topic", (request) => slate.changeTopic(topicOf(request), check(Change, request.body)));
+  app.delete("/api/topics/:topic", async (request, reply) => { await slate.removeTopic(topicOf(request)); return reply.send(); });
 
-  app.post("/api/topics/:topic/texts", { bodyLimit: 25 * MEGABYTE }, (request) => { const { text, name } = check(Text, request.body); return snow.addText(topicOf(request), text, name); });
+  app.post("/api/topics/:topic/texts", { bodyLimit: 25 * MEGABYTE }, (request) => { const { text, name } = check(Text, request.body); return slate.addText(topicOf(request), text, name); });
   app.post("/api/topics/:topic/files", { bodyLimit: maxUploadBytes }, (request, reply) => {
     const topic = topicOf(request), file = { ...check(Upload, request.query), data: check(z.instanceof(Uint8Array), request.body) };
-    return slowly(reply, () => snow.addFile(topic, file));
+    return slowly(reply, () => slate.addFile(topic, file));
   });
-  app.get("/api/topics/:topic/sources/:source/text", async (request, reply) => { const { topic, source } = sourceOf(request); return reply.type("text/plain; charset=utf-8").send(await snow.sourceText(topic, source)); });
-  app.get("/api/topics/:topic/sources/:source/file", async (request, reply) => { const { topic, source } = sourceOf(request); return download(reply, await snow.sourceFile(topic, source)); });
+  app.get("/api/topics/:topic/sources/:source/text", async (request, reply) => { const { topic, source } = sourceOf(request); return reply.type("text/plain; charset=utf-8").send(await slate.sourceText(topic, source)); });
+  app.get("/api/topics/:topic/sources/:source/file", async (request, reply) => { const { topic, source } = sourceOf(request); return download(reply, await slate.sourceFile(topic, source)); });
   app.put("/api/topics/:topic/sources/:source/file", { bodyLimit: maxUploadBytes }, (request) => {
     const { topic, source } = sourceOf(request);
-    return snow.keepFile(topic, source, { ...check(Upload, request.query), data: check(z.instanceof(Uint8Array), request.body) });
+    return slate.keepFile(topic, source, { ...check(Upload, request.query), data: check(z.instanceof(Uint8Array), request.body) });
   });
-  app.post("/api/topics/:topic/doubt", (request, reply) => { const topic = topicOf(request); return slowly(reply, () => snow.doubt(topic)); });
-  app.post("/api/topics/:topic/build", async (request, reply) => { await snow.build(topicOf(request)); return reply.send(); });
+  app.post("/api/topics/:topic/doubt", (request, reply) => { const topic = topicOf(request); return slowly(reply, () => slate.doubt(topic)); });
+  app.post("/api/topics/:topic/build", async (request, reply) => { await slate.build(topicOf(request)); return reply.send(); });
 
-  app.get("/api/topics/:topic/cards", (request) => snow.cards(topicOf(request)));
-  app.get("/api/topics/:topic/notes", (request) => snow.notes(topicOf(request)));
-  app.get("/api/topics/:topic/questions", (request) => snow.questions(topicOf(request)));
+  app.get("/api/topics/:topic/cards", (request) => slate.cards(topicOf(request)));
+  app.get("/api/topics/:topic/notes", (request) => slate.notes(topicOf(request)));
+  app.get("/api/topics/:topic/questions", (request) => slate.questions(topicOf(request)));
   app.post("/api/topics/:topic/more", (request, reply) => {
     const topic = topicOf(request), more = check(More, request.body);
-    return slowly(reply, () => snow.writeMore(topic, more));
+    return slowly(reply, () => slate.writeMore(topic, more));
   });
   app.post("/api/topics/:topic/rewrite", (request, reply) => {
     const topic = topicOf(request), change = check(Rewrite, request.body);
-    return slowly(reply, () => snow.rewrite(topic, change));
+    return slowly(reply, () => slate.rewrite(topic, change));
   });
   app.post("/api/topics/:topic/plan-change", (request, reply) => {
     const topic = topicOf(request), { wish: said } = check(z.object({ wish }), request.body);
-    return slowly(reply, () => snow.planChange(topic, said));
+    return slowly(reply, () => slate.planChange(topic, said));
   });
-  app.get("/api/topics/:topic/cards.csv", async (request, reply) => download(reply, await snow.exportCards(topicOf(request))));
-  app.get("/api/topics/:topic/notes.pdf", async (request, reply) => download(reply, await snow.exportNotes(topicOf(request))));
+  app.get("/api/topics/:topic/cards.csv", async (request, reply) => download(reply, await slate.exportCards(topicOf(request))));
+  app.get("/api/topics/:topic/notes.pdf", async (request, reply) => download(reply, await slate.exportNotes(topicOf(request))));
 }
 
 function download(reply: FastifyReply, { name, type, data }: FileData): FastifyReply {

@@ -1,4 +1,4 @@
-import type { Folder, TopicSummary } from "@snow/shared";
+import type { Folder, TopicSummary } from "@slate/shared";
 import { Link } from "../../app/router.tsx";
 import { Blocks, Button, Creature, Icon } from "../../ui/index.tsx";
 import { startDrag } from "./drag.tsx";

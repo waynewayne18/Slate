@@ -2,8 +2,8 @@ import type { Amount, Attempt, BuildStatus, Card, ChatMessage, ConnectionInfo, F
 
 /**
  * Everything the screens can ask for. It is described once and offered twice:
- * `createSnow` in packages/core does the work, and apps/web/src/app/http-api.ts reaches it through the server.
- * Failures are thrown as `SnowError`.
+ * `createSlate` in packages/core does the work, and apps/web/src/app/http-api.ts reaches it through the server.
+ * Failures are thrown as `SlateError`.
  */
 export interface Api {
   topics(): Promise<TopicSummary[]>;
@@ -21,7 +21,7 @@ export interface Api {
 
   addText(topic: string, text: string, name?: string): Promise<Source>;
   addFile(topic: string, file: FileData): Promise<Source>;
-  /** The words that Snow Study works with. */
+  /** The words that Slate works with. */
   sourceText(topic: string, sourceId: string): Promise<string>;
   /** The file itself, just as it was added. */
   sourceFile(topic: string, sourceId: string): Promise<FileData>;
@@ -85,13 +85,13 @@ export interface Api {
   noteReading(): Promise<void>;
 
   /** The student's own instructions for the AI, for all topics. */
-  snowMd(): Promise<SnowMd>;
+  slateMd(): Promise<SlateMd>;
   /** Saves them, and has the AI check them against the guidelines before they are used. */
-  saveSnowMd(text: string): Promise<SnowMd>;
-  /** A line for snow.md that the ratings point to, if there is one. Now and then this asks the AI. */
+  saveSlateMd(text: string): Promise<SlateMd>;
+  /** A line for slate.md that the ratings point to, if there is one. Now and then this asks the AI. */
   suggestion(): Promise<Suggestion | null>;
-  /** Adds the suggested line to snow.md, or drops it. */
-  settleSuggestion(accept: boolean): Promise<SnowMd>;
+  /** Adds the suggested line to slate.md, or drops it. */
+  settleSuggestion(accept: boolean): Promise<SlateMd>;
 
   settings(): Promise<Settings>;
   saveSettings(change: Partial<Settings>): Promise<Settings>;
@@ -100,9 +100,9 @@ export interface Api {
   connect(connectionId: string, key?: string): Promise<{ url?: string }>;
   disconnect(connectionId: string): Promise<void>;
 
-  /** What kind of copy of Snow Study this is. */
+  /** What kind of copy of Slate this is. */
   about(): Promise<About>;
-  /** Goes online to see whether there is a newer version of Snow Study, unless a store takes care of that. */
+  /** Goes online to see whether there is a newer version of Slate, unless a store takes care of that. */
   lookForUpdate(): Promise<Update>;
 }
 
@@ -141,12 +141,12 @@ export interface ChangePlan {
   refused: Refused[];
   rewrite: Rewrite["what"][];
   summary: string;
-  /** What to add to snow.md, so that later work follows the wish too. Can be empty. */
+  /** What to add to slate.md, so that later work follows the wish too. Can be empty. */
   line: string;
   /** What Perry says to somebody who is trying to break it. */
   perry?: string;
 }
-export interface SnowMd {
+export interface SlateMd {
   text: string;
   /** The last text that passed the check, and the only one the AI is given. */
   inUse: string;
@@ -164,7 +164,7 @@ export interface TopicDetail extends Topic {
   /** Ideas that the question bank has too few variations of, and concepts that it doesn't test at all. */
   gaps: { categoryId: string; idea: string }[];
 }
-/** A version of Snow Study that has been published. */
+/** A version of Slate that has been published. */
 export interface Release {
   version: string;
   /** Says what is new in it. */

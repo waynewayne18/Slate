@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from "vitest";
-import type { Api } from "@snow/shared";
+import type { Api } from "@slate/shared";
 import type { Pace } from "../src/preview-ai.ts";
 import { createPreview } from "../src/preview.ts";
 import { databases, samples } from "../src/samples/index.ts";

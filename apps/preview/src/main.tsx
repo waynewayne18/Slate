@@ -1,6 +1,6 @@
 import { createRoot } from "react-dom/client";
-import { App } from "@snow/web/app";
-import { hashRouter, memoryRouter } from "@snow/web/router";
+import { App } from "@slate/web/app";
+import { hashRouter, memoryRouter } from "@slate/web/router";
 import { submitWithinPage } from "./forms.ts";
 import { createPreview } from "./preview.ts";
 import { databases, samples } from "./samples/index.ts";

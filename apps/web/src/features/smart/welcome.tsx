@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { FINAL_ONE_IN, MAX_CONCEPTS_PER_CYCLE, QUESTIONS_PER_CONCEPT } from "@snow/engine";
-import { inUse, type Attempt, type OpenQuestion, type Session, type TopicDetail } from "@snow/shared";
+import { FINAL_ONE_IN, MAX_CONCEPTS_PER_CYCLE, QUESTIONS_PER_CONCEPT } from "@slate/engine";
+import { inUse, type Attempt, type OpenQuestion, type Session, type TopicDetail } from "@slate/shared";
 import { useApi } from "../../app/api-context.tsx";
 import { Link } from "../../app/router.tsx";
 import { useSettings } from "../../app/settings.tsx";
@@ -50,7 +50,7 @@ function Start({ topic, questions, onStart }: { topic: TopicDetail; questions: r
   const finalRound = Math.min(Math.floor(count / FINAL_ONE_IN), [...perConcept.values()].filter((list) => list.length > 1).length);
   const written = questions.some((q) => !q.options), kinds = !questions.some((q) => q.options) ? "Written" : written ? "Multiple choice and written" : "Multiple choice";
   return <>
-    <p>A session goes in cycles. Each one teaches you with flashcards, then asks you questions that Snow Study marks. What you haven't been asked yet comes first. Stop whenever you like: it carries on from the same step next time.</p>
+    <p>A session goes in cycles. Each one teaches you with flashcards, then asks you questions that Slate marks. What you haven't been asked yet comes first. Stop whenever you like: it carries on from the same step next time.</p>
     <ol className="smart-plan">
       <Part kind="card" blocks={Math.min(4, count)} title="Flashcards">{severalCycles ? "At the start of each cycle, with what its questions need" : "With what the questions need"}</Part>
       <Part kind="question" blocks={Math.min(4, count)} title="Questions on what they cover">{kinds}, worth {least === most ? marks(most) : `${least} to ${marks(most)}`} each</Part>

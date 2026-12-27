@@ -1,6 +1,6 @@
-import { ContentBuilder, createSnow, MemoryFiles, TopicStore, type Connections, type FindImage } from "@snow/core";
-import { seeded } from "@snow/engine";
-import { SnowError, type Api, type FileData } from "@snow/shared";
+import { ContentBuilder, createSlate, MemoryFiles, TopicStore, type Connections, type FindImage } from "@slate/core";
+import { seeded } from "@slate/engine";
+import { SlateError, type Api, type FileData } from "@slate/shared";
 import { PREVIEW, previewConnections } from "./connections.ts";
 import { playDiary } from "./diary.ts";
 import { PreviewAi, type Pace } from "./preview-ai.ts";
@@ -21,7 +21,7 @@ export async function createPreview({ samples, preparing = [], pace, connections
   let past: number | undefined;
   const now = () => past ?? Date.now(), random = seeded(1);
   const pretend = new PreviewAi([...samples, ...preparing]), wired = connections(pretend), files = new MemoryFiles();
-  const api = createSnow({ files, findImage, random, now, readUpload, connections: wired, makePdf: async () => inApp("PDF"), findRelease: async () => undefined, version: "0.1.0" });
+  const api = createSlate({ files, findImage, random, now, readUpload, connections: wired, makePdf: async () => inApp("PDF"), findRelease: async () => undefined, version: "0.1.0" });
   await api.saveSettings({ connection: PREVIEW });
 
   const builder = new ContentBuilder({ store: new TopicStore(files, now), getProvider: () => wired.open(PREVIEW), findImage, random, now });
@@ -51,7 +51,7 @@ export async function createPreview({ samples, preparing = [], pace, connections
   // A shared page isn't allowed to save files, and the browser wouldn't say so.
   return { ...api, exportCards: async () => inApp("file") };
 }
-const inApp = (what: string): never => { throw new SnowError(`The app saves the ${what} on your computer. The preview can't.`, "unavailable"); };
+const inApp = (what: string): never => { throw new SlateError(`The app saves the ${what} on your computer. The preview can't.`, "unavailable"); };
 
 /** Text files are kept as they are. Opening the rest is the server's work. */
 async function readUpload({ data }: FileData): Promise<{ text: string; type: string }> {
@@ -59,5 +59,5 @@ async function readUpload({ data }: FileData): Promise<{ text: string; type: str
     const text = new TextDecoder("utf-8", { fatal: true }).decode(data);
     if (!text.includes("\0")) return { text, type: "text/plain" };
   } catch { /* It isn't text. */ }
-  throw new SnowError("The preview only opens plain text files. The app opens PDF, Word and PowerPoint files and pictures too.", "invalid");
+  throw new SlateError("The preview only opens plain text files. The app opens PDF, Word and PowerPoint files and pictures too.", "invalid");
 }

@@ -1,4 +1,4 @@
-import { SnowError } from "@snow/shared";
+import { SlateError } from "@slate/shared";
 import type { FastifyRequest } from "fastify";
 import { z } from "zod";
 
@@ -12,8 +12,8 @@ const SessionPath = z.object({ topic: Id, session: Id });
 
 /** A schema's own messages are for the student. Anything else that fails is a mistake in the screens, so it gets a general one. */
 export function check<T extends z.ZodType>(schema: T, value: unknown): z.infer<T> {
-  const checked = schema.safeParse(value, { error: () => "Snow Study didn't understand that. Reload the page, then try again." });
-  if (!checked.success) throw new SnowError(checked.error.issues[0]!.message, "invalid");
+  const checked = schema.safeParse(value, { error: () => "Slate didn't understand that. Reload the page, then try again." });
+  if (!checked.success) throw new SlateError(checked.error.issues[0]!.message, "invalid");
   return checked.data;
 }
 export const topicOf = (request: FastifyRequest) => check(TopicPath, request.params).topic;

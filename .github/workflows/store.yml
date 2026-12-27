@@ -22,10 +22,10 @@ jobs:
           node-version: 24
           package-manager-cache: false
       - run: npm ci --ignore-scripts
-      - run: npm run package -w @snow/desktop
-      - run: npm run store -w @snow/desktop
+      - run: npm run package -w @slate/desktop
+      - run: npm run store -w @slate/desktop
       - name: Install it and open it
-        run: npm run check-store -w @snow/desktop
+        run: npm run check-store -w @slate/desktop
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: store
@@ -51,7 +51,7 @@ jobs:
         with:
           persist-credentials: false
       - run: gh run download "$GITHUB_RUN_ID" --name store --dir store
-      # A prerelease, so that even if someone publishes it, Snow Study never offers it as an update.
+      # A prerelease, so that even if someone publishes it, Slate never offers it as an update.
       - run: |
           tag="store-v$(jq -r .version apps/desktop/package.json)"
           state=$(gh release view "$tag" --json isDraft --jq .isDraft 2>/dev/null || echo none)

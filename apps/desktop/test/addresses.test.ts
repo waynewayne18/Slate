@@ -3,7 +3,7 @@ import { isHome, webPage } from "../src/addresses.ts";
 
 const home = "http://127.0.0.1:4313";
 
-test("the window stays on Snow Study's own page", () => {
+test("the window stays on Slate's own page", () => {
   expect(isHome(home, "http://127.0.0.1:4313/")).toBe(true);
   expect(isHome(home, "http://127.0.0.1:4313/#/t/maths/smart")).toBe(true);
   for (const other of ["http://127.0.0.1:4313/api/topics", "http://127.0.0.1:4314/", "http://localhost:4313/", "https://127.0.0.1:4313/", "http://127.0.0.1:4313@example.com/", "about:blank", "javascript:alert(1)", "nonsense"])

@@ -6,7 +6,7 @@ import { manifest } from "./store-manifest.ts";
 import { windowsKit } from "./windows-kit.ts";
 
 /**
- * Makes release/Snow Study-<version>-microsoft-store.msix from the app that `npm run package` made, on Windows.
+ * Makes release/Slate-<version>-microsoft-store.msix from the app that `npm run package` made, on Windows.
  * It isn't signed, because the Store does that.
  */
 const folder = join(work, "store"), list = join(work, "store-resources.xml");

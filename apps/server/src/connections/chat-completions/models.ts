@@ -1,4 +1,4 @@
-import type { ConnectionInfo } from "@snow/shared";
+import type { ConnectionInfo } from "@slate/shared";
 import { z } from "zod";
 import type { ChatApi } from "./api.ts";
 import type { Company } from "./companies.ts";

@@ -1,4 +1,4 @@
-import type { ConnectionInfo } from "@snow/shared";
+import type { ConnectionInfo } from "@slate/shared";
 import { useSettings } from "../../app/settings.tsx";
 import { useAction } from "../../app/use-load.ts";
 import { Button, Notice } from "../../ui/index.tsx";
@@ -39,7 +39,7 @@ function PlanWelcome({ info: { id, name, setup, plan } }: { info: ConnectionInfo
   if (!plan || setup !== "sign-in" || dismissed.includes(message)) return null;
   return <Notice><div className="ai-welcome">
     <h4>You're using your {plan.name}</h4>
-    <p>Snow Study's AI requests use your {plan.name}. You can manage usage in {name} settings.</p>
+    <p>Slate's AI requests use your {plan.name}. You can manage usage in {name} settings.</p>
     <div className="row"><Button onClick={() => change({ dismissed: [...dismissed, message] })}>Got it</Button><OutsideLink href={plan.usageUrl}>Manage usage</OutsideLink></div>
   </div></Notice>;
 }
