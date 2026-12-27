@@ -1,6 +1,8 @@
 import { seeded } from "@slate/engine";
 import { describe, expect, it } from "vitest";
 import { dinosaur } from "../src/features/games/dinosaur.ts";
+import { Banter, occasion } from "../src/features/games/banter.ts";
+import { BANTER } from "../src/features/games/banter-lines.ts";
 import type { Game, Input, Key, Pen } from "../src/features/games/game.ts";
 import { pong } from "../src/features/games/pong.ts";
 import { snake } from "../src/features/games/snake.ts";
@@ -40,11 +42,11 @@ describe("Pong", () => {
   /** Holds the paddle where the ball is, a little off the middle so that the ball goes back steeply. */
   const follow = (off: number) => (seen: Seen[]): Input => ({ ...nothing, point: (seen.find((s) => s.paint === "ink")!.y + off) / pong.height });
 
-  it("goes to 7, and Slate wins against nobody", () => {
+  it("goes to 7, and Perry wins against nobody", () => {
     const { state } = play(pong, () => nothing, 120);
-    expect(pong.end(state)).toMatch(/^Slate won 7 to \d\.$/);
+    expect(pong.end(state)).toMatch(/^Perry won 7 to \d\.$/);
   });
-  it("can be won by someone who aims, so Slate isn't unbeatable", () => {
+  it("can be won by someone who aims, so Perry isn't unbeatable", () => {
     const won = [1, 2, 3, 4, 5].filter((seed) => pong.end(play(pong, follow(-9), 600, seed).state).startsWith("You won"));
     expect(won).toHaveLength(5);
   });
@@ -52,6 +54,24 @@ describe("Pong", () => {
     const { state } = play(pong, () => press("down"), 2);
     const paddle = look(pong, state).find((s) => s.paint === "learned")!;
     expect(paddle.y + paddle.height).toBe(pong.height);
+  });
+});
+
+describe("Perry as the opponent", () => {
+  const points = (you: number, perry: number) => ({ you, perry, toWin: 7 });
+  it.each([
+    [[0, 0], [0, 1], "ahead"], [[1, 3], [1, 4], "farAhead"], [[0, 3], [1, 3], "shrug"], [[2, 3], [3, 3], "level"], [[2, 2], [3, 2], "behind"], [[3, 1], [4, 1], "farBehind"], [[4, 1], [4, 2], "comeback"],
+    [[2, 5], [2, 6], "perryNearlyWins"], [[5, 2], [6, 2], "studentNearlyWins"], [[5, 6], [5, 7], "perryWins"], [[1, 6], [1, 7], "perryThrashesYou"], [[6, 6], [7, 6], "studentWins"], [[6, 1], [7, 1], "studentThrashesPerry"],
+  ] as const)("knows what %j to %j means", ([a, b], [c, d], expected) => { expect(occasion(points(a, b), points(c, d))).toBe(expected); });
+  it("speaks once for each point, and says nothing twice until it has said it all", () => {
+    const banter = new Banter(seeded(3)), heard: string[] = [];
+    banter.start(points(0, 0));
+    expect(banter.hear(points(0, 0))).toBeUndefined();
+    for (let i = 0; i < BANTER.behind.length; i++) { banter.start(points(2, 2)); heard.push(banter.hear(points(3, 2))!.says); expect(banter.hear(points(3, 2))).toBeUndefined(); }
+    expect(new Set(heard).size).toBe(BANTER.behind.length);
+  });
+  it("has several tempers for losing", () => {
+    expect(new Set([...BANTER.studentWins, ...BANTER.studentThrashesPerry].map(({ mood }) => mood)).size).toBeGreaterThanOrEqual(6);
   });
 });
 

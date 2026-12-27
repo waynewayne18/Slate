@@ -2,9 +2,11 @@ import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { useSettings } from "../../app/settings.tsx";
 import { useStored } from "../../app/use-kept.ts";
 import { Button, Page } from "../../ui/index.tsx";
+import { Banter } from "./banter.ts";
 import { brush } from "./canvas.ts";
 import { Controls } from "./controls.ts";
 import type { Game } from "./game.ts";
+import { Opponent } from "./opponent.tsx";
 
 /** The longest step a game is given, so that nothing jumps through a wall when the computer is slow. */
 const STEP = 1 / 60;
@@ -22,11 +24,14 @@ export function Play({ game, onLeave }: { game: Game; onLeave: () => void }) {
   const [controls] = useState(() => new Controls()), [state, setState] = useState(() => game.start(Math.random));
   const [phase, setPhase] = useState<Phase>("ready"), [score, setScore] = useState(() => game.score(state)), endedAt = useRef(0), [isRecord, setIsRecord] = useState(false);
 
+  // Perry has something to say from the first moment, and after each point.
+  const [banter] = useState(() => new Banter(Math.random)), greeting = (fresh: unknown) => game.against && banter.start(game.against(fresh)), [talk, setTalk] = useState(() => greeting(state));
+
   const begin = () => {
     if (phase === "over") {
       if (performance.now() - endedAt.current < PAUSE_MS) return;
       const fresh = game.start(Math.random);
-      setState(fresh); setScore(game.score(fresh)); setIsRecord(false);
+      setState(fresh); setScore(game.score(fresh)); setIsRecord(false); setTalk(greeting(fresh));
     }
     controls.clear();
     setPhase("playing");
@@ -54,10 +59,12 @@ export function Play({ game, onLeave }: { game: Game; onLeave: () => void }) {
       for (let pressed = input.pressed; left > 0 && !game.over(state); left -= STEP, pressed = []) game.step(state, Math.min(STEP, left), { ...input, pressed }, Math.random);
       paint((pen) => game.draw(pen, state));
       setScore(game.score(state));
+      const said = game.against && banter.hear(game.against(state));
+      if (said) setTalk(said);
       if (game.over(state)) finish(); else frame = requestAnimationFrame(next);
     });
     return () => cancelAnimationFrame(frame);
-  }, [phase, state, game, controls, theme, colors]);
+  }, [phase, state, game, controls, banter, theme, colors]);
 
   const onKey = useEffectEvent((event: KeyboardEvent) => {
     const down = event.type === "keydown", onButton = event.target instanceof HTMLElement && event.target.closest("button, a, input, select, textarea, dialog");
@@ -78,7 +85,7 @@ export function Play({ game, onLeave }: { game: Game; onLeave: () => void }) {
   const playing = phase === "playing";
   return <Page title={game.name} wide focus actions={<><Button onClick={onLeave} icon="games">All minigames</Button><Button icon="pause" disabled={!playing} onClick={pause}>Pause</Button></>}>
     <div className="game-bar pixel"><span>{score}</span><span className="soft">{game.record.name}: {record.toLocaleString("en-GB")}</span></div>
-    <div ref={stage} className={playing ? "game-stage playing" : "game-stage"} tabIndex={-1} style={{ aspectRatio: `${game.width} / ${game.height}`, "--ratio": game.width / game.height } as React.CSSProperties}
+    <div className={talk ? "game-court against" : "game-court"}><div ref={stage} className={playing ? "game-stage playing" : "game-stage"} tabIndex={-1} style={{ aspectRatio: `${game.width} / ${game.height}`, "--ratio": game.width / game.height } as React.CSSProperties}
       onPointerDown={(event) => { if (!playing) return; event.currentTarget.setPointerCapture(event.pointerId); controls.down(event); }}
       onPointerMove={(event) => { if (playing) controls.move(event); }} onPointerUp={() => controls.up()} onPointerCancel={() => controls.up()}>
       <canvas ref={canvas} role="img" aria-label={`${game.name}. ${game.about}`} />
@@ -86,7 +93,7 @@ export function Play({ game, onLeave }: { game: Game; onLeave: () => void }) {
         {phase === "over" && <p><strong>{game.end(state)}</strong>{isRecord && ` ${game.record.name === "Best" ? "That's a new best" : `New ${game.record.name.toLowerCase()}`}: ${record.toLocaleString("en-GB")}.`}</p>}
         <Button look="primary" icon="play" onClick={begin}>{phase === "ready" ? "Play" : phase === "paused" ? "Carry on" : "Play again"}</Button>
       </div></div>}
-    </div>
+    </div>{talk && <Opponent {...talk} />}</div>
     <p className="soft small"><span className="game-keys">{game.keys} P pauses.</span><span className="game-touch">{game.touch}</span></p>
   </Page>;
 }

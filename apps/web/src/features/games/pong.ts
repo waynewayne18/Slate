@@ -1,3 +1,4 @@
+import { TUTOR } from "@slate/shared";
 import { game } from "./game.ts";
 
 const WIDTH = 240, HEIGHT = 150, PADDLE = 28, THICK = 5, GAP = 8, BALL = 5, TO_WIN = 7;
@@ -5,7 +6,7 @@ const START_SPEED = 110, FASTER = 1.05, TOP_SPEED = 260, PLAYER_SPEED = 170, RES
 
 interface Side { y: number; points: number }
 interface State {
-  you: Side; slate: Side;
+  you: Side; perry: Side;
   ball: { x: number; y: number; dx: number; dy: number };
   /** Seconds until the ball leaves the middle. */
   wait: number; rally: number; longest: number;
@@ -27,22 +28,22 @@ function hit(state: State, paddle: Side, towards: 1 | -1): void {
 }
 
 export const pong = game<State>({
-  id: "pong", name: "Pong", about: `Keep the ball out. The first to ${TO_WIN} points wins.`,
+  id: "pong", name: "Pong", about: `Play against ${TUTOR}. The first to ${TO_WIN} points wins.`,
   keys: "Up and Down move your paddle.", touch: "Slide your finger up and down.",
   width: WIDTH, height: HEIGHT,
   start: (random) => {
-    const middle = (HEIGHT - PADDLE) / 2, state: State = { you: { y: middle, points: 0 }, slate: { y: middle, points: 0 }, ball: { x: 0, y: 0, dx: 0, dy: 0 }, wait: 0, rally: 0, longest: 0 };
+    const middle = (HEIGHT - PADDLE) / 2, state: State = { you: { y: middle, points: 0 }, perry: { y: middle, points: 0 }, ball: { x: 0, y: 0, dx: 0, dy: 0 }, wait: 0, rally: 0, longest: 0 };
     serve(state, random() < 0.5 ? 1 : -1, random);
     return state;
   },
   step: (state, seconds, { held, point }, random) => {
-    const { you, slate, ball } = state, room = HEIGHT - PADDLE;
+    const { you, perry, ball } = state, room = HEIGHT - PADDLE;
     const wish = (held.has("down") ? 1 : 0) - (held.has("up") ? 1 : 0);
     if (wish) you.y = limit(you.y + wish * PLAYER_SPEED * seconds, room);
     else if (point !== undefined) you.y = limit(point * HEIGHT - PADDLE / 2, room);
     // It gets quicker as you score, and never quick enough to reach every ball.
     const pace = (62 + 9 * you.points) * seconds, target = (ball.dx > 0 ? ball.y + BALL / 2 : HEIGHT / 2) - PADDLE / 2;
-    slate.y = limit(slate.y + Math.max(-pace, Math.min(pace, target - slate.y)), room);
+    perry.y = limit(perry.y + Math.max(-pace, Math.min(pace, target - perry.y)), room);
 
     if (state.wait > 0) { state.wait -= seconds; return; }
     ball.x += ball.dx * seconds; ball.y += ball.dy * seconds;
@@ -50,19 +51,20 @@ export const pong = game<State>({
     if (ball.y > HEIGHT - BALL) { ball.y = 2 * (HEIGHT - BALL) - ball.y; ball.dy = -Math.abs(ball.dy); }
     const left = GAP + THICK, right = WIDTH - GAP - THICK - BALL;
     if (ball.dx < 0 && ball.x <= left && ball.x > GAP - BALL && overlaps(you, ball.y)) { ball.x = left; hit(state, you, 1); }
-    else if (ball.dx > 0 && ball.x >= right && ball.x < WIDTH - GAP && overlaps(slate, ball.y)) { ball.x = right; hit(state, slate, -1); }
-    else if (ball.x < -BALL) { slate.points++; serve(state, -1, random); }
+    else if (ball.dx > 0 && ball.x >= right && ball.x < WIDTH - GAP && overlaps(perry, ball.y)) { ball.x = right; hit(state, perry, -1); }
+    else if (ball.x < -BALL) { perry.points++; serve(state, -1, random); }
     else if (ball.x > WIDTH) { you.points++; serve(state, 1, random); }
   },
-  over: ({ you, slate }) => Math.max(you.points, slate.points) >= TO_WIN,
-  draw: (pen, { you, slate, ball }) => {
+  over: ({ you, perry }) => Math.max(you.points, perry.points) >= TO_WIN,
+  draw: (pen, { you, perry, ball }) => {
     for (let y = 3; y < HEIGHT; y += 12) pen.box("line", WIDTH / 2 - 1, y, 2, 6);
     pen.box("learned", GAP, you.y, THICK, PADDLE);
-    pen.box("ahead", WIDTH - GAP - THICK, slate.y, THICK, PADDLE);
+    pen.box("ahead", WIDTH - GAP - THICK, perry.y, THICK, PADDLE);
     pen.box("ink", ball.x, ball.y, BALL, BALL);
   },
-  score: ({ you, slate }) => `You ${you.points}, Slate ${slate.points}`,
+  score: ({ you, perry }) => `You ${you.points}, ${TUTOR} ${perry.points}`,
+  against: ({ you, perry }) => ({ you: you.points, perry: perry.points, toWin: TO_WIN }),
   record: { name: "Longest rally", of: ({ longest }) => longest },
-  end: ({ you, slate }) => (you.points > slate.points ? `You won ${you.points} to ${slate.points}.` : `Slate won ${slate.points} to ${you.points}.`),
-  sample: () => ({ you: { y: 74, points: 3 }, slate: { y: 34, points: 2 }, ball: { x: 84, y: 66, dx: 1, dy: 1 }, wait: 0, rally: 0, longest: 0 }),
+  end: ({ you, perry }) => (you.points > perry.points ? `You won ${you.points} to ${perry.points}.` : `${TUTOR} won ${perry.points} to ${you.points}.`),
+  sample: () => ({ you: { y: 74, points: 3 }, perry: { y: 34, points: 2 }, ball: { x: 84, y: 66, dx: 1, dy: 1 }, wait: 0, rally: 0, longest: 0 }),
 });

@@ -1,4 +1,5 @@
 import type { Random } from "@slate/engine";
+import type { Standing } from "./banter.ts";
 
 export type Key = "up" | "down" | "left" | "right" | "go";
 export interface Input {
@@ -30,6 +31,8 @@ export interface Game<State = unknown> {
   draw(pen: Pen, state: State): void;
   /** What is shown above the picture. */
   score(state: State): string;
+  /** The points, in a game that has Perry as the opponent. Perry then sits beside it and talks. */
+  against?(state: State): Standing;
   /** What the record is about, and this go's value for it. */
   record: { name: string; of(state: State): number };
   /** What is said at the end. */
