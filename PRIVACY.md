@@ -27,7 +27,7 @@ If you got Snow Study from the Microsoft Store, Microsoft may show its makers to
 ## Changing or removing it
 
 - Delete a topic in Snow Study. It moves to the `trash` folder inside the data folder, until you remove it there.
-- Sign out of an AI, or remove its key, in Settings. To have something deleted that an AI company already has, ask that company.
+- Sign out of an AI, or remove its key, on the Your AI page. To have something deleted that an AI company already has, ask that company.
 - To remove everything, delete the data folder. Uninstalling the copy from the Microsoft Store does that for you so copy the folder first if you want to keep your work.
 
 ## Children
