@@ -11,8 +11,8 @@ export interface Pace { mark: number; word: number; questions: number; part: num
 const INSTANT: Pace = { mark: 0, word: 0, questions: 0, part: 0, partsAtOnce: Infinity };
 const wait = (ms: number) => ms ? new Promise((done) => setTimeout(done, ms)) : undefined;
 
-/** How the core's prompts say that a student asked for more, that an idea has too few questions, that it isn't clear yet what new material is, and what a student wants to change. */
-const ASKED = "The student asked for this in particular: ", SAME_IDEAS = "More variations of exactly these ideas", MORE_CARDS = "The student already has the cards below", UNKNOWN = "A student has just added this material", TEACH = "Write one teaching card for each idea", CHECK = "Check these instructions line by line", CHANGE = "A student asks: ", REVIEW = "Check the questions below", PATTERN = "Look for a pattern in these ratings", AGAIN = "What you write takes the place of an older set";
+/** How the core's prompts say that a student asked for more, that there are questions or cards already, that it isn't clear yet what new material is, and what a student wants to change. */
+const ASKED = "The student asked for this in particular: ", MORE_QUESTIONS = "The student already has questions on the ideas below", MORE_CARDS = "The student already has the cards below", UNKNOWN = "A student has just added this material", TEACH = "Write one teaching card for each idea", CHECK = "Check these instructions line by line", CHANGE = "A student asks: ", REVIEW = "Check the questions below", PATTERN = "Look for a pattern in these ratings", AGAIN = "What you write takes the place of an older set";
 const DOUBT = { unsure: true, question: "The preview has no AI, so it can't tell what this is. In the app, your AI asks only when it isn't sure. Which of these is closest?", guesses: ["Revision for an exam", "Notes from a lecture", "A project I'm working on"] };
 
 /** Stands in for an AI. It hands over the samples when the app asks for content, marks by matching words, and chats from the sample notes. */
@@ -71,7 +71,7 @@ export class PreviewAi implements AiProvider {
     return mark(scheme, (point) => this.patterns.get(point));
   }
   private async nextPart(prompt: string): Promise<void> {
-    if (prompt.includes(ASKED) || prompt.includes(MORE_CARDS)) return void await wait(this.pace.questions);
+    if ([ASKED, MORE_QUESTIONS, MORE_CARDS].some((part) => prompt.includes(part))) return void await wait(this.pace.questions);
     if (this.pace.partsAtOnce-- <= 0) await (this.queue = this.queue.then(() => wait(this.pace.part)));
   }
 }
@@ -80,15 +80,15 @@ const line = (concept: SampleConcept) => `- ${concept.name}: ${concept.summary}`
 
 /** What the question bank doesn't have yet. The spare ideas wait until the student asks for more, on one concept or on the whole category. */
 function newIdeas(category: string, concepts: SampleConcept[], prompt: string) {
-  const request = prompt.split(ASKED)[1] ?? "", sameIdeas = request.startsWith(SAME_IDEAS);
+  const request = prompt.split(ASKED)[1] ?? "";
   const isNew = ({ idea }: Idea) => prompt.includes(AGAIN) || !prompt.includes(`\n- ${idea}`);
   const pick = (from: SampleConcept[], ideasOf: (concept: SampleConcept) => Idea[]) => from.flatMap((x) => ideasOf(x).map(({ idea, questions }) => ({ concept: x.name, idea, variants: questions.map(toVariant) })));
 
   const first = pick(concepts, (x) => x.ideas.filter(isNew));
   if (first.length) return first;
   const named = concepts.filter((x) => request.toLowerCase().includes(x.name.toLowerCase()));
-  const spare = pick(named.length ? named : concepts, (x) => (x.spare ?? []).filter((i) => isNew(i) || (sameIdeas && request.includes(i.idea))));
-  if (!spare.length && !sameIdeas) throw new SnowError(`The preview has nothing more on ${named[0]?.name ?? category}. In the app, your AI writes new ones.`, "unavailable");
+  const spare = pick(named.length ? named : concepts, (x) => (x.spare ?? []).filter(isNew));
+  if (!spare.length) throw new SnowError(`The preview has nothing more on ${named[0]?.name ?? category}. In the app, your AI writes new ones.`, "unavailable");
   return spare;
 }
 

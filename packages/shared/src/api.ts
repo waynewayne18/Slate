@@ -122,7 +122,7 @@ export interface More {
   what: "cards" | "questions";
   /** Without one, the whole topic. */
   categoryId?: string;
-  /** What the student wants in particular. Without it, questions go first to the topic's `gaps`. */
+  /** What the student wants in particular. Without it, each concept gets a few new ones, and those in the topic's `gaps` go first. */
   request?: string;
 }
 export interface Rewrite {
@@ -161,8 +161,8 @@ export interface TopicDetail extends Topic {
   sources: Source[]; outline: Outline; build: BuildStatus;
   /** How much there is to study with. */
   made: { questions: number; cards: number; notes: number };
-  /** Ideas that the question bank has too few variations of, and concepts that it doesn't test at all. */
-  gaps: { categoryId: string; idea: string }[];
+  /** Concepts that no question tests. */
+  gaps: { categoryId: string; concept: string }[];
 }
 /** A version of Snow Study that has been published. */
 export interface Release {

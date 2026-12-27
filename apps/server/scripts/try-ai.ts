@@ -102,7 +102,7 @@ async function printTopic(topic: string): Promise<Question[]> {
   const questions = (await Promise.all(files.map(async (name) => JSON.parse(await readFile(join(bank, name), "utf8")) as Question[]))).flat();
   heading("Outline", outline.categories.map((category) => `${category.name}: ${category.concepts.map((concept) => concept.name).join(", ")}`));
   heading(`${questions.length} questions`, questions.map((q) => `[${q.type}, ${q.marks}, ${q.difficulty}${q.figure ? `, ${q.figure.kind}` : ""}] ${q.idea}: ${q.prompt.replaceAll("\n", " ")}`));
-  heading("Ideas with too few variations", gaps.map((gap) => gap.idea));
+  heading("Concepts without a question", gaps.map((gap) => gap.concept));
   heading("Cards", (await call<Card[]>("GET", `/topics/${topic}/cards`)).map((card) => `${card.front} / ${card.back}`));
   heading("Notes", (await call<NoteSection[]>("GET", `/topics/${topic}/notes`)).flatMap((section) => [`# ${section.title}`, ...section.blocks.map((block) => JSON.stringify(block)), ...section.related.map((more) => `related: ${JSON.stringify(more)}`)]));
   return questions;

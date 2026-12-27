@@ -6,7 +6,7 @@ import type { TopicStore } from "../storage/topic-store.ts";
 import { Forecast } from "./forecast.ts";
 import { readMaterial } from "./material.ts";
 import * as prompts from "./prompts.ts";
-import { findGaps, mergeOutline, toCards, toNotes, toQuestions } from "./normalise.ts";
+import { mergeOutline, toCards, toNotes, toQuestions, untested } from "./normalise.ts";
 import { review, reviewed, ReviewReply } from "./review.ts";
 import { CardsReply, NotesReply, OutlineReply, QuestionsReply } from "./schemas.ts";
 
@@ -19,9 +19,13 @@ export interface BuilderDeps { store: TopicStore; getProvider: GetProvider; find
 
 const JOBS_AT_ONCE = 3;
 /** Questions take the longest to write, so a request asks for few enough concepts that several can be written side by side. */
-const CONCEPTS_PER_REPLY = 2;
+const CONCEPTS_PER_REPLY = 5;
+/** Written again, a concept can have many more questions than a new one gets. */
+const CONCEPTS_PER_REWRITE = 2;
+/** One look around the web serves this many sections. More would leave too little for each. */
+const CATEGORIES_PER_SEARCH = 8;
 /** How long each kind of request took in a trial with Claude Opus 5.6. */
-const SECONDS = { cards: 10, notes: 60, questions: (concepts: number) => 15 + 50 * concepts };
+const SECONDS = { cards: 10, search: 40, notes: 25, questions: (concepts: number) => 15 + 12 * concepts };
 /** A guess: what the second reading adds. */
 const REVIEW_FACTOR = 1.5;
 interface Job { seconds: number; run: () => Promise<unknown> }
@@ -64,7 +68,7 @@ export class ContentBuilder {
       const wanted = await this.wanted(topic, categoryId), ai = await getProvider(), material = await readMaterial(store, topic), asked = request && prompts.onlyWhatFits(request);
       const bank = what === "questions" ? inUse(await store.questions(topic)) : [];
       const jobs = wanted.flatMap((category) => what === "cards" ? [() => this.cards(ai, topic, material, category, asked)]
-        : questionJobs(category, bank, asked).map((job) => () => this.questions(ai, topic, material, job.category, job.request)));
+        : questionJobs(category, bank, asked).map((job) => () => this.questions(ai, topic, material, job, asked)));
       return addUp(jobs, ai);
     });
   }
@@ -76,8 +80,8 @@ export class ContentBuilder {
       const wanted = await this.wanted(topic, categoryId), ai = await getProvider(), material = await readMaterial(store, topic);
       const notes = new Map((await store.notes(topic)).map((n) => [n.categoryId, n]));
       return addUp(wanted.flatMap((category) => what === "cards" ? [() => this.cards(ai, topic, material, category, request, true)]
-        : what === "notes" ? [async () => { await this.notes(ai, topic, material, category, request, linksOf(notes.get(category.id))); return 1; }]
-        : chunk(category.concepts, CONCEPTS_PER_REPLY).map((concepts) => () => this.questions(ai, topic, material, { ...category, concepts }, request, true))), ai);
+        : what === "notes" ? [async () => { await this.notes(ai, topic, material, category, linksOf(notes.get(category.id)), request); return 1; }]
+        : chunk(category.concepts, CONCEPTS_PER_REWRITE).map((concepts) => () => this.questions(ai, topic, material, { ...category, concepts }, request, true))), ai);
     });
   }
 
@@ -134,19 +138,25 @@ export class ContentBuilder {
       notes: new Set((await store.notes(topic)).flatMap((n) => n.conceptIds)),
     };
     const missing = (category: Category, from: ReadonlySet<string>) => category.concepts.filter((c) => !from.has(c.id));
+    // Notes read as one piece, so a category that gained concepts is written again in full.
+    const toNote = categories.filter((category) => missing(category, have.notes).length), findings = new Map<string, () => Promise<string>>();
+    const toFind = chunk(toNote, CATEGORIES_PER_SEARCH).map((group): Job => {
+      const find = once(() => this.lookUp(ai, material, group));
+      for (const { id } of group) findings.set(id, find);
+      return { seconds: SECONDS.search, run: find };
+    });
     const toRead = categories.flatMap((category): Job[] => {
       const uncarded = { ...category, concepts: missing(category, have.cards) };
       return [
         ...(uncarded.concepts.length ? [{ seconds: SECONDS.cards, run: () => this.cards(ai, topic, material, uncarded) }] : []),
-        // Notes read as one piece, so a category that gained concepts is written again in full.
-        ...(missing(category, have.notes).length ? [{ seconds: SECONDS.notes, run: () => this.notes(ai, topic, material, category) }] : []),
+        ...(toNote.includes(category) ? [{ seconds: SECONDS.notes, run: async () => this.notes(ai, topic, material, category, await findings.get(category.id)!()) }] : []),
       ];
     });
     const slower = (await this.deps.checks?.()) ? REVIEW_FACTOR : 1;
     const toAnswer = categories.flatMap((category) => chunk(missing(category, have.questions), CONCEPTS_PER_REPLY)
       .map((concepts): Job => ({ seconds: SECONDS.questions(concepts.length) * slower, run: () => this.questions(ai, topic, material, { ...category, concepts }) })));
     // Enough questions to start a session, then all there is to read, because the other questions take most of the time.
-    return [...toAnswer.slice(0, 1), ...toRead, ...toAnswer.slice(1)];
+    return [...toAnswer.slice(0, 1), ...toFind, ...toRead, ...toAnswer.slice(1)];
   }
 
   private async outline(ai: AiProvider, topic: string): Promise<Outline> {
@@ -162,10 +172,13 @@ export class ContentBuilder {
     return outline;
   }
 
-  /** With `known` links, it doesn't search the web again. */
-  private async notes(ai: AiProvider, topic: string, material: string, category: Category, request?: string, known?: string): Promise<void> {
-    // The notes are still worth having without the web, so a failed search only removes the links.
-    const findings = known ?? await ai.text({ ...prompts.research(category), material, web: true }).catch(() => "");
+  /** The notes are still worth having without the web, so a failed search only removes the links. */
+  private lookUp(ai: AiProvider, material: string, categories: readonly Category[]): Promise<string> {
+    return ai.text({ ...prompts.research(categories), material, web: true }).catch(() => "");
+  }
+
+  /** `findings` are facts from the web, with their links. */
+  private async notes(ai: AiProvider, topic: string, material: string, category: Category, findings: string, request?: string): Promise<void> {
     const reply = await ai.generate({ ...await this.asLiked(topic, "notes", prompts.notes(category, findings, request)), material, schema: NotesReply });
     await this.deps.store.saveNotes(topic, toNotes(category, reply, findings));
   }
@@ -194,23 +207,24 @@ export class ContentBuilder {
     return found ? reviewed(written, found) : written;
   }
 
-  /** Ideas that come back with too few variations are asked for once more. Returns how many questions were added. */
+  /** Concepts that come back without a question are asked for once more. Returns how many questions were added. */
   private async questions(ai: AiProvider, topic: string, material: string, category: Category, request?: string, again = false): Promise<number> {
     const { store, findImage, random } = this.deps;
     const concepts = new Set(category.concepts.map((c) => c.id));
     const others = (await store.outline(topic)).categories.flatMap((c) => c.concepts).filter((c) => !concepts.has(c.id)).map((c) => c.name);
     const inBank = async () => inUse(await store.questions(topic)).filter((q) => concepts.has(q.conceptId));
     const old = again ? await inBank() : [], replaced = new Set(old.map((q) => q.id));
-    const ask = async (instruction?: string) => {
+    const ask = async (category: Category, instruction?: string, total?: number) => {
       const existing = (await inBank()).filter((q) => !replaced.has(q.id));
-      const written = await ai.generate({ ...await this.asLiked(topic, "questions", prompts.questions(category, others, [...new Set(existing.map((q) => q.idea))], instruction)), material, schema: QuestionsReply, effort: "high" });
+      const written = await ai.generate({ ...await this.asLiked(topic, "questions", prompts.questions(category, others, [...new Set(existing.map((q) => q.idea))], { request: instruction, total })), material, schema: QuestionsReply });
       const reply = await this.checked(ai, material, category, written, existing);
       const { questions, gaps } = await toQuestions(category, reply, existing, findImage, random);
       await store.addQuestions(topic, questions, replaced);
       return { added: questions.length, gaps };
     };
-    const first = await ask(again && request ? prompts.insteadOf(request, [...new Set(old.map((q) => q.idea))]) : request);
-    const more = first.gaps.length ? (await ask(`${prompts.variationsOf(first.gaps)}${again && request ? `\nThe student also wants this for all of them: ${request}` : ""}`)).added : 0;
+    const first = await ask(category, again && request ? prompts.insteadOf(request, [...new Set(old.map((q) => q.idea))]) : request, old.length);
+    // What the student asked for in particular may have nothing to do with some of them.
+    const more = first.gaps.length && (again || !request) ? (await ask({ ...category, concepts: first.gaps }, again && request ? prompts.insteadOf(request, []) : undefined)).added : 0;
     if (again) {
       // The cards that taught the old questions would leave out what the new ones ask.
       const left = new Set((await inBank()).map((q) => q.id)), gone = new Set(old.filter((q) => !left.has(q.id)).map((q) => q.ideaId));
@@ -229,12 +243,14 @@ async function addUp(jobs: readonly (() => Promise<number>)[], ai: AiProvider): 
 /** What the web search for these notes found, as far as it is in them. */
 const linksOf = (notes: NoteSection | undefined): string => [...(notes?.blocks ?? []).flatMap((b) => (b.kind === "added" ? [b] : [])), ...(notes?.related ?? [])].filter((b) => b.sourceUrl).map((b) => `${b.text} ${b.sourceTitle} ${b.sourceUrl}`).join("\n");
 
-/** What to ask for when a student wants more questions. The model finds the concepts a request is about. Without one, ideas with too few variations come first, and then something new on every concept. */
-function questionJobs(category: Category, bank: readonly Question[], request?: string): { category: Category; request: string }[] {
-  if (request) return [{ category, request }];
-  const thin = { ...category, concepts: category.concepts.filter((concept) => findGaps({ ...category, concepts: [concept] }, bank).length) };
-  if (thin.concepts.length) return [{ category: thin, request: prompts.variationsOf(findGaps(thin, bank)) }];
-  return chunk(category.concepts, CONCEPTS_PER_REPLY).map((concepts) => ({ category: { ...category, concepts }, request: prompts.NEW_ONES }));
+/** Which concepts to ask about together when a student wants more questions. The model finds those that a request is about. Without one, concepts that have no question yet come first, and then all of them get new ones. */
+function questionJobs(category: Category, bank: readonly Question[], request?: string): Category[] {
+  if (request) return [category];
+  const missing = untested(category, bank);
+  return chunk(missing.length ? missing : category.concepts, CONCEPTS_PER_REPLY).map((concepts) => ({ ...category, concepts }));
 }
+
+/** The first call does the work, and every later one gets the same answer. */
+const once = <T>(work: () => Promise<T>) => { let answer: Promise<T> | undefined; return () => (answer ??= work()); };
 
 const chunk = <T>(items: readonly T[], size: number): T[][] => Array.from({ length: Math.ceil(items.length / size) }, (_, i) => items.slice(i * size, (i + 1) * size));

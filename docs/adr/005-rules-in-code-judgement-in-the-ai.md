@@ -2,6 +2,7 @@
 
 **Status:** Accepted\
 **Date:** 2026-12-25\
+**Changed:** 2026-12-27, a few questions on each concept instead of all there could be\
 **Deciders:** The maintainer
 
 ## Context
@@ -16,7 +17,7 @@ The AI writes the content and judges each point of a mark scheme. Code does ever
 |---|---|
 | Finds the categories and concepts in the material | Gives them ids, and keeps those when more material comes |
 | Writes questions, each with its mark scheme | Drops the ones that can't be marked fairly, and shuffles the options |
-| Is asked for two variations of every idea | Counts them, asks once more for what is missing, and lists the gaps |
+| Picks the three ideas of each concept that an examiner would most want to test | Asks once more about concepts that got no question, and lists what is still without |
 | Says for each point whether the answer earns it, and why | Marks multiple choice, adds up the marks, and never gives more than a point is worth |
 | Looks for facts that would help, and gives their links | Keeps a link only if the search returned it |
 | | Plans cycles, recall questions, quickfire and tests, and works out progress |
@@ -47,7 +48,7 @@ Fixed rules can't react to everything a good teacher would notice. In return, a 
 
 - Easier: changing how a session is built, without touching a prompt.
 - Easier: swapping the AI, because it is asked for the same few things.
-- "Every question that could be asked" can't be proven. Snow Study asks for every idea that an examiner could test, checks that each has two variations, and shows what is missing in the Material tab.
+- A new topic starts with about three questions on each concept, which is what a smart session asks. Until 1.8.1 Snow Study asked for every idea an examiner could test, twice. In a trial that gave 495 questions on 2,000 words of notes and was 70% of what the topic cost, and nobody needs that many on the first day. Students ask for more when they want them, and those start with ideas that have no question yet.
 - An AI can still mark wrongly. The screen shows the scheme and a reason for each point, so the student can judge.
 - To look at again: marking the same answer twice when the first mark looks doubtful.
 

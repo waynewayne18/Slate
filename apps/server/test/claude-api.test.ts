@@ -97,6 +97,11 @@ describe("text", () => {
     expect(sent[0]!.body).toMatchObject({ model: "claude-sonnet-5-6" });
     expect(sent[0]!.body).not.toHaveProperty("tools");
   });
+  it.each([["claude-sonnet-5-6", true], ["claude-haiku-5-5", false]])("lets another model step in for %s only where Anthropic offers that", async (model, offered) => {
+    replies = [reply(["Hello"])];
+    await (await connection().open(model)).text({ system: "s", prompt: "p" });
+    expect("fallbacks" in (sent[0]!.body as object)).toBe(offered);
+  });
   it("carries on after a pause in a web search, and lists the pages that only the citations name", async () => {
     const cite = (url: string) => ({ type: "web_search_result_location", url, title: "RFC 9000", cited_text: "x", encrypted_index: "e" });
     replies = [reply(["Searching. "], "pause_turn"), reply([{ text: "A fact, https://a.example/1.", citations: [cite("https://a.example/1"), cite("https://a.example/2")] }])];

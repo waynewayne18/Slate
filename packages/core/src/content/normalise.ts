@@ -6,7 +6,6 @@ import type { FindImage } from "../ports.ts";
 import { byName } from "../storage/topic-store.ts";
 import type { CardsReply, NotesReply, OutlineReply, QuestionsReply, VariantReply } from "./schemas.ts";
 
-const MIN_VARIANTS = 2;
 type Variant = z.infer<typeof VariantReply>;
 
 /** Adds newly found concepts to the map. What is already there keeps its ids, because questions and attempts point at them. */
@@ -27,8 +26,8 @@ export function mergeOutline(existing: Outline, reply: z.infer<typeof OutlineRep
   return { categories, sourceIds };
 }
 
-/** Drops questions that couldn't be marked fairly, and reports ideas left with too few variations. */
-export async function toQuestions(category: Category, reply: QuestionsReply, existing: readonly Question[], findImage: FindImage, random: Random): Promise<{ questions: Question[]; gaps: string[] }> {
+/** Drops questions that couldn't be marked fairly, and reports the concepts that are left without any. */
+export async function toQuestions(category: Category, reply: QuestionsReply, existing: readonly Question[], findImage: FindImage, random: Random): Promise<{ questions: Question[]; gaps: Concept[] }> {
   const questions: Question[] = [];
   const all = () => [...existing, ...questions];
   for (const { concept: name, idea, variants } of reply.ideas) {
@@ -44,15 +43,13 @@ export async function toQuestions(category: Category, reply: QuestionsReply, exi
       questions.push({ id: crypto.randomUUID(), categoryId: category.id, conceptId: concept.id, ideaId, idea, difficulty: v.difficulty, prompt: v.prompt, modelAnswer: v.modelAnswer, ...(figure ? { figure } : {}), ...body });
     }
   }
-  return { questions, gaps: findGaps(category, all()) };
+  return { questions, gaps: untested(category, all()) };
 }
 
-export function findGaps(category: Category, questions: readonly Question[]): string[] {
-  const ids = new Set(category.concepts.map((c) => c.id));
-  const byIdea = Map.groupBy(questions.filter((q) => ids.has(q.conceptId)), (q) => q.ideaId);
-  const thin = [...byIdea.values()].filter((list) => list.length < MIN_VARIANTS).map((list) => list[0]!.idea);
-  const covered = new Set(questions.map((q) => q.conceptId));
-  return [...thin, ...category.concepts.filter((c) => !covered.has(c.id)).map((c) => c.name)];
+/** The concepts that no question tests. */
+export function untested(category: Category, questions: readonly Question[]): Concept[] {
+  const tested = new Set(questions.map((q) => q.conceptId));
+  return category.concepts.filter((c) => !tested.has(c.id));
 }
 
 type Body = { type: "mcq"; marks: number; options: string[]; answerIndex: number } | { type: "written"; marks: number; markScheme: { point: string; marks: number }[] };

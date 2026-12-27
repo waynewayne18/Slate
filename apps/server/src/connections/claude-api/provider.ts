@@ -49,8 +49,8 @@ export class ClaudeApi implements AiProvider {
         model: this.model, max_tokens: MAX_TOKENS, system, messages,
         output_config: { effort, ...(format ? { format } : {}) },
         ...(web ? { tools: [webSearch] } : {}),
-        // When the model declines, Anthropic's choice of another one answers instead. Ordinary security and theory questions can need it.
-        betas: ["server-side-fallback-2026-07-01"], fallbacks: "default",
+        // When the model declines, Anthropic's choice of another one answers instead. Ordinary security and theory questions can need it. Haiku has no such choice.
+        ...(this.model.startsWith("claude-haiku") ? {} : { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" as const }),
       });
       if (onText) stream.on("text", (chunk) => onText(chunk));
       const message = await stream.finalMessage();

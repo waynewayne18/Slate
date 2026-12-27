@@ -29,7 +29,7 @@ export interface SampleConcept {
   /** Kept back until the student asks for more questions. */
   spare?: Idea[];
 }
-/** At least two questions each, or the app would report the idea as a gap. */
+/** More questions than a real AI starts with, so that every screen has something to show. */
 export interface Idea { idea: string; questions: SampleQuestion[] }
 export type SampleQuestion = Choice | Written;
 export interface Drawing { svg: string; alt: string }

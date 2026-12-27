@@ -41,13 +41,13 @@ describe("the second reading of new questions", () => {
 
 describe("thumbs up and down", () => {
   const rate = (what: Rate["what"], id: string, good: Rate["good"], why?: Rate["why"]) => snow.rate(topic, { what, id, good, ...(why ? { why } : {}) });
-  it("takes a question out of use at once, without an AI, and fills the gap the next time more are written", async () => {
+  it("takes a question out of use at once, without an AI, and tells the AI why the next time more are written", async () => {
     await build();
     const [first] = await snow.questions(topic);
     ai.calls = [];
     await rate("questions", first!.id, false, "easy");
     expect(ai.calls).toEqual([]);
-    expect((await snow.topic(topic)).gaps).toHaveLength(1);
+    expect((await snow.topic(topic)).made.questions).toBe(3);
     expect((await snow.startSession(topic, "smart", { questions: "all" })).steps.some((s) => s.kind === "question" && s.questionId === first!.id)).toBe(false);
     ai.calls = [];
     await snow.writeMore(topic, { what: "questions" });

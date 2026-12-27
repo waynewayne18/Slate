@@ -3,7 +3,7 @@ import { reviewedConcepts, type Random } from "@snow/engine";
 import { ContentBuilder } from "./content/builder.ts";
 import { findDoubt } from "./content/material.ts";
 import { cardsToCsv } from "./content/cards-csv.ts";
-import { findGaps } from "./content/normalise.ts";
+import { untested } from "./content/normalise.ts";
 import { planChange } from "./customise/plan.ts";
 import { following, SnowMdFile } from "./customise/snow-md.ts";
 import { Moods } from "./perry/mood.ts";
@@ -75,7 +75,7 @@ export function createSnow({ files, connections, readUpload, makePdf, findImage,
       const topic = await known(id);
       const [sources, outline, build, allQuestions, cards, notes] = await Promise.all([store.sources(id), store.outline(id), builder.status(id), store.questions(id), store.cards(id), store.notes(id)]);
       const questions = inUse(allQuestions);
-      return { ...topic, sources, outline, build, made: { questions: questions.length, cards: inUse(cards).length, notes: notes.length }, gaps: outline.categories.flatMap((c) => findGaps(c, questions).map((idea) => ({ categoryId: c.id, idea }))) };
+      return { ...topic, sources, outline, build, made: { questions: questions.length, cards: inUse(cards).length, notes: notes.length }, gaps: outline.categories.flatMap((c) => untested(c, questions).map(({ name }) => ({ categoryId: c.id, concept: name }))) };
     },
     createTopic: (name) => store.createTopic(name),
     changeTopic: on(async (topic, change) => {
