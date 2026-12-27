@@ -99,6 +99,10 @@ export interface Api {
   /** With a `key`, saves it. For a sign-in, returns the page to open; `connections` says when it has worked. */
   connect(connectionId: string, key?: string): Promise<{ url?: string }>;
   disconnect(connectionId: string): Promise<void>;
+  /** Gives the page to pay for a pack of credits. `connections` shows them once the payment has gone through. */
+  buy(connectionId: string, packId: string): Promise<{ url: string }>;
+  /** The code that the credits belong to. Whoever has it can spend them, so it is only shown when the student asks for it. */
+  creditsCode(connectionId: string): Promise<{ code: string }>;
 
   /** What kind of copy of Snow Study this is. */
   about(): Promise<About>;

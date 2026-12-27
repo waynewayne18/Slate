@@ -1,5 +1,5 @@
 import type { z } from "zod";
-import type { AiProvider, AiRequest, TextRequest } from "@snow/core";
+import type { AiProvider, AiRequest, Connections, TextRequest } from "@snow/core";
 import { CheckReply } from "../src/customise/check.ts";
 import { PlanReply } from "../src/customise/plan.ts";
 import { ReviewReply } from "../src/content/review.ts";
@@ -10,6 +10,9 @@ const none = { kind: "none" as const, value: "", alt: "" };
 const written = (prompt: string) => ({ type: "written" as const, difficulty: "easy" as const, prompt, options: [], answerIndex: -1, markScheme: [{ point: "says why", marks: 2 }], modelAnswer: "Because", figure: none });
 const mcq = (prompt: string) => ({ type: "mcq" as const, difficulty: "easy" as const, prompt, options: ["right", "x", "y", "z"], answerIndex: 0, markScheme: [], modelAnswer: "right", figure: none });
 const note = { text: "", items: [], sourceTitle: "", sourceUrl: "" };
+
+/** For connections that have nothing to sell. */
+export const noCredits: Pick<Connections, "buy" | "creditsCode"> = { buy: async () => ({ url: "https://example.org/pay" }), creditsCode: async () => ({ code: "SNOW-1" }) };
 
 /** Stands in for a real AI. A test can change what it replies, or make it fail on one kind of request. */
 export class FakeAi implements AiProvider {

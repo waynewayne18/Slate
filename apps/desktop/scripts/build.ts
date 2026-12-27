@@ -10,12 +10,14 @@ import { appFolder, desktop, icons, licences, productName, repository, server, v
 export interface BuildOptions {
   /** Puts in the connection to the Claude Code signed in on this computer. That is for the owner's own copy, never for one that is shared. */
   claudeCode: boolean;
+  /** The address of the server for Snow Study's own credits. Without one the app doesn't offer any. */
+  creditsServer?: string | undefined;
 }
 
 /** Fills `appFolder`, `icons` and `licences`. */
-export async function build({ claudeCode }: BuildOptions): Promise<void> {
+export async function build({ claudeCode, creditsServer = "" }: BuildOptions): Promise<void> {
   await rm(appFolder, { recursive: true, force: true });
-  const packages = [...(await bundlePrograms(claudeCode)), ...(await bundleScreens())];
+  const packages = [...(await bundlePrograms(claudeCode, creditsServer)), ...(await bundleScreens())];
   await cp(join(server, "src/export/fonts"), join(appFolder, "fonts"), { recursive: true });
   // A table of letters that a package used for the PDF reads from beside its own code.
   await cp(join(repository, "node_modules/unicode-properties/data.trie"), join(appFolder, "data.trie"));
@@ -26,13 +28,13 @@ export async function build({ claudeCode }: BuildOptions): Promise<void> {
 }
 
 /** The window's program, the server, and the server's reader of PDF and Office files. */
-async function bundlePrograms(claudeCode: boolean): Promise<Licence[]> {
+async function bundlePrograms(claudeCode: boolean, creditsServer: string): Promise<Licence[]> {
   const { metafile } = await bundle({
     entryPoints: { main: join(desktop, "src/main.ts"), "server-process": join(desktop, "src/server-process.ts"), "document-worker": join(server, "src/uploads/document-worker.ts") },
     outdir: appFolder, absWorkingDir: repository,
     bundle: true, platform: "node", format: "esm", target: "node24", external: ["electron"],
     minifyWhitespace: true, minifySyntax: true, legalComments: "none", metafile: true, logLevel: "warning",
-    define: { CLAUDE_CODE: String(claudeCode), COPILOT_PROGRAMS: JSON.stringify(await copilotPrograms()), VERSION: JSON.stringify(version), "process.env.NODE_ENV": '"production"' },
+    define: { CLAUDE_CODE: String(claudeCode), CREDITS_SERVER: JSON.stringify(creditsServer), COPILOT_PROGRAMS: JSON.stringify(await copilotPrograms()), VERSION: JSON.stringify(version), "process.env.NODE_ENV": '"production"' },
     // Older packages still call require, which a module doesn't have.
     banner: { js: 'import { createRequire as requireFrom } from "node:module"; const require = requireFrom(import.meta.url);' },
     plugins: [

@@ -4,13 +4,13 @@ import { inUse, type Api, type Rate } from "@snow/shared";
 import { review, reviewed, ReviewReply } from "../src/content/review.ts";
 import { CardsReply, QuestionsReply } from "../src/content/schemas.ts";
 import { SuggestionReply } from "../src/feedback/learn.ts";
-import { FakeAi } from "./fake-ai.ts";
+import { FakeAi, noCredits } from "./fake-ai.ts";
 
 let ai: FakeAi, snow: Api, topic: string;
 beforeEach(async () => {
   ai = new FakeAi();
   snow = createSnow({
-    files: new MemoryFiles(), connections: { list: async () => [{ id: "a", name: "a", about: "", setup: "installed", ready: true, detail: "", models: [] }], connect: async () => ({}), disconnect: async () => {}, open: async () => ai },
+    files: new MemoryFiles(), connections: { list: async () => [{ id: "a", name: "a", about: "", setup: "installed", ready: true, detail: "", models: [] }], connect: async () => ({}), disconnect: async () => {}, ...noCredits, open: async () => ai },
     readUpload: async () => ({ text: "", type: "text/plain" }), makePdf: async () => new Uint8Array(), findImage: async () => undefined, findRelease: async () => undefined, version: "0.9.0",
   });
   topic = (await snow.createTopic("Networks")).id;

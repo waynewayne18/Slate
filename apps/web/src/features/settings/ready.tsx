@@ -16,7 +16,7 @@ export function Ready(props: ConnectionProps) {
     <div className="ai-controls">
       {used ? <ModelChoice info={info} /> : <Button look={lookOf(props)} onClick={() => change({ connection: id })}>Use this one</Button>}
       {used && plan && <span>Using {plan.name}. <OutsideLink href={plan.usageUrl}>Manage usage</OutsideLink></span>}
-      {setup !== "installed" && <Button look="quiet" aria-disabled={leave.busy} onClick={leave.run}>{setup === "key" ? "Remove key" : "Sign out"}</Button>}
+      {(setup === "key" || setup === "sign-in") && <Button look="quiet" aria-disabled={leave.busy} onClick={leave.run}>{setup === "key" ? "Remove key" : "Sign out"}</Button>}
     </div>
     <Problem text={leave.error} />
   </>;

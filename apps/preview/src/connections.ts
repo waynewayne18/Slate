@@ -55,5 +55,7 @@ export const previewConnections = (ai: AiProvider): Connections => ({
   list: async () => [...signedOut, pretend],
   connect: async () => { throw new SnowError("Connecting works in the app. The preview can't reach any AI, so nothing you type here is sent anywhere.", "unavailable"); },
   disconnect: async () => { throw new SnowError("The preview always uses this one.", "unavailable"); },
+  buy: async () => { throw new SnowError("Nothing can be bought in the preview.", "unavailable"); },
+  creditsCode: async () => { throw new SnowError("There are no credits in the preview.", "unavailable"); },
   open: async () => ai,
 });

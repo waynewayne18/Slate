@@ -25,7 +25,7 @@ const others = (part: Part): Refused => {
 const tabs = "flashcards|smart|quickfire|revise|test|timer|progress|snow-md|games";
 const otherTab: Refused = { regex: `^(\\.\\./)+(${tabs})/`, message: "Tabs don't know each other. Move what they share to ui/ or app/." };
 const anyScreen: Refused = { regex: "(^|/)features/", message: "What screens share doesn't know the screens." };
-const otherConnection: Refused = { regex: "^\\.\\./(chat-completions|chatgpt|claude-api|claude-code|copilot)/", message: "Connections don't know each other. Move what they share up to connections/." };
+const otherConnection: Refused = { regex: "^\\.\\./(chat-completions|chatgpt|claude-api|claude-code|copilot|snow-credits)/", message: "Connections don't know each other. Move what they share up to connections/." };
 
 export default defineConfig({
   plugins: ["typescript", "unicorn", "oxc", "import", "promise", "react", "jsx-a11y"],

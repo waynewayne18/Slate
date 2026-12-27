@@ -4,7 +4,7 @@ import { inUse, SNOW_MD_MAX, type Api } from "@snow/shared";
 import { CheckReply, isTrick, secretsIn, visible } from "../src/customise/check.ts";
 import { PlanReply } from "../src/customise/plan.ts";
 import { CardsReply, LessonsReply, NotesReply, OutlineReply, QuestionsReply } from "../src/content/schemas.ts";
-import { FakeAi } from "./fake-ai.ts";
+import { FakeAi, noCredits } from "./fake-ai.ts";
 
 let ai: FakeAi, snow: Api, files: MemoryFiles, topic: string;
 const hate = { line: "Make fun of a race", guideline: 1, why: "Leave it out." };
@@ -12,7 +12,7 @@ const hate = { line: "Make fun of a race", guideline: 1, why: "Leave it out." };
 beforeEach(async () => {
   ai = new FakeAi(); files = new MemoryFiles();
   snow = createSnow({
-    files, connections: { list: async () => [{ id: "a", name: "a", about: "", setup: "installed", ready: true, detail: "", models: [] }], connect: async () => ({}), disconnect: async () => {}, open: async () => ai },
+    files, connections: { list: async () => [{ id: "a", name: "a", about: "", setup: "installed", ready: true, detail: "", models: [] }], connect: async () => ({}), disconnect: async () => {}, ...noCredits, open: async () => ai },
     readUpload: async () => ({ text: "", type: "text/plain" }), makePdf: async () => new Uint8Array(), findImage: async () => undefined, findRelease: async () => undefined, version: "0.9.0",
   });
   topic = (await snow.createTopic("Networks")).id;

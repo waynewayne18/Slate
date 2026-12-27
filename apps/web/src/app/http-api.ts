@@ -89,6 +89,8 @@ export function httpApi(base = ""): Api {
     connections: () => get("/connections"),
     connect: (id, key) => post(`/connections/${encodeURIComponent(id)}/connect`, { key }),
     disconnect: (id) => post(`/connections/${encodeURIComponent(id)}/disconnect`),
+    buy: (id, pack) => post(`/connections/${encodeURIComponent(id)}/buy`, { pack }),
+    creditsCode: (id) => post(`/connections/${encodeURIComponent(id)}/credits-code`),
     about: () => get("/about"),
     lookForUpdate: () => get("/update"),
   };

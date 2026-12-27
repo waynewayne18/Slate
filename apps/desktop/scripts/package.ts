@@ -11,12 +11,12 @@ import { appFolder, desktop, icons, licences, packagedApp, productName, reposito
 /** Makes release/Snow Study-<version>-<system>-<arch>.zip: one folder that opens without anything else being installed. */
 const { values } = parseArgs({ options: {
   platform: { type: "string", default: process.platform }, arch: { type: "string", default: process.arch },
-  "claude-code": { type: "boolean", default: false },
+  "claude-code": { type: "boolean", default: false }, "credits-server": { type: "string" },
 } });
 const platform = values.platform as OfficialPlatform, arch = values.arch as OfficialArch, claudeCode = values["claude-code"];
 const system = systemName(platform), zip = zipFor(platform, arch, claudeCode);
 
-await build({ claudeCode });
+await build({ claudeCode, creditsServer: values["credits-server"] });
 const [packaged] = await packager({
   dir: appFolder, out: join(work, "packaged"), overwrite: true, quiet: true, prune: false,
   platform, arch, name: productName, icon: join(icons, "icon"),

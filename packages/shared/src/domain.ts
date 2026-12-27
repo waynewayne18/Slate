@@ -218,11 +218,21 @@ export const Settings = z.object({
 export type Settings = z.infer<typeof Settings>;
 export const defaultSettings: Settings = { connection: "", models: {}, theme: "dark", colors: "pink-blue", showMarks: "immediately", sidebarLocked: false, listLocked: false, smartQuestions: 20, quickfireFrom: "covered", tokenWarning: true, topicView: "grid", closedFolders: [], stopWhenAway: true, timerSound: true, lookForUpdates: false, checkQuestions: false, ratings: true, suggestions: true, dismissed: [] };
 
+/** Credits that pay for the AI, bought in Snow Study itself. */
+export const Credits = z.object({
+  left: z.number(),
+  /** Payments are pretend, for trying it out. */
+  pretend: z.boolean(),
+  /** The price has VAT in it and is in pence. */
+  packs: z.array(z.object({ id: z.string(), name: z.string(), pence: z.number().int() })),
+});
+export type Credits = z.infer<typeof Credits>;
+
 /** One way of reaching an AI, as the Settings page shows it. */
 export const ConnectionInfo = z.object({
   id: z.string(), name: z.string(), about: z.string(),
-  /** sign-in: a browser sign-in. key: a pasted API key. installed: another program on this computer, already signed in. */
-  setup: z.enum(["sign-in", "key", "installed"]),
+  /** sign-in: a browser sign-in. key: a pasted API key. installed: another program on this computer, already signed in. credits: paid for in Snow Study. */
+  setup: z.enum(["sign-in", "key", "installed", "credits"]),
   ready: z.boolean(),
   /** What is missing, or which account is in use. */
   detail: z.string(),
@@ -232,6 +242,8 @@ export const ConnectionInfo = z.object({
   fetching: z.number().optional(),
   /** It spends a plan the student already has. `usageUrl` is where they can see and limit that. */
   plan: z.object({ name: z.string(), usageUrl: z.string() }).optional(),
+  /** Only with the setup "credits", once their server has answered. */
+  credits: Credits.optional(),
   /** The page where a student gets what is missing, such as a key. */
   help: z.object({ label: z.string(), url: z.string() }).optional(),
   models: z.array(z.object({ id: z.string(), name: z.string() })),

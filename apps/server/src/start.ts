@@ -23,6 +23,8 @@ export interface StartOptions {
   claudeCode?: boolean;
   /** Where GitHub's program for Copilot can be fetched. */
   copilotProgram?: ProgramPackage | undefined;
+  /** The server for Snow Study's own credits. It is off by default: see docs/adr/007. */
+  creditsServer?: string | undefined;
   /** It came from the Microsoft Store. */
   store?: boolean;
   /** Only requests that bring this get an answer. Without it, anyone who is logged in to this computer can reach Snow Study while it runs. */
@@ -30,9 +32,9 @@ export interface StartOptions {
 }
 
 /** Starts Snow Study on this computer only. The desktop app and `npm start` both use this. A test can swap any of the `parts`. */
-export async function startServer({ data, web, version, port, claudeCode = false, copilotProgram, store = false, key }: StartOptions, parts: Partial<SnowDeps> = {}): Promise<{ url: string; close(): Promise<void> }> {
+export async function startServer({ data, web, version, port, claudeCode = false, copilotProgram, creditsServer, store = false, key }: StartOptions, parts: Partial<SnowDeps> = {}): Promise<{ url: string; close(): Promise<void> }> {
   const files = await DiskFiles.open(data);
-  const connections = createConnections({ secrets: new SecretsFile(data), data, claudeCode, copilotProgram });
+  const connections = createConnections({ secrets: new SecretsFile(data), data, claudeCode, copilotProgram, creditsServer });
   const app = createApp(createSnow({ files, connections, readUpload, makePdf, findImage: findOnCommons(), findRelease: findOnGitHub({ replaceable: !claudeCode }), version, store, onBug: noteBug, ...parts }), web, key);
   const close = async () => {
     await app.close();

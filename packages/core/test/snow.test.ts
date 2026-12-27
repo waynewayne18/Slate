@@ -2,7 +2,7 @@ import { beforeEach, expect, it, vi } from "vitest";
 import { createSnow, MemoryFiles } from "@snow/core";
 import { reportPage, SnowError, type Api, type ConnectionInfo, type Release } from "@snow/shared";
 import { CardsReply, DoubtReply, OutlineReply, QuestionsReply } from "../src/content/schemas.ts";
-import { FakeAi } from "./fake-ai.ts";
+import { FakeAi, noCredits } from "./fake-ai.ts";
 
 let ai: FakeAi, snow: Api, topic: string, ways: ConnectionInfo[], opened: string[], bugs: unknown[], release: Release | undefined;
 const way = (id: string, ready: boolean): ConnectionInfo => ({ id, name: id, about: "", setup: "installed", ready, detail: "", models: [] });
@@ -16,7 +16,7 @@ beforeEach(async () => {
 });
 const deps = (): Parameters<typeof createSnow>[0] => ({
   files: new MemoryFiles(),
-  connections: { list: async () => ways, connect: async () => ({}), disconnect: async () => {}, open: async (id) => { opened.push(id); return ai; } },
+  connections: { list: async () => ways, connect: async () => ({}), disconnect: async () => {}, ...noCredits, open: async (id) => { opened.push(id); return ai; } },
   readUpload: async () => ({ text: "", type: "text/plain" }), makePdf: async () => new Uint8Array(), findImage: async () => undefined, findRelease: async () => release, version: "0.9.0", onBug: (error) => bugs.push(error),
 });
 

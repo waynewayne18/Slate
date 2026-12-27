@@ -21,6 +21,8 @@ const connections: Connections = {
     return key ? {} : { url: "https://example.org/sign-in" };
   },
   disconnect: async () => { info.ready = false; },
+  buy: async (id, pack) => { if (id === info.id) return { url: `https://example.org/pay/${pack}` }; throw new SnowError("That AI isn't available.", "missing"); },
+  creditsCode: async () => ({ code: "SNOW-1" }),
   open: async () => { if (info.ready) return ai; throw new SnowError("Add your key in Settings.", "auth"); },
 };
 
@@ -254,6 +256,12 @@ describe("every part of Api, through the real server", () => {
     expect(await api.ask(id, "Why?", { onText: (piece) => pieces.push(piece) })).toBe("Hello there");
     expect(pieces).toEqual(["Hello ", "there"]);
     expect(await api.chat(id)).toMatchObject([{ role: "user", text: "Why?" }, { role: "assistant", text: "Hello there" }]);
+  });
+
+  it("sells credits, and gives the code they are on", async () => {
+    expect(await api.buy("fake", "credits-500")).toEqual({ url: "https://example.org/pay/credits-500" });
+    expect(await api.creditsCode("fake")).toEqual({ code: "SNOW-1" });
+    await expect(api.buy("other", "credits-500")).rejects.toMatchObject({ kind: "missing" });
   });
 
   it("passes on what went wrong", async () => {

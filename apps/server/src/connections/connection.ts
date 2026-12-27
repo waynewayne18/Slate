@@ -11,6 +11,9 @@ export interface Connection {
   /** Forgets the key or sign-in on this computer. */
   disconnect(): Promise<void>;
   open(model?: string): Promise<AiProvider>;
+  /** Only for one with credits: the page to pay for a pack, and the code that the credits belong to. */
+  buy?(pack: string): Promise<{ url: string }>;
+  creditsCode?(): Promise<{ code: string }>;
   /** Stops anything left running, such as another program or a waiting sign-in. Called when Snow Study closes. */
   close?(): Promise<void>;
 }

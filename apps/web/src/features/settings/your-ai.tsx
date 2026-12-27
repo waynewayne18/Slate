@@ -4,6 +4,7 @@ import { useAi } from "../../app/use-ai.ts";
 import { Await, Choice, Icon } from "../../ui/index.tsx";
 import { OutsideLink } from "../../ui/outside-link.tsx";
 import { Report } from "../../ui/report.tsx";
+import { CreditsShop } from "./credits.tsx";
 import { FreeHint } from "./free-hint.tsx";
 import { Ready } from "./ready.tsx";
 import { CheckAgain, KeyForm, SignIn } from "./set-up.tsx";
@@ -48,14 +49,16 @@ function AddKey({ connections }: { connections: readonly ConnectionProps[] }) {
   </Row>;
 }
 
-const setUp: Record<ConnectionInfo["setup"], typeof SignIn> = { "sign-in": SignIn, key: KeyForm, installed: CheckAgain };
+const setUp: Record<ConnectionInfo["setup"], typeof SignIn> = { "sign-in": SignIn, key: KeyForm, installed: CheckAgain, credits: CreditsShop };
 
 function Connection(props: ConnectionProps) {
   const { info: { name, about, detail, help, ready, setup, waiting, fetching }, used } = props, SetUp = setUp[setup];
-  const state = used ? "In use" : ready ? "Connected" : fetching !== undefined ? "Downloading" : waiting ? "Waiting for you to sign in" : "Not connected";
+  const state = used ? "In use" : setup === "credits" ? detail : ready ? "Connected" : fetching !== undefined ? "Downloading" : waiting ? "Waiting for you to sign in" : "Not connected";
   return <Row name={name} state={state} on={used} open={used || waiting === true || fetching !== undefined}>
     <p className="soft">{about}</p>
     <p>{detail}{!ready && help && <> <OutsideLink href={help.url}>{help.label}</OutsideLink></>}</p>
-    {ready ? <Ready {...props} /> : <SetUp {...props} />}
+    {ready && <Ready {...props} />}
+    {/* There is always more to buy. */}
+    {(!ready || setup === "credits") && <SetUp {...props} />}
   </Row>;
 }

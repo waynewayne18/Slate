@@ -3,7 +3,7 @@ import { createSnow, MemoryFiles } from "@snow/core";
 import type { Api, Mood } from "@snow/shared";
 import { LINES } from "../src/perry/lines.ts";
 import { moodAt } from "../src/perry/mood.ts";
-import { FakeAi } from "./fake-ai.ts";
+import { FakeAi, noCredits } from "./fake-ai.ts";
 
 const HOUR = 3_600_000, DAY = 24 * HOUR, NOW = Date.UTC(2026, 11, 27, 12);
 const mood = (...daysAgo: number[]) => moodAt(NOW, daysAgo.map((days) => NOW - days * DAY), false).mood;
@@ -41,7 +41,7 @@ describe("Perry in the app", () => {
   beforeEach(async () => {
     ai = new FakeAi(); now = NOW;
     snow = createSnow({
-      files: new MemoryFiles(), now: () => now, connections: { list: async () => [{ id: "a", name: "a", about: "", setup: "installed", ready: true, detail: "", models: [] }], connect: async () => ({}), disconnect: async () => {}, open: async () => ai },
+      files: new MemoryFiles(), now: () => now, connections: { list: async () => [{ id: "a", name: "a", about: "", setup: "installed", ready: true, detail: "", models: [] }], connect: async () => ({}), disconnect: async () => {}, ...noCredits, open: async () => ai },
       readUpload: async () => ({ text: "", type: "text/plain" }), makePdf: async () => new Uint8Array(), findImage: async () => undefined, findRelease: async () => undefined, version: "0.9.0",
     });
     topic = (await snow.createTopic("Networks")).id;

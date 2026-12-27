@@ -47,6 +47,9 @@ export interface Connections {
   list(): Promise<ConnectionInfo[]>;
   connect(id: string, key?: string): Promise<{ url?: string }>;
   disconnect(id: string): Promise<void>;
+  /** For a connection with credits: gives the page to pay for a pack, and the code that the credits belong to. */
+  buy(id: string, pack: string): Promise<{ url: string }>;
+  creditsCode(id: string): Promise<{ code: string }>;
   /** Without a `model`, the connection's first one. */
   open(id: string, model?: string): Promise<AiProvider>;
 }

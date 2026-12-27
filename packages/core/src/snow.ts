@@ -171,6 +171,12 @@ export function createSnow({ files, connections, readUpload, makePdf, findImage,
       return result;
     },
     disconnect: (id) => connections.disconnect(id),
+    buy: async (id, pack) => {
+      const page = await connections.buy(id, pack);
+      if (!(await settings.get()).connection) await settings.update({ connection: id });
+      return page;
+    },
+    creditsCode: (id) => connections.creditsCode(id),
     about: async () => ({ version, store: fromStore }),
     lookForUpdate: async () => {
       const newest = fromStore ? undefined : await findRelease();
