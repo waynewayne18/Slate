@@ -1,4 +1,4 @@
 /* The one sign on every page with Snow Study's name that this is the preview. */
-.top-bar-name::after { content: "preview"; color: var(--soft); font-size: var(--text); align-self: end; padding-bottom: 5px; margin-left: -4px; }
+.top-bar-name::after { content: "preview"; color: var(--soft); font-size: var(--text); margin-left: 12px; }
 /* Under the name on a phone, so the buttons beside it still fit. */
 @media (max-width: 480px) { .top-bar-name { position: relative; } .top-bar-name::after { position: absolute; top: 100%; right: 0; padding: 0; font-size: 12px; line-height: 1; } }

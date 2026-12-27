@@ -45,7 +45,7 @@ export class CopilotProvider implements AiProvider {
       const attachments = images.map((i) => ({ type: "blob" as const, data: Buffer.from(i.data).toString("base64"), mimeType: i.mediaType }));
       await session.sendAndWait({ prompt, attachments }, LONGEST_MS).catch(() => { throw reply.tooLong ? tooMuch() : toError(reply.problem); });
       if (reply.declined) throw declined();
-      if (reply.cutOff) throw new SnowError("Copilot stopped before the end of its reply. Try again, or choose another model in Settings.", "output");
+      if (reply.cutOff) throw new SnowError("Copilot stopped before the end of its reply. Try again or choose another model in Settings.", "output");
       return reply.text;
     });
   }
@@ -66,15 +66,15 @@ function listen(session: CopilotSession, onText?: (chunk: string) => void): Repl
 
 export const unanswered = () => new SnowError("GitHub Copilot isn't answering. Check your internet connection, then try again in a few minutes.", "unavailable");
 const declined = () => new SnowError("Copilot declined to answer this.", "refused");
-const tooMuch = () => new SnowError("There is too much material for this model to read at once. Choose another model in Settings, or split the topic in two.", "invalid");
+const tooMuch = () => new SnowError("There is too much material for this model to read at once. Choose another model in Settings or split the topic in two.", "invalid");
 
 /** Puts what went wrong in words for the student. The runtime's own message is left out, because it quotes what the server said. */
 function toError({ errorType, errorCode, statusCode }: Partial<ErrorData> = {}): SnowError {
   if (statusCode === 401 || errorType === "authentication") return new SignedOut();
   if (errorCode === "static_context_blocked") return tooMuch();
   switch (errorType) {
-    case "authorization": return new SnowError("GitHub doesn't let this account use Copilot here. Check your plan at github.com/settings/copilot, or choose another AI in Settings.", "auth");
-    case "quota": case "session_limits": return new SnowError("Your Copilot plan's allowance is used up. See when it renews at github.com/settings/copilot, or choose another AI in Settings.", "limit");
+    case "authorization": return new SnowError("GitHub doesn't let this account use Copilot here. Check your plan at github.com/settings/copilot or choose another AI in Settings.", "auth");
+    case "quota": case "session_limits": return new SnowError("Your Copilot plan's allowance is used up. See when it renews at github.com/settings/copilot or choose another AI in Settings.", "limit");
     case "rate_limit": return new SnowError("GitHub Copilot is getting too many requests at once. Wait a minute, then try again.", "limit");
     case "policy": return declined();
     case "context_limit": return tooMuch();

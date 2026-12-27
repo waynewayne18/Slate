@@ -17,6 +17,12 @@ export function Choice<T extends string | number>({ legend, options, value, onCh
   return <fieldset className="choice"><legend>{legend}</legend>{options.map((o) => <label key={o.value}><input type="radio" name={legend} checked={o.value === value} onChange={() => onChange(o.value)} />{o.picture}{o.label}</label>)}</fieldset>;
 }
 
+/** Something that is on or off. `about` says what it does. */
+export function Switch({ label, about, value, onChange }: { label: string; about?: ReactNode; value: boolean; onChange: (value: boolean) => void }) {
+  const id = useId();
+  return <div className="switch"><label>{label}<input type="checkbox" role="switch" checked={value} aria-checked={value} aria-describedby={about ? id : undefined} onChange={(e) => onChange(e.target.checked)} /></label>{about && <p id={id} className="soft small">{about}</p>}</div>;
+}
+
 interface PageProps { title: string; actions?: ReactNode; wide?: boolean; /** For a page that replaces what the student was just using: it opens at the top, with the focus on its heading. */ focus?: boolean; children: ReactNode }
 export function Page({ title, actions, wide, focus, children }: PageProps) {
   const heading = useRef<HTMLHeadingElement>(null);

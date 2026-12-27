@@ -121,7 +121,7 @@ export class Draft {
         this.update(id, { state: "failed", why: error instanceof SnowError ? error.message : "It couldn't be read. If it's a folder, add the files inside it." });
       }
     }
-    return failures.length ? { message: "Remove what couldn't be added, or try again.", kind: failures.find((kind) => kind === "auth") } : undefined;
+    return failures.length ? { message: "Remove what couldn't be added or try again.", kind: failures.find((kind) => kind === "auth") } : undefined;
   }
 }
 

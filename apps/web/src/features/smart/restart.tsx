@@ -13,7 +13,7 @@ export function Restart({ total, unmarked, onRestart, onClose }: RestartProps) {
 function Form({ total, unmarked, onRestart, close }: Omit<RestartProps, "onClose"> & { close: () => void }) {
   const restart = useAction(async () => { await onRestart(); close(); });
   return <>
-    <p>You start again from the first question, in a new order. Questions you haven't answered yet come first, and new ones are included.</p>
+    <p>You start again from the first question, in a new order. Questions you haven't answered yet come first and new ones are included.</p>
     <p className="soft small">{unmarked ? `${unmarked === 1 ? "One answer hasn't" : `${unmarked} answers haven't`} been marked yet and won't be. Marks you already have stay in Progress.` : "Marks you already have stay in Progress."}</p>
     <HowMany total={total} />
     {restart.problem && <ProblemNotice problem={restart.problem} />}

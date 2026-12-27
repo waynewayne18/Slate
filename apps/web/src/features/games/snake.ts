@@ -37,7 +37,7 @@ function move(state: State, random: Random): void {
 const row = (x: number, y: number, length: number): Place[] => Array.from({ length }, (_, i) => ({ x: x - i, y }));
 
 export const snake = game<State>({
-  id: "snake", name: "Snake", about: "Eat, grow, and keep away from the walls and your own tail.",
+  id: "snake", name: "Snake", about: "Eat, grow and keep away from the walls and your own tail.",
   keys: "The arrow keys turn the snake.", touch: "Swipe the way you want to go.",
   width: COLUMNS * CELL, height: ROWS * CELL,
   start: (random) => {

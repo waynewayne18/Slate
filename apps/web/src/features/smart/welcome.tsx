@@ -33,7 +33,7 @@ function CarryOn({ session, questions, attempts, onOpen, onRestart }: { session:
   const over = session.position === session.steps.length, own = attemptsOf(session, attempts), last = own.toSorted((a, b) => a.at.localeCompare(b.at)).at(-1), question = questions.find((q) => q.id === last?.questionId);
   return <>
     <SessionMap session={session} now={session.position} />
-    <p>{over ? "You've answered every question of this session." : `You've answered ${answered} of ${all} questions, and stopped in ${roundName(session, session.position).toLowerCase()}.`} <span className="soft">Started on {when(session.startedAt)}.</span></p>
+    <p>{over ? "You've answered every question of this session." : `You've answered ${answered} of ${all} questions and stopped in ${roundName(session, session.position).toLowerCase()}.`} <span className="soft">Started on {when(session.startedAt)}.</span></p>
     <div className="row"><Button look="primary" onClick={onOpen}>{over ? "See your marks" : "Carry on"}</Button><Button icon="shuffle" onClick={() => setRestarting(true)}>Refresh questions</Button></div>
     {restarting && <Restart total={inUse(questions).length} unmarked={answered - own.length} onRestart={onRestart} onClose={() => setRestarting(false)} />}
     {!over && last && question && <details className="smart-last"><summary>Your last answer got {outOf(last)}</summary><Result question={question} attempt={last} /></details>}

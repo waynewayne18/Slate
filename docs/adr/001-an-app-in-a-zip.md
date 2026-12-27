@@ -28,7 +28,7 @@ GitHub makes a zip for each kind of computer and opens each one there before it 
 | Where the notes are | On their computer | On their computer | On our server | On their computer |
 | Cost to run | None | None | Hosting, accounts, support | None |
 | Looks the same everywhere | Yes, it brings its own browser | Not quite, it uses each system's browser | Nearly | Nearly |
-| Size of the zip | About 200 MB | Smaller, but it still needs Node and Copilot's program | None | Small |
+| Size of the zip | About 130 MB | Smaller, but it still needs Node | None | Small |
 | Complexity | Medium | High: a second language, and Node beside it | High | Low |
 
 **A. Electron.** For: one language, one look, nothing to install. Against: large, and the browser inside has to be kept up to date.
@@ -41,7 +41,9 @@ GitHub makes a zip for each kind of computer and opens each one there before it 
 
 ## Trade-off analysis
 
-The choice came down to the zip's size against everything else. A download of 200 MB is a one-time cost. Notes on someone else's server, a bill, or a terminal would be there every day. Between A and B, the saving is smaller than it looks: GitHub's Copilot program is 80 MB of the zip, and the server would need Node beside it.
+The choice came down to the zip's size against everything else. A download of 130 MB is a one-time cost. Notes on someone else's server, a bill, or a terminal would be there every day. Between A and B, the saving is smaller than it looks, because the server would need Node beside it.
+
+Up to version 1.7.1 the zip was 200 MB, because GitHub's Copilot program was in it for everyone. Now the app downloads that program from npm when someone chooses Copilot, and checks it against the fingerprint in `package-lock.json`.
 
 ## Consequences
 

@@ -83,7 +83,7 @@ export class Paper {
   bookmark(name: string): void { this.doc.outline.addItem(name); }
 
   async finish(): Promise<Uint8Array> {
-    if (this.incomplete) this.text(`Some characters couldn't be printed, and are shown as ${MISSING}. They are all there in Snow Study.`, { soft: true });
+    if (this.incomplete) this.text(`Some characters couldn't be printed and are shown as ${MISSING}. They are all there in Snow Study.`, { soft: true });
     const { count } = this.doc.bufferedPageRange();
     for (let i = 0; i < count; i++) {
       this.doc.switchToPage(i);

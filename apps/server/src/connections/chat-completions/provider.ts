@@ -48,7 +48,7 @@ export class ChatCompletions implements AiProvider {
     if (!end) throw this.api.lost();
     // Google adds its reason after this word.
     if (end.startsWith("content_filter")) throw new SnowError(`${name} declined to answer this.`, "refused");
-    if (end === "length") throw new SnowError(`${name} stopped before the end of its reply. Try again, or choose another model in Settings.`, "output");
+    if (end === "length") throw new SnowError(`${name} stopped before the end of its reply. Try again or choose another model in Settings.`, "output");
     throw toError(this.api.company, undefined);
   }
 }

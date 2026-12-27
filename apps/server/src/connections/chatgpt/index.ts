@@ -61,7 +61,7 @@ export function chatGptConnection({ secrets, openAi = OPENAI, waitMs = 10 * 60_0
       const ready = Boolean(saved?.tokens);
       return {
         id: "chatgpt", name: "ChatGPT", setup: "sign-in", ready, waiting: signIns.waiting,
-        about: "Uses your ChatGPT Plus or Pro plan. What Snow Study asks counts towards your plan's limits, and Snow Study can't see your ChatGPT conversations. Snow Study isn't made or endorsed by OpenAI.",
+        about: "Uses your ChatGPT Plus or Pro plan. What Snow Study asks counts towards your plan's limits and Snow Study can't see your ChatGPT conversations. Snow Study isn't made or endorsed by OpenAI.",
         plan: { name: "ChatGPT plan", usageUrl: "https://chatgpt.com/settings/usage" },
         detail: signIns.waiting ? "Finish signing in on the page that opened in your browser."
           : ready ? `Signed in${saved?.email ? ` as ${saved.email}` : ""}`
@@ -73,12 +73,12 @@ export function chatGptConnection({ secrets, openAi = OPENAI, waitMs = 10 * 60_0
     disconnect: async () => {
       await signIns.stop();
       const told = await account.forget();
-      signIns.note = told ? undefined : "Signed out on this computer, but ChatGPT couldn't be told. To finish, disconnect Snow Study in ChatGPT's settings.";
+      signIns.note = told ? undefined : "Signed out on this computer but ChatGPT couldn't be told. To finish, disconnect Snow Study in ChatGPT's settings.";
     },
     open: async (model) => {
       if (!(await account.saved())?.tokens) throw signInAgain();
       const id = model ?? (await currentModels())[0]?.id;
-      if (!id) throw new SnowError("ChatGPT didn't list any models for your plan. Try again, or choose another AI in Settings.", "unavailable");
+      if (!id) throw new SnowError("ChatGPT didn't list any models for your plan. Try again or choose another AI in Settings.", "unavailable");
       return new ChatGptProvider(api, id);
     },
     close: () => signIns.stop(),

@@ -54,7 +54,7 @@ function pictureType(data: Uint8Array): ImageInput["mediaType"] | undefined {
 }
 
 const document = (kind: "pdf" | "office", data: Uint8Array) => readDocument({ kind, data }).catch((error: Error) => {
-  throw invalid(problems[error.message] ?? "This file couldn't be read, so it may be damaged. Open it and save a new copy, then add that.");
+  throw invalid(problems[error.message] ?? "This file couldn't be read so it may be damaged. Open it and save a new copy, then add that.");
 });
 
 async function describePicture(image: ImageInput, getProvider: GetProvider): Promise<string> {

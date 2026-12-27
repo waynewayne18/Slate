@@ -37,6 +37,6 @@ function Locked({ topic, reload, from, onAll }: TabProps & { from: QuickfireFrom
   const api = useApi();
   const questions = useLoad(() => api.questions(topic.id), topic.id, topic.made.questions);
   return <Page title="Quickfire"><Await load={questions}>{(ready) => ready.length === 0 ? <NotReady topic={topic} reload={reload} what="questions" />
-    : <Empty creature={topic.name} title="Nothing to go over yet"><p>{from === "all" ? "Questions have been written since you opened this tab." : "Quickfire is set to ask only about what you've covered in smart questions, and that is nothing so far."}</p>
+    : <Empty creature={topic.name} title="Nothing to go over yet"><p>{from === "all" ? "Questions have been written since you opened this tab." : "Quickfire is set to ask only about what you've covered in smart questions and that is nothing so far."}</p>
       <div className="row"><Button look="primary" onClick={onAll}>Ask about the whole topic</Button><Link className="btn" to={{ screen: "topic", topic: topic.id, tab: "smart" }}>Go to smart questions</Link></div></Empty>}</Await></Page>;
 }

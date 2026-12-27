@@ -11,7 +11,7 @@ import { useMore } from "./use-more.ts";
 type What = More["what"];
 const NAMES = { cards: "flashcard", questions: "question" } satisfies Record<What, string>;
 const KINDS = [{ value: "cards", label: "Flashcards" }, { value: "questions", label: "Questions" }] as const;
-const WHERE = { cards: "They're in the Flashcards tab.", questions: "They'll come up in your next session, or as soon as you press Refresh questions." } satisfies Record<What, string>;
+const WHERE = { cards: "They're in the Flashcards tab.", questions: "They'll come up in your next session or as soon as you press Refresh questions." } satisfies Record<What, string>;
 
 /** Opens the form that asks for new flashcards or questions. It isn't there until the topic has been prepared once. */
 export function MoreButton({ topic, reload, what, category = "", label = `Add ${NAMES[what]}s` }: TabProps & { /** What the form starts on. */ what: What; category?: string; label?: string }) {
@@ -30,7 +30,7 @@ function Ask({ topic: { outline: { categories } }, what: first, category, onAsk,
     <Choice legend="What to add" options={KINDS} value={what} onChange={setWhat} />
     {categories.length > 1 && <label className="labelled">What about<select className="field" value={categoryId} onChange={(e) => setCategory(e.target.value)}><option value="">The whole topic</option>{categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>}
     <label className="labelled">Anything in particular?<input className="field" dir="auto" autoComplete="off" maxLength={500} placeholder="Optional, such as: harder ones, with code" value={wish} onChange={(e) => setWish(e.target.value)} /></label>
-    {missing ? <ConnectAi>Your AI writes these, and none is connected yet.</ConnectAi> : <><Notice><strong>This uses more tokens.</strong> Your AI reads your material again and writes something new, and those tokens {tokensFrom(ai)}.{categories.length > 1 && " One category uses fewer than the whole topic."}</Notice><p className="soft small">{what === "cards" ? "This takes about a minute." : `This can take a few minutes${categoryId || categories.length === 1 ? "" : ", and longer for a large topic"}.`} You can keep studying meanwhile.</p></>}
+    {missing ? <ConnectAi>Your AI writes these and none is connected yet.</ConnectAi> : <><Notice><strong>This uses more tokens.</strong> Your AI reads your material again and writes something new and those tokens {tokensFrom(ai)}.{categories.length > 1 && " One category uses fewer than the whole topic."}</Notice><p className="soft small">{what === "cards" ? "This takes about a minute." : `This can take a few minutes${categoryId || categories.length === 1 ? "" : " and longer for a large topic"}.`} You can keep studying meanwhile.</p></>}
     <div className="row"><Button type="submit" look="primary" disabled={missing}>Add them</Button><Button onClick={close}>Cancel</Button></div>
   </form>}</Dialog>;
 }
@@ -42,5 +42,5 @@ export function MoreNews({ topic, reload, here }: TabProps & { /** What this tab
   const { what, added, problem } = ended, close = <Button look="quiet" icon="close" aria-label="Close this message" onClick={forget} />;
   const saved = `${formatCount(added, `new ${NAMES[what]}`)} added.`;
   if (problem) return <ProblemNotice problem={added ? { ...problem, message: `${saved} Then it stopped: ${problem.message}` } : problem}>{close}</ProblemNotice>;
-  return <Notice><div className="row"><span className="grow">{added ? what === here ? saved : `${saved} ${WHERE[what]}` : "Your AI found nothing new to add. Ask for something in particular, or add more material."}</span>{close}</div></Notice>;
+  return <Notice><div className="row"><span className="grow">{added ? what === here ? saved : `${saved} ${WHERE[what]}` : "Your AI found nothing new to add. Ask for something in particular or add more material."}</span>{close}</div></Notice>;
 }

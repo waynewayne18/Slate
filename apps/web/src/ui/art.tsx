@@ -3,8 +3,9 @@ import { toPaths } from "../art/bitmap.ts";
 import { useSettings } from "../app/settings.tsx";
 import { drawCreature, SIZE, type Face } from "../art/creature.ts";
 import { drawDiscs } from "../art/discs.ts";
+import { flake } from "../art/flake.ts";
 import { drawHourglass, HEIGHT, WIDTH } from "../art/hourglass.ts";
-import { icons, logo, type IconName } from "../art/icons.ts";
+import { icons, type IconName } from "../art/icons.ts";
 
 export type { IconName };
 
@@ -13,9 +14,10 @@ export function Icon({ name, size = 24 }: { name: IconName; size?: number }) {
   return <svg className="icon" viewBox="0 0 12 12" width={size} height={size} shapeRendering="crispEdges" aria-hidden="true"><path d={Object.values(toPaths(icons[name])).join("")} /></svg>;
 }
 
-export function Logo({ width = 52 }: { width?: number }) {
-  const { p, b } = toPaths(logo);
-  return <svg className="icon" viewBox="0 0 26 14" width={width} height={(width * 14) / 26} shapeRendering="crispEdges" aria-hidden="true"><path d={p} fill="var(--learned)" /><path d={b} fill="var(--ahead)" /></svg>;
+/** The name with its snowflake. Screen readers get it as words. */
+export function Logo() {
+  const { p, b, w } = toPaths(flake);
+  return <span className="logo"><span aria-hidden="true">Sn<svg viewBox="0 0 11 11" shapeRendering="crispEdges"><path d={p} fill="var(--learned)" /><path d={b} fill="var(--ahead)" /><path d={w} fill="#fff" /></svg>w <small>Study</small></span><span className="sr">Snow Study</span></span>;
 }
 
 const INKS: Record<string, string> = { "#b": "var(--ahead)", "%b": "var(--ahead-deep)", "#p": "var(--learned)", "%p": "var(--learned-deep)", o: "var(--creature-eye)", x: "var(--creature-hole)" };

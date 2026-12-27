@@ -1,20 +1,20 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { drawDiscs } from "../../web/src/art/discs.ts";
+import { drawFlake } from "../../web/src/art/flake.ts";
 import { icns, ico, Picture, png } from "./picture.ts";
 
-const BLACK = 0x000000, PINK = 0xff4fa0, BLUE = 0x3d8bff;
+const BLACK = 0x000000, INKS: Record<string, number> = { p: 0xff4fa0, b: 0x3d8bff, w: 0xffffff };
 
-/** The two discs on a square of `grid` cells. A cell is always a whole number of pixels, which keeps every size sharp. */
-interface Drawing { grid: number; disc: number; distance: number }
+/** The snowflake on a square of `grid` cells. A cell is always a whole number of pixels, which keeps every size sharp. */
+interface Drawing { grid: number; flake: number }
 
 /** The width of the rounded black plate for each size of a Mac icon. The rest is a margin, as in Apple's own icons. */
 const MAC_PLATE: Record<number, number> = { 16: 14, 32: 28, 64: 56, 128: 104, 256: 208, 512: 412, 1024: 824 };
-const MAC_SMALLEST: Drawing = { grid: 16, disc: 8, distance: 4 };
-const MAC: Drawing = { grid: 32, disc: 14, distance: 8 };
+const MAC_SMALLEST: Drawing = { grid: 16, flake: 10 };
+const MAC: Drawing = { grid: 32, flake: 20 };
 
-/** Elsewhere the tile reaches the edges, so the discs can be larger. The finest grid that fits a size is used. */
-const TILES: Drawing[] = [{ grid: 16, disc: 8, distance: 6 }, { grid: 20, disc: 10, distance: 6 }, { grid: 24, disc: 12, distance: 8 }, { grid: 32, disc: 16, distance: 10 }];
+/** Elsewhere the tile reaches the edges, so the snowflake can be larger. The finest grid that fits a size is used. */
+const TILES: Drawing[] = [{ grid: 16, flake: 12 }, { grid: 20, flake: 14 }, { grid: 24, flake: 18 }, { grid: 32, flake: 24 }];
 /** For the Microsoft Store: what each file is called, and its size. Windows puts the second kind straight on the taskbar, without a tile of its own behind it. */
 const STORE_TILES = { StoreLogo: 50, "StoreLogo.scale-200": 100, Square150x150Logo: 150, "Square150x150Logo.scale-200": 300, Square44x44Logo: 44, "Square44x44Logo.scale-200": 88 };
 const STORE_TASKBAR = [16, 24, 32, 48, 256];
@@ -38,7 +38,7 @@ export async function drawStoreIcons(folder: string): Promise<void> {
 function macIcon(size: number): Picture {
   const picture = new Picture(size);
   picture.shape(roundedSquare(size, MAC_PLATE[size]!), BLACK);
-  discs(picture, size === 16 ? MAC_SMALLEST : MAC);
+  snowflake(picture, size === 16 ? MAC_SMALLEST : MAC);
   return picture;
 }
 
@@ -52,13 +52,13 @@ function tileIcon(size: number): Picture {
     const cut = notch[Math.min(y, grid - 1 - y)] ?? 0;
     for (let x = cut; x < grid - cut; x++) picture.square(edge + x * cell, edge + y * cell, cell, BLACK);
   }
-  discs(picture, drawing);
+  snowflake(picture, drawing);
   return picture;
 }
 
-function discs(picture: Picture, { grid, disc, distance }: Drawing): void {
-  const cell = Math.floor(picture.size / grid), edge = Math.floor((picture.size % grid) / 2);
-  drawDiscs(grid, grid, { radius: disc / 2, distance, solid: true }, (x, y, colour) => picture.square(edge + x * cell, edge + y * cell, cell, colour === "learned" ? PINK : BLUE));
+function snowflake(picture: Picture, { grid, flake }: Drawing): void {
+  const cell = Math.floor(picture.size / grid), edge = Math.floor((picture.size % grid) / 2) + ((grid - flake) / 2) * cell;
+  drawFlake(flake).forEach((row, y) => [...row].forEach((ink, x) => { if (ink !== ".") picture.square(edge + x * cell, edge + y * cell, cell, INKS[ink]!); }));
 }
 
 /** Apple's corners flatten out sooner than a quarter circle does, hence the power above 2. */

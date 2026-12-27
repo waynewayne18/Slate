@@ -44,7 +44,7 @@ export class SignIns {
   /** Ends the one that is waiting. Used when the student cancels, and when Snow Study closes. */
   async stop(): Promise<void> {
     const signIn = await this.current?.catch(() => undefined);
-    signIn?.cancel("The sign-in was cancelled, so nothing was connected.");
+    signIn?.cancel("The sign-in was cancelled so nothing was connected.");
     await signIn?.finished.catch(() => undefined);
   }
 }

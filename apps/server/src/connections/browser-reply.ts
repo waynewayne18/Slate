@@ -57,4 +57,4 @@ export async function awaitBrowser({ host, path, finish }: BrowserReplyOptions):
 
 export const random = () => randomBytes(32).toString("base64url");
 /** Only `SnowError` is written for the student. What went wrong otherwise is the company's or ours, and trying again is all they can do. */
-const explain = (error: unknown) => (error instanceof SnowError ? error : new SnowError("The sign-in didn't work, so nothing was connected. Try again.", "auth"));
+const explain = (error: unknown) => (error instanceof SnowError ? error : new SnowError("The sign-in didn't work so nothing was connected. Try again.", "auth"));

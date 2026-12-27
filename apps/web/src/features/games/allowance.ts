@@ -8,7 +8,7 @@ import { lastDays } from "../../ui/study-time/days.ts";
 
 /** In seconds: what there is every day, and what each stretch of studying adds to it. */
 const DAILY = 10 * 60, STRETCH = 30 * 60, BONUS = 5 * 60;
-export const RULE = `You can play for ${DAILY / 60} minutes a day, and ${BONUS / 60} more for every ${STRETCH / 60} minutes on the timer or stopwatch.`;
+export const RULE = `You can play for ${DAILY / 60} minutes a day and ${BONUS / 60} more for every ${STRETCH / 60} minutes on the timer or stopwatch.`;
 
 /** How long can still be played today, in seconds. Once that is nothing, `study` is how much studying it takes to play again. */
 export function allowance(studiedToday: number, playedToday: number): { left: number; study: number } {

@@ -5,25 +5,32 @@ import { chatGptConnection } from "./chatgpt/index.ts";
 import { claudeApiConnection } from "./claude-api/index.ts";
 import { claudeCodeConnection } from "./claude-code/index.ts";
 import type { Connection, Secrets } from "./connection.ts";
-import { copilotConnection, copilotIncluded } from "./copilot/index.ts";
+import { copilotConnection } from "./copilot/index.ts";
+import type { ProgramPackage } from "./copilot/program.ts";
 
 export interface ConnectionOptions {
   secrets: Secrets;
   /** The full path of the data folder. */
   data: string;
   claudeCode: boolean;
+  /** GitHub's program for Copilot, for a copy that can fetch it. */
+  copilotProgram?: ProgramPackage | undefined;
 }
 
 /** Every way this copy of Snow Study can reach an AI, in the order Settings shows them. */
-export const createConnections = ({ secrets, data, claudeCode }: ConnectionOptions) => joinConnections([
-  // Someone who switched this on did it to use it.
-  ...(claudeCode ? [claudeCodeConnection()] : []),
-  chatGptConnection({ secrets }),
-  ...(copilotIncluded() ? [copilotConnection({ secrets, data })] : []),
-  openRouterConnection({ secrets }),
-  claudeApiConnection({ secrets }),
-  ...keyConnections({ secrets }),
-]);
+export function createConnections({ secrets, data, claudeCode, copilotProgram }: ConnectionOptions) {
+  const copilot = copilotConnection({ secrets, data, program: copilotProgram });
+  return joinConnections([
+    // Someone who switched this on did it to use it.
+    ...(claudeCode ? [claudeCodeConnection()] : []),
+    chatGptConnection({ secrets }),
+    // GitHub doesn't make its program for every system.
+    ...(copilot.available ? [copilot] : []),
+    openRouterConnection({ secrets }),
+    claudeApiConnection({ secrets }),
+    ...keyConnections({ secrets }),
+  ]);
+}
 
 function joinConnections(all: readonly Connection[]): Connections & { close(): Promise<void> } {
   const find = (id: string) => {

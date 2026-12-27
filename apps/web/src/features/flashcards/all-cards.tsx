@@ -16,6 +16,6 @@ export function AllCards({ groups }: { groups: CardGroup[] }) {
     {found.length ? found.map((group) => <section key={group.id} className="flashcards-group">
       <h2>{group.name}</h2>
       <dl>{group.cards.map((card) => <div key={card.id}><dt><Prose text={card.front} /></dt><dd><Prose text={card.back} /></dd></div>)}</dl>
-    </section>) : <p>No card has all of those words. Try fewer, or part of a word.</p>}
+    </section>) : <p>No card has all of those words. Try fewer or part of a word.</p>}
   </div>;
 }

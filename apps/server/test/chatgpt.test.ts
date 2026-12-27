@@ -59,7 +59,7 @@ it.each([
 ])("refuses an ID token with %s, and ends the sign-in it came with", async (_what, forge) => {
   openAi.forge = await forge();
   expect(await signIn()).toContain("Nothing was connected");
-  expect(await chatGpt.info()).toMatchObject({ ready: false, detail: "The sign-in didn't work, so nothing was connected. Try again." });
+  expect(await chatGpt.info()).toMatchObject({ ready: false, detail: "The sign-in didn't work so nothing was connected. Try again." });
   expect(secrets.values.has("chatgpt")).toBe(false);
   await vi.waitFor(() => expect(openAi.revoked).toEqual(["refresh-secret-1"]));
 });
@@ -71,7 +71,7 @@ it("explains a sign-in without permission to use the plan", async () => {
 it("explains a sign-in that was cancelled on ChatGPT's page, and lets the student try again", async () => {
   openAi.student = "cancels";
   await signIn();
-  expect(await chatGpt.info()).toMatchObject({ ready: false, detail: "The sign-in was cancelled, so nothing was connected." });
+  expect(await chatGpt.info()).toMatchObject({ ready: false, detail: "The sign-in was cancelled so nothing was connected." });
   openAi.student = "allows";
   await signIn();
   expect(await chatGpt.info()).toMatchObject({ ready: true });

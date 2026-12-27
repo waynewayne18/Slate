@@ -1,17 +1,21 @@
 .settings { display: grid; gap: 40px 56px; }
-.settings-choices { display: grid; gap: 28px; align-content: start; }
-.settings-choices legend { font: 400 var(--title-small)/1.2 var(--pixel); margin-bottom: 12px; }
-@media (min-width: 1000px) { .settings { grid-template-columns: minmax(0, 1fr) 320px; } }
+.settings-column { display: grid; grid-template-columns: minmax(0, 1fr); gap: 48px; align-content: start; } .settings-column > section { display: grid; gap: 20px; } .settings-column > .ais { gap: 12px; }
+@media (min-width: 1000px) { .settings { grid-template-columns: minmax(0, 1fr) 380px; } }
+.color-pairs { display: grid; grid-template-columns: repeat(3, 1fr); } .color-pairs legend .soft { margin-left: 8px; font-weight: 400; } .choice.color-pairs label { justify-content: center; padding: 8px; }
 
 /* Its own margin would set the button in from the words. */
-.updates { display: grid; justify-items: start; gap: 12px; } .updates > .btn { margin-left: var(--px); } .updates [role="status"]:empty { display: none; }
+.updates { justify-items: start; } .updates .switch { width: 100%; } .updates > .btn { margin-left: var(--px); } .updates [role="status"]:empty { display: none; }
 .updates-newer { display: grid; gap: 4px; }
 .updates-notice { --edge: var(--learned); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; width: min(100% - 32px, 760px); margin: 16px auto; padding: 12px 16px 12px 20px; background: var(--learned-wash); } .updates-notice > :first-child { flex: 1 1 320px; }
 
 .ais { display: grid; gap: 12px; align-content: start; }
-.ai { display: grid; gap: 8px; justify-items: start; padding: 24px 0; border-top: var(--px) solid var(--raise); } .ai > * { min-width: 0; max-width: 100%; }
-.ai > form { display: grid; justify-items: start; gap: 8px; width: 100%; } .ai > form .labelled { width: 100%; }
-.ai-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
+.ai { border-top: var(--px) solid var(--raise); } .ai:last-child { border-bottom: var(--px) solid var(--raise); }
+.ai summary { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; padding: 14px 0; cursor: pointer; list-style: none; } .ai summary::-webkit-details-marker { display: none; } .ai summary:hover h3 { color: var(--ahead-text); }
+.ai summary > .icon { margin-left: -6px; } .ai[open] summary > .icon { transform: rotate(90deg); } .ai summary > span { margin-left: auto; }
+.ai-inside { display: grid; gap: 8px; justify-items: start; padding: 0 0 24px 28px; } .ai-inside > * { min-width: 0; max-width: 100%; }
+.ai-inside > form { display: grid; justify-items: start; gap: 8px; width: 100%; } .ai-inside > form .labelled { width: 100%; }
+.ai-fetching { display: flex; align-items: center; gap: 16px; width: min(100%, 420px); } .ai-fetching .blocks { flex: 1; }
+@media (max-width: 480px) { .ai summary > span { margin-left: 28px; flex-basis: calc(100% - 28px); } .ai-inside { padding-left: 0; } }
 .ai-used { display: inline-flex; align-items: center; gap: 4px; color: var(--learned-text); font-weight: 550; }
 .ai-key { display: flex; gap: 8px; max-width: 520px; font-weight: 400; } .ai-key .field { flex: 1; min-width: 0; }
 .ai-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }

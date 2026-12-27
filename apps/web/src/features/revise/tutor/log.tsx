@@ -43,7 +43,7 @@ export function Log({ past, pending, starters, onAsk }: { past: Exchange[]; pend
       {first > 0 && <Button look="quiet" onClick={earlier}>Show earlier messages</Button>}
       {past.slice(first).map((exchange, i) => <Turn key={first + i} {...exchange} held={first + i === held} done>{first + i === last && suggestions}</Turn>)}
       {pending && <Turn key={past.length} question={pending.question} reply={pending.reply} held>{!pending.reply && <Waiting status={pending.status} />}</Turn>}
-      {!past.length && !pending && <div className="tutor-hello"><p>I'm {TUTOR}, your tutor. Ask me about anything in your notes. I can put it another way, give examples, or write more questions for this topic.</p>{suggestions}</div>}
+      {!past.length && !pending && <div className="tutor-hello"><p>I'm {TUTOR}, your tutor. Ask me about anything in your notes. I can put it another way, give examples or write more questions for this topic.</p>{suggestions}</div>}
       <div ref={end} />
     </div>
     {!atEnd && <Button className="tutor-down" onClick={toEnd}>Go to the end</Button>}

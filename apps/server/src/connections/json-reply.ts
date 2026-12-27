@@ -21,6 +21,6 @@ export async function askForJson<T extends z.ZodType>(schema: T, prompt: string,
   const first = read(reply);
   if (first.problem === undefined) return first.value;
   const second = read(await ask(`${request}\n\nYour last reply couldn't be used.\n<last_reply>\n${reply}\n</last_reply>\n<problem>\n${first.problem}\n</problem>\nSend the whole reply again with that put right.`));
-  if (second.problem !== undefined) throw new SnowError("Your AI's reply couldn't be read, twice in a row. Try again, or choose another model in Settings.", "output");
+  if (second.problem !== undefined) throw new SnowError("Your AI's reply couldn't be read, twice in a row. Try again or choose another model in Settings.", "output");
   return second.value;
 }

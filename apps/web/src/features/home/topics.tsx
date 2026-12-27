@@ -40,7 +40,7 @@ export function Topics() {
           const open = !closedFolders.includes(folder.id);
           return <DropPlace key={folder.id} onDrop={(topic) => void move.run(topic, folder.id)}>
             <FolderHead folder={folder} count={inside.length} open={open} onToggle={() => toggle(folder.id)} onEdit={() => setAsking(folder)} />
-            {open && (inside.length ? tiles(inside) : <p className="soft">Nothing in here yet. Drag a topic onto this folder, or use the folder button beside a topic.</p>)}
+            {open && (inside.length ? tiles(inside) : <p className="soft">Nothing in here yet. Drag a topic onto this folder or use the folder button beside a topic.</p>)}
           </DropPlace>;
         })}
         {loose.length > 0 && <DropPlace onDrop={(topic) => void move.run(topic, "")}><h3>Not in a folder</h3>{tiles(loose)}</DropPlace>}

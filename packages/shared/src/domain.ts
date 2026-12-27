@@ -228,6 +228,8 @@ export const ConnectionInfo = z.object({
   detail: z.string(),
   /** A sign-in page is open in the browser and isn't finished yet. */
   waiting: z.boolean().optional(),
+  /** A program it needs is being downloaded. How much has arrived, from 0 to 1. */
+  fetching: z.number().optional(),
   /** It spends a plan the student already has. `usageUrl` is where they can see and limit that. */
   plan: z.object({ name: z.string(), usageUrl: z.string() }).optional(),
   /** The page where a student gets what is missing, such as a key. */

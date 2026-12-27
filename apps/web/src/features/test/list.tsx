@@ -25,7 +25,7 @@ function Restart({ timed, onRestart, close }: { timed: boolean; onRestart: () =>
   const restart = useAction(async () => { await onRestart(); close(); });
   return <>
     <p>You get other questions in a new order, with any new ones included.{timed && " The clock starts again too."}</p>
-    <p className="soft small">This paper won't be marked, and its answers are lost.</p>
+    <p className="soft small">This paper won't be marked and its answers are lost.</p>
     {restart.problem && <ProblemNotice problem={restart.problem} />}
     <div className="row"><Button look="primary" disabled={restart.busy} onClick={restart.run}>Refresh questions</Button><Button onClick={close}>Keep working</Button></div>
   </>;

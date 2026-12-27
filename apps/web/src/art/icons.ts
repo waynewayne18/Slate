@@ -43,21 +43,3 @@ export const icons = {
   flag: ["............", "..##........", "..#######...", "..########..", "..#######...", "..######....", "..##........", "..##........", "..##........", "..##........", "............", "............"],
 } satisfies Record<string, string[]>;
 export type IconName = keyof typeof icons;
-
-/** Two discs, sharing the middle. "p" is what is learned, "b" what is ahead. */
-export const logo = [
-  "....pppppp......bbbbbb....",
-  "..pppppppppp..bbbbbbbbbb..",
-  ".pppppppppppbpbbbbbbbbbbb.",
-  ".ppppppppppbpbpbbbbbbbbbb.",
-  "ppppppppppbpbpbpbbbbbbbbbb",
-  "pppppppppbpbpbpbpbbbbbbbbb",
-  "ppppppppppbpbpbpbbbbbbbbbb",
-  "pppppppppbpbpbpbpbbbbbbbbb",
-  "ppppppppppbpbpbpbbbbbbbbbb",
-  "pppppppppbpbpbpbpbbbbbbbbb",
-  ".ppppppppppbpbpbbbbbbbbbb.",
-  ".pppppppppppbpbbbbbbbbbbb.",
-  "..pppppppppp..bbbbbbbbbb..",
-  "....pppppp......bbbbbb....",
-];

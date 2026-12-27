@@ -1,4 +1,5 @@
 import { createSnow, type SnowDeps } from "@snow/core";
+import type { ProgramPackage } from "./connections/copilot/program.ts";
 import { createConnections } from "./connections/index.ts";
 import { makePdf } from "./export/notes-pdf.ts";
 import { createApp } from "./http/app.ts";
@@ -20,6 +21,8 @@ export interface StartOptions {
   port: number;
   /** Adds the Claude Code already signed in on this computer. It is off by default: see docs/adr/002. */
   claudeCode?: boolean;
+  /** Where GitHub's program for Copilot can be fetched. */
+  copilotProgram?: ProgramPackage | undefined;
   /** It came from the Microsoft Store. */
   store?: boolean;
   /** Only requests that bring this get an answer. Without it, anyone who is logged in to this computer can reach Snow Study while it runs. */
@@ -27,9 +30,9 @@ export interface StartOptions {
 }
 
 /** Starts Snow Study on this computer only. The desktop app and `npm start` both use this. A test can swap any of the `parts`. */
-export async function startServer({ data, web, version, port, claudeCode = false, store = false, key }: StartOptions, parts: Partial<SnowDeps> = {}): Promise<{ url: string; close(): Promise<void> }> {
+export async function startServer({ data, web, version, port, claudeCode = false, copilotProgram, store = false, key }: StartOptions, parts: Partial<SnowDeps> = {}): Promise<{ url: string; close(): Promise<void> }> {
   const files = await DiskFiles.open(data);
-  const connections = createConnections({ secrets: new SecretsFile(data), data, claudeCode });
+  const connections = createConnections({ secrets: new SecretsFile(data), data, claudeCode, copilotProgram });
   const app = createApp(createSnow({ files, connections, readUpload, makePdf, findImage: findOnCommons(), findRelease: findOnGitHub({ replaceable: !claudeCode }), version, store, onBug: noteBug, ...parts }), web, key);
   const close = async () => {
     await app.close();

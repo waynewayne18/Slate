@@ -40,7 +40,7 @@ export function Flashcards({ topic, reload }: TabProps) {
   return <div {...useMouse()}><Page title="Flashcards" actions={load.data?.length ? <><SideListButton list={list}>All flashcards</SideListButton><MoreButton key={category} topic={topic} reload={reload} what="cards" category={category} /><Button icon="download" title="For Anki, Quizlet or Excel" disabled={download.busy} onClick={download.run}>Download</Button></> : null}>
     <MoreNews topic={topic} reload={reload} here="cards" />
     {download.error && <Notice role="alert">{download.error}</Notice>}
-    {saved && <Notice><div className="row"><span className="grow">Saved. In Anki, open it with File, then Import. For Quizlet, open it in Excel and copy both columns into Import.</span><Button look="quiet" icon="close" aria-label="Close this message" onClick={() => setSaved(false)} /></div></Notice>}
+    {saved && <Notice><div className="row"><span className="grow">Saved. In Anki open it with File and then Import. For Quizlet open it in Excel and copy both columns into Import.</span><Button look="quiet" icon="close" aria-label="Close this message" onClick={() => setSaved(false)} /></div></Notice>}
     <Await load={load}>{(all) => {
       const cards = all.filter(wanted);
       const groups = groupCards(cards, topic.outline), one = groups.find((g) => g.id === category);

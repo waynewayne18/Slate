@@ -6,7 +6,6 @@ import { flipFuses, FuseV1Options, FuseVersion } from "@electron/fuses";
 import { packager, type HookFunctionArgs, type OfficialArch, type OfficialPlatform } from "@electron/packager";
 import { build } from "./build.ts";
 import { checkContents } from "./check-contents.ts";
-import { addCopilot, COPILOT_FOLDER } from "./copilot.ts";
 import { appFolder, desktop, icons, licences, packagedApp, productName, repository, systemName, work, zipFor } from "./paths.ts";
 
 /** Makes release/Snow Study-<version>-<system>-<arch>.zip: one folder that opens without anything else being installed. */
@@ -18,11 +17,10 @@ const platform = values.platform as OfficialPlatform, arch = values.arch as Offi
 const system = systemName(platform), zip = zipFor(platform, arch, claudeCode);
 
 await build({ claudeCode });
-const checkCopilot = await addCopilot(platform, arch);
 const [packaged] = await packager({
   dir: appFolder, out: join(work, "packaged"), overwrite: true, quiet: true, prune: false,
   platform, arch, name: productName, icon: join(icons, "icon"),
-  asar: { unpackDir: COPILOT_FOLDER },
+  asar: true,
   extraResource: licences,
   afterExtract: [keepEnglish],
   appBundleId: "io.github.waynewayne18.snow-study", appCategoryType: "public.app-category.education", appCopyright: "Copyright (c) 2026 waynewayne18",
@@ -38,7 +36,6 @@ await rm(folder, { recursive: true, force: true });
 await rename(packaged, folder);
 await chmod(folder, 0o755);
 await addPapers(folder);
-await checkCopilot(join(folder, platform === "darwin" ? `${productName}.app/Contents/Resources` : "resources"));
 await checkContents(folder, claudeCode);
 await makeZip(folder, zip);
 console.log(`${zip}  ${((await stat(zip)).size / 1e6).toFixed(0)} MB`);

@@ -70,7 +70,7 @@ export function openRouterConnection(options: ChatCompletionsOptions): Connectio
       host: "localhost", path: "/callback",
       async finish(reply) {
         const code = reply.get("code");
-        if (!code) throw new SnowError("The sign-in was cancelled, so nothing was connected.", "auth");
+        if (!code) throw new SnowError("The sign-in was cancelled so nothing was connected.", "auth");
         const response = await fetch(`${api}/auth/keys`, { method: "POST", redirect: "error", headers: { "content-type": "application/json" }, body: JSON.stringify({ code, code_verifier: browser.verifier, code_challenge_method: "S256" }) });
         const { key } = await response.json() as { key?: unknown };
         if (!response.ok || typeof key !== "string") throw new Error("OpenRouter gave no key.");

@@ -65,7 +65,7 @@ export function AddMaterial({ draft, title, action, dragging, named, onAdded, on
   return <><form className={dragging ? "adder dragging" : "adder"} aria-busy={busy} onSubmit={(e) => { e.preventDefault(); void send(); }}>
     <header className="adder-head"><h2>{title}</h2><Button look="quiet" icon="upload" onClick={() => picker.current!.click()}>Choose files</Button></header>
     <input ref={picker} type="file" multiple hidden accept={uploadTypes.join()} onChange={(e) => { draft.addFiles([...e.target.files!]); e.target.value = ""; }} />
-    <textarea ref={notes} className="adder-notes" aria-label="Notes" placeholder="Paste or type your notes, or drop files anywhere on this page" dir="auto" value={text} onChange={(e) => draft.write(e.target.value)} />
+    <textarea ref={notes} className="adder-notes" aria-label="Notes" placeholder="Paste your notes or drop files anywhere on this page" dir="auto" value={text} onChange={(e) => draft.write(e.target.value)} />
     {parts.length > 0 && <ul ref={list} className="adder-parts">{parts.map((part) => <PartRow key={part.id} part={part} onRemove={() => draft.remove(part.id)} />)}</ul>}
     {missing ?? problem ? <p className="adder-word" role="alert">{missing ?? problem!.message}{problem?.kind === "auth" && <Link to={{ screen: "settings" }}>Open Settings</Link>}</p> : children && <p className="adder-word">{children}</p>}
     <footer className="adder-end">

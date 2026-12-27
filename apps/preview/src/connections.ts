@@ -7,18 +7,18 @@ export const PREVIEW = "preview";
 export const signedOut: ConnectionInfo[] = [
   {
     id: "chatgpt", name: "ChatGPT", setup: "sign-in", ready: false, waiting: false, detail: "Not signed in", models: [],
-    about: "Uses your ChatGPT Plus or Pro plan. What Snow Study asks counts towards your plan's limits, and Snow Study can't see your ChatGPT conversations. Snow Study isn't made or endorsed by OpenAI.",
+    about: "Uses your ChatGPT Plus or Pro plan. What Snow Study asks counts towards your plan's limits and Snow Study can't see your ChatGPT conversations. Snow Study isn't made or endorsed by OpenAI.",
     plan: { name: "ChatGPT plan", usageUrl: "https://chatgpt.com/settings/usage" },
   },
   {
     id: "copilot", name: "GitHub Copilot", setup: "sign-in", ready: false, waiting: false, detail: "Not signed in", models: [],
-    about: "Uses your GitHub Copilot plan, including the free ones. What Snow Study asks counts towards your monthly allowance, which is small on the free plans, and GitHub may train AI on it unless you turn that off in your Copilot settings. GitHub's page asks you to let in GitHub Copilot CLI, the program Snow Study uses, with wide access to your account. Snow Study uses it only for Copilot and keeps the sign-in on this computer. Snow Study isn't made or endorsed by GitHub.",
+    about: "Uses your GitHub Copilot plan, including the free ones. What Snow Study asks counts towards your monthly allowance, which is small on the free plans and GitHub may train AI on it unless you turn that off in your Copilot settings. GitHub's page asks you to let in GitHub Copilot CLI, the program Snow Study uses, with wide access to your account. Snow Study uses it only for Copilot and keeps the sign-in on this computer. Snow Study isn't made or endorsed by GitHub.",
     plan: { name: "GitHub Copilot plan", usageUrl: "https://github.com/settings/copilot" },
     help: { label: "Get Copilot free as a student", url: "https://docs.github.com/en/copilot/how-tos/copilot-on-github/set-up-copilot/enable-copilot/set-up-for-students" },
   },
   {
     id: "openrouter", name: "OpenRouter", setup: "sign-in", ready: false, waiting: false, detail: "Not signed in", models: [],
-    about: "One account for the models of many companies, such as Gemini, Kimi, Grok and GLM. You pay OpenRouter from credit that you add there. For the free ones, pick \"Free models\" once you're connected. They allow 50 requests a day, which one topic can use up, and may learn from what you send. Snow Study isn't made or endorsed by OpenRouter.",
+    about: "One account for the models of many companies, such as Gemini, Kimi, Grok and GLM. You pay OpenRouter from credit that you add there. For the free ones, pick \"Free models\" once you're connected. They allow 50 requests a day, which one topic can use up and may learn from what you send. Snow Study isn't made or endorsed by OpenRouter.",
     help: { label: "See the models and prices", url: "https://openrouter.ai/models" },
   },
   {
@@ -29,12 +29,12 @@ export const signedOut: ConnectionInfo[] = [
   },
   {
     id: "gemini", name: "Gemini", setup: "key", ready: false, detail: "Paste a key here.", models: [],
-    about: "Pay Google for what you use, with a key of your own. Google doesn't let other apps use a Gemini plan such as AI Pro. It wants you to be 18 or over, and to turn on billing for the key if you're in the UK, the EEA or Switzerland.",
+    about: "Pay Google for what you use, with a key of your own. Google doesn't let other apps use a Gemini plan such as AI Pro. It wants you to be 18 or over and to turn on billing for the key if you're in the UK, the EEA or Switzerland.",
     help: { label: "Create a key", url: "https://aistudio.google.com/apikey" },
   },
   {
     id: "kimi", name: "Kimi", setup: "key", ready: false, detail: "Paste a key here.", models: [],
-    about: "Pay Moonshot AI for what you use, with a key of your own. A Kimi membership doesn't work here, because it only covers Kimi's own apps and coding tools.",
+    about: "Pay Moonshot AI for what you use, with a key of your own. A Kimi membership doesn't work here because it only covers Kimi's own apps and coding tools.",
     help: { label: "Create a key", url: "https://platform.kimi.ai/console/api-keys" },
   },
   {

@@ -25,6 +25,7 @@ On 2026-12-27 we looked at more of them:
 Each person connects an account of their own, by the way that company offers. Snow Study never pays for anyone and never passes anyone's requests on.
 
 - The downloads offer ChatGPT, GitHub Copilot, OpenRouter, and API keys for Claude, Gemini, Kimi, OpenAI and DeepSeek.
+- GitHub's Copilot program isn't in the downloads. Snow Study fetches it, unchanged, when someone chooses Copilot.
 - Claude Code is off unless someone switches it on in a copy they run or build for themselves. Its code isn't in the shared zips at all, a check makes sure of that, and a zip that has it says `personal` in its name.
 - Gemini, Kimi, OpenAI, DeepSeek and OpenRouter take the same kind of request, so they share the folder `chat-completions`. `companies.ts` holds what differs between them. The models come from each company's own list.
 - Every way is a `Connection` in a folder of its own under `apps/server/src/connections`. The rest of Snow Study only sees `AiProvider`, which has two methods.

@@ -2,6 +2,7 @@ import { cp, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { build as bundle, type Plugin } from "esbuild";
 import { build as buildScreens } from "vite";
+import { copilotPrograms } from "./copilot.ts";
 import { drawIcons } from "./icon.ts";
 import { bundledPackages, writeLicences, type Licence } from "./licences.ts";
 import { appFolder, desktop, icons, licences, productName, repository, server, version, web } from "./paths.ts";
@@ -31,7 +32,7 @@ async function bundlePrograms(claudeCode: boolean): Promise<Licence[]> {
     outdir: appFolder, absWorkingDir: repository,
     bundle: true, platform: "node", format: "esm", target: "node24", external: ["electron"],
     minifyWhitespace: true, minifySyntax: true, legalComments: "none", metafile: true, logLevel: "warning",
-    define: { CLAUDE_CODE: String(claudeCode), VERSION: JSON.stringify(version), "process.env.NODE_ENV": '"production"' },
+    define: { CLAUDE_CODE: String(claudeCode), COPILOT_PROGRAMS: JSON.stringify(await copilotPrograms()), VERSION: JSON.stringify(version), "process.env.NODE_ENV": '"production"' },
     // Older packages still call require, which a module doesn't have.
     banner: { js: 'import { createRequire as requireFrom } from "node:module"; const require = requireFrom(import.meta.url);' },
     plugins: [

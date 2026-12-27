@@ -18,7 +18,7 @@ const KNOWN: Record<string, [string, ErrorKind]> = {
   subscription_sharing_user_unavailable: BUSY,
   subscription_sharing_user_not_eligible: ["This ChatGPT account can't use its plan in other apps. ChatGPT allows it with Plus and Pro. Choose another AI in Settings.", "auth"],
   subscription_sharing_unsupported_capability: ["Your ChatGPT plan or this model can't do that. Choose another model in Settings.", "refused"],
-  context_length_exceeded: ["There is too much material for this model to read at once. Choose another model in Settings, or split the topic in two.", "invalid"],
+  context_length_exceeded: ["There is too much material for this model to read at once. Choose another model in Settings or split the topic in two.", "invalid"],
   model_not_found: ["That model isn't on your ChatGPT plan any more. Choose another in Settings.", "missing"],
 };
 
@@ -29,7 +29,7 @@ export function toError(problem: unknown, status = 0): ChatGptError {
     status === 401 ? ["ChatGPT didn't accept your sign-in. In Settings, disconnect ChatGPT and sign in again.", "auth"] as const
     : status === 403 ? ["ChatGPT doesn't let this account use its plan here, perhaps because of the country you're in or your workspace's rules. Choose another AI in Settings.", "auth"] as const
     : status === 429 || code === "rate_limit_exceeded" ? ["ChatGPT is getting too many requests at once. Wait a minute, then try again.", "limit"] as const
-    : status === 400 ? ["ChatGPT couldn't use that request. Choose another model in Settings, or try again.", "invalid"] as const
+    : status === 400 ? ["ChatGPT couldn't use that request. Choose another model in Settings or try again.", "invalid"] as const
     : ["ChatGPT isn't answering properly right now. Try again in a few minutes.", "unavailable"] as const);
   return new ChatGptError(message, kind, param ?? undefined);
 }

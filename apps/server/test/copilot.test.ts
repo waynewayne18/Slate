@@ -1,16 +1,18 @@
 import { existsSync } from "node:fs";
 import { mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import type { TextRequest } from "@snow/core";
-import { copilotConnection, copilotIncluded, type CopilotOptions } from "../src/connections/copilot/index.ts";
+import { copilotConnection, type CopilotOptions } from "../src/connections/copilot/index.ts";
+import { installedByNpm } from "../src/connections/copilot/program.ts";
 import { authority, breaksOff, FakeGitHub, model, refuses, says, TOKEN } from "./fake-github.ts";
 import { MemorySecrets } from "./memory-secrets.ts";
+import { serveProgram } from "./program-package.ts";
 
 /** These run GitHub's real program against a GitHub of our own. npm has no such program for a few systems, and starting it takes a second or more on a slow computer. */
-describe.skipIf(!copilotIncluded())("GitHub Copilot", { timeout: 30_000 }, () => {
+describe.skipIf(!installedByNpm())("GitHub Copilot", { timeout: 30_000 }, () => {
   let folder: string, github: FakeGitHub, secrets: MemorySecrets, copilot: ReturnType<typeof copilotConnection>;
   const connection = (options: Partial<CopilotOptions> = {}) => copilotConnection({ secrets, data: folder, env: { HTTPS_PROXY: github.address, SSL_CERT_FILE: join(folder, "authority.pem"), GH_TOKEN: "gho_someone_elses", GITHUB_TOKEN: "gho_someone_elses" }, ...options });
   const open = async () => {
@@ -55,6 +57,28 @@ describe.skipIf(!copilotIncluded())("GitHub Copilot", { timeout: 30_000 }, () =>
       copilot = connection();
       expect(await copilot.info()).toMatchObject(signedIn);
       expect(JSON.stringify([...secrets.values, await copilot.info()])).not.toContain("gho_");
+    });
+    it("downloads GitHub's program first when it isn't here, and keeps the sign-in when only the program is missing", async () => {
+      const path = installedByNpm()!, names = [basename(path), "runtime.node"];
+      const npm = await serveProgram(Object.fromEntries(await Promise.all(names.map(async (name) => [name, await readFile(join(dirname(path), name))] as const))));
+      const options = { data: join(folder, "data"), program: npm.source, npm: null };
+      try {
+        copilot = connection(options);
+        expect((await copilot.info()).about).toContain("It downloads that program from GitHub");
+        const page = copilot.connect();
+        await vi.waitFor(async () => expect((await copilot.info()).fetching).toBeGreaterThan(0), 5_000);
+        await github.browse((await page).url!);
+        const signedIn = { ready: true, detail: "Signed in as sam-student" };
+        await vi.waitFor(async () => expect(await copilot.info()).toMatchObject(signedIn), 5_000);
+        await copilot.close!();
+        await rm(join(folder, "copilot-program"), { recursive: true });
+        copilot = connection(options);
+        expect(await copilot.info()).toMatchObject({ ready: false, detail: expect.stringContaining("needs GitHub's Copilot program again") as string });
+        expect(await copilot.connect()).toEqual({});
+        expect(await copilot.info()).toMatchObject(signedIn);
+        await copilot.disconnect();
+        expect(await readdir(folder)).not.toContain("copilot-program");
+      } finally { npm.close(); }
     });
     it("opens the same page when the button is pressed twice, and turns away a reply with the wrong state", async () => {
       const [first, second] = await Promise.all([copilot.connect(), copilot.connect()]);

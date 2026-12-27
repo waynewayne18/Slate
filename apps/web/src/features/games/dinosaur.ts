@@ -47,7 +47,7 @@ function next(state: State, random: Random): Hurdle {
 
 export const dinosaur = game<State>({
   id: "dinosaur", name: "Dinosaur run", about: "Jump over the cacti and duck under the birds. It keeps getting faster.",
-  keys: "Space or Up jumps, and Down ducks.", touch: "Tap to jump. Swipe down and hold to duck.",
+  keys: "Space or Up jumps and Down ducks.", touch: "Tap to jump. Swipe down and hold to duck.",
   width: WIDTH, height: HEIGHT,
   start: () => ({ up: 0, speed: 0, ducks: false, run: 0, hurdles: [], gap: 60, dead: false }),
   step: (state, seconds, { held, pressed }, random) => {

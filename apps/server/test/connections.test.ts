@@ -2,7 +2,7 @@ import { mkdtemp, readdir, readFile, rm, stat, writeFile } from "node:fs/promise
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, expect, it } from "vitest";
-import { copilotIncluded } from "../src/connections/copilot/index.ts";
+import { installedByNpm } from "../src/connections/copilot/program.ts";
 import { createConnections } from "../src/connections/index.ts";
 import { SecretsFile } from "../src/storage/secrets.ts";
 import { MemorySecrets } from "./memory-secrets.ts";
@@ -15,7 +15,11 @@ it("offers Claude Code only to someone who switched it on", async () => {
   const connections = createConnections({ secrets: new MemorySecrets(), data, claudeCode: false });
   const ids = (await connections.list()).map((c) => c.id);
   // npm has no Copilot program for a few systems.
-  expect(ids).toEqual(["chatgpt", ...(copilotIncluded() ? ["copilot"] : []), "openrouter", "claude-api", "gemini", "kimi", "openai", "deepseek"]);
+  expect(ids).toEqual(["chatgpt", ...(installedByNpm() ? ["copilot"] : []), "openrouter", "claude-api", "gemini", "kimi", "openai", "deepseek"]);
+  // A copy that can fetch the program offers Copilot without having it.
+  const fetching = createConnections({ secrets: new MemorySecrets(), data, claudeCode: false, copilotProgram: { version: "1", url: "http://127.0.0.1:1/", integrity: "" } });
+  expect((await fetching.list()).map((c) => c.id)).toContain("copilot");
+  await fetching.close();
   await expect(connections.open("claude-code")).rejects.toMatchObject({ kind: "missing", message: expect.stringContaining("Choose another in Settings") as string });
   await connections.close();
 });

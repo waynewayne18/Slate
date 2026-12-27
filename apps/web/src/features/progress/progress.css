@@ -6,6 +6,7 @@
 
 /* The last two columns are the same in every list, so the blocks and words line up down the whole page. */
 .progress-concepts li { display: grid; grid-template-columns: minmax(0, 1fr) 168px 112px; align-items: center; gap: 4px 20px; padding: 11px 0; border-top: var(--px) solid var(--raise); }
+.progress-every summary { display: flex; align-items: center; gap: 10px; cursor: pointer; list-style: none; } .progress-every summary::-webkit-details-marker { display: none; } .progress-every summary:hover h2 { color: var(--ahead-text); } .progress-every summary > .icon { margin-left: -6px; } .progress-every[open] summary > .icon { transform: rotate(90deg); }
 .progress-category { display: grid; gap: 12px; margin-top: 12px; }
 
 .progress-table { width: 100%; border-collapse: collapse; overflow-wrap: normal; }
@@ -13,12 +14,11 @@
 .progress-table thead :is(th, td) { padding-block: 0 8px; color: var(--soft); font-size: var(--text-small); vertical-align: bottom; }
 .progress-table tbody tr { border-top: var(--px) solid var(--raise); } .progress-table tbody td { font-family: var(--pixel); white-space: nowrap; }
 .progress-marks tbody tr:last-child { border-top-color: var(--soft); } .progress-marks tbody tr:last-child th { font-weight: 600; }
-.progress-tests tbody td:nth-child(2) { width: 50%; }
 
 @media (max-width: 640px) {
   .progress > .progress-covered { grid-template-columns: minmax(0, 1fr); } .progress-discs { order: -1; }
   .progress-concepts li { grid-template-columns: minmax(0, 1fr) 112px; } .progress-concepts li > :first-child { grid-column: 1 / -1; }
-  .progress-table :is(th, td) { padding-left: 12px; } .progress-tests :is(td, th):nth-child(2) { display: none; }
+  .progress-table :is(th, td) { padding-left: 12px; }
   .progress-marks td .soft { display: block; }
 }
 /* The narrowest phones, and a page made four times larger. */

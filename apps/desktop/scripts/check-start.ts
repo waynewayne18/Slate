@@ -55,7 +55,7 @@ try {
   await writeFile(picture, Buffer.from(await second.photograph(), "base64"));
   await second.run(readPdf(topics[0].id));
   await second.close();
-  console.log("GitHub's program started, a PDF was read and one was made, Snow Study closed cleanly, and the topic and its PDF were still there when it was opened again");
+  console.log("GitHub's program was downloaded and started, a PDF was read and one was made, Snow Study closed cleanly, and the topic and its PDF were still there when it was opened again");
 } finally {
   running?.kill("SIGKILL");
   await rm(folder, { recursive: true, force: true, maxRetries: 10, retryDelay: 500 });

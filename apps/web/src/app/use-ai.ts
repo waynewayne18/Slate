@@ -14,7 +14,7 @@ export function useAi(): Loaded<ConnectionInfo[]> & { ai?: ConnectionInfo; missi
   const api = useApi(), { settings } = useSettings();
   const load = useLoad(api.connections, "connections", settings.connection);
   const ai = load.data && inUse(load.data, settings.connection);
-  useRepeat(load.reload, LOOK_AGAIN_MS, Boolean(load.data?.some((c) => c.waiting)));
+  useRepeat(load.reload, LOOK_AGAIN_MS, Boolean(load.data?.some((c) => c.waiting || c.fetching !== undefined)));
   useEffect(() => {
     addEventListener("focus", load.reload);
     return () => removeEventListener("focus", load.reload);

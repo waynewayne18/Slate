@@ -33,7 +33,7 @@ export function Gaps({ topic: { id, gaps, build }, reload }: TabProps) {
   return <section className="stack">
     <h2>Ideas that need more questions</h2>
     {gaps.length > 0 && <>
-      <p>Snow Study wants at least two different questions on each idea, so that remembering an answer isn't enough. {gaps.length === 1 ? "This one doesn't have them yet:" : `These ${gaps.length} don't have them yet:`}</p>
+      <p>Snow Study wants at least two different questions on each idea so that remembering an answer isn't enough. {gaps.length === 1 ? "This one doesn't have them yet:" : `These ${gaps.length} don't have them yet:`}</p>
       <ul className="material-gaps">{gaps.slice(0, SHOWN).map(({ idea }, i) => <li key={i}><bdi>{idea}</bdi></li>)}{more > 0 && <li className="soft">and {more} more</li>}</ul>
     </>}
     {added !== undefined && !busy && <p role="status">{added ? `${formatCount(added, "question")} added.${gaps.length ? "" : " Every idea now has at least two."}` : "No new questions came back. Adding more material on these ideas can help."}</p>}

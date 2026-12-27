@@ -53,7 +53,7 @@ function Words({ topic, source, onKept }: Omit<ReaderProps, "onClose">) {
   const lost = !source.file && /\.pdf$/i.test(source.name);
   return <div className="reader-text" tabIndex={0} role="region" aria-label="Words in this material"><div>
     {lost && <div className="reader-lost notched">
-      <p>This was added before Snow Study kept whole files, so only its words are here. Choose the same file again to see its pages. Your questions and notes stay as they are.</p>
+      <p>This was added before Snow Study kept whole files so only its words are here. Choose the same file again to see its pages. Your questions and notes stay as they are.</p>
       {keep.error && <p role="alert">{keep.error}</p>}
       <Button icon="upload" aria-disabled={keep.busy} onClick={() => picker.current!.click()}>Choose the file</Button>
       <input ref={picker} type="file" hidden accept=".pdf" onChange={(e) => { const [file] = e.target.files!; e.target.value = ""; if (file) void keep.run(file); }} />

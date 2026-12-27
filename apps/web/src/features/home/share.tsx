@@ -17,7 +17,7 @@ function Share({ close }: { close: () => void }) {
   const copy = async () => {
     // Selected as well, for a browser that doesn't let a page copy.
     field.current!.select();
-    try { await navigator.clipboard.writeText(RELEASES_PAGE); setSaid("Link copied. Paste it into a message."); } catch { setSaid("Your browser didn't let Snow Study copy it. The link is selected, so copy it yourself."); }
+    try { await navigator.clipboard.writeText(RELEASES_PAGE); setSaid("Link copied. Paste it into a message."); } catch { setSaid("Your browser didn't let Snow Study copy it. The link is selected so copy it yourself."); }
   };
   // It ends in an error when the person changes their mind, and then there is nothing to say.
   const send = () => { navigator.share({ title: "Snow Study", url: RELEASES_PAGE }).catch(() => undefined); };

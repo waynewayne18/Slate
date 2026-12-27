@@ -16,7 +16,7 @@ import { TimerTab } from "./timer/index.tsx";
 export interface TabProps { topic: TopicDetail; /** Call after changing the topic's material or name. */ reload: () => void }
 
 /** The sidebar, in order. A new tab is a new folder and one line here. The first one opens by default. */
-export const tabs: { id: string; label: string; icon: IconName; Screen: ComponentType<TabProps>; /** Being there for a while is studying, though nothing is answered. */ reading?: true }[] = [
+export const tabs: { id: string; label: string; icon: IconName; Screen: ComponentType<TabProps>; /** Being there for a while is studying, though nothing is answered. */ reading?: true; /** Not for one topic alone, so it stands at the bottom with Settings. */ everywhere?: true }[] = [
   { id: "smart", label: "Smart questions", icon: "smart", Screen: SmartQuestions },
   { id: "quickfire", label: "Quickfire", icon: "quickfire", Screen: Quickfire },
   { id: "flashcards", label: "Flashcards", icon: "flashcards", Screen: Flashcards, reading: true },
@@ -25,6 +25,6 @@ export const tabs: { id: string; label: string; icon: IconName; Screen: Componen
   { id: "timer", label: "Timer", icon: "timer", Screen: TimerTab },
   { id: "progress", label: "Progress", icon: "progress", Screen: ProgressTab },
   { id: "material", label: "Material", icon: "material", Screen: MaterialTab },
-  { id: "snow-md", label: "snow.md", icon: "instructions", Screen: SnowMdTab },
-  { id: "games", label: "Minigames", icon: "games", Screen: GamesTab },
+  { id: "snow-md", label: "snow.md", icon: "instructions", Screen: SnowMdTab, everywhere: true },
+  { id: "games", label: "Minigames", icon: "games", Screen: GamesTab, everywhere: true },
 ];

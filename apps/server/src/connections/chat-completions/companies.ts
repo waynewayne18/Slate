@@ -35,14 +35,14 @@ export const companies: Record<string, Company> = {
   // https://ai.google.dev/gemini-api/docs/openai. Its terms: https://ai.google.dev/gemini-api/terms
   gemini: {
     name: "Gemini", api: "https://generativelanguage.googleapis.com/v1beta/openai", billing: "aistudio.google.com",
-    about: "Pay Google for what you use, with a key of your own. Google doesn't let other apps use a Gemini plan such as AI Pro. It wants you to be 18 or over, and to turn on billing for the key if you're in the UK, the EEA or Switzerland.",
+    about: "Pay Google for what you use, with a key of your own. Google doesn't let other apps use a Gemini plan such as AI Pro. It wants you to be 18 or over and to turn on billing for the key if you're in the UK, the EEA or Switzerland.",
     help: { label: "Create a key", url: "https://aistudio.google.com/apikey" },
     list: "/models", writes: /^gemini-\d(?!.*(image|tts|audio|live|embedding|computer|robotics|transcribe|omni))/, first: ["gemini-4-hydrogen", "gemini-3.8-flash"], thinking: standard,
   },
   // https://platform.kimi.ai/docs/api/chat
   kimi: {
     name: "Kimi", api: "https://api.moonshot.ai/v1", billing: "platform.kimi.ai",
-    about: "Pay Moonshot AI for what you use, with a key of your own. A Kimi membership doesn't work here, because it only covers Kimi's own apps and coding tools.",
+    about: "Pay Moonshot AI for what you use, with a key of your own. A Kimi membership doesn't work here because it only covers Kimi's own apps and coding tools.",
     help: { label: "Create a key", url: "https://platform.kimi.ai/console/api-keys" },
     list: "/models", writes: /^kimi-k\d(?!.*code)/, first: ["kimi-k3.1-pro"], thinking: lowOrHigh,
   },
@@ -65,7 +65,7 @@ export const companies: Record<string, Company> = {
 /** Not in the table, because it has a sign-in: https://openrouter.ai/docs/guides/overview/auth/oauth */
 export const openRouter: Company = {
   name: "OpenRouter", api: "https://openrouter.ai/api/v1", billing: "openrouter.ai/settings/credits",
-  about: "One account for the models of many companies, such as Gemini, Kimi, Grok and GLM. You pay OpenRouter from credit that you add there. For the free ones, pick \"Free models\" once you're connected. They allow 50 requests a day, which one topic can use up, and may learn from what you send. Snow Study isn't made or endorsed by OpenRouter.",
+  about: "One account for the models of many companies, such as Gemini, Kimi, Grok and GLM. You pay OpenRouter from credit that you add there. For the free ones, pick \"Free models\" once you're connected. They allow 50 requests a day, which one topic can use up and may learn from what you send. Snow Study isn't made or endorsed by OpenRouter.",
   help: { label: "See the models and prices", url: "https://openrouter.ai/models" },
   // Free ones are seldom in the part of the list that is asked for. https://openrouter.ai/docs/guides/routing/routers/free-router
   always: [{ id: "openrouter/free", name: "Free models, picked by OpenRouter" }],

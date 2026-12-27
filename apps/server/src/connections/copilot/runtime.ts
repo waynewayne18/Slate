@@ -1,26 +1,17 @@
-import { existsSync } from "node:fs";
 import { mkdir, rm, writeFile } from "node:fs/promises";
-import { createRequire } from "node:module";
-import { dirname, join } from "node:path";
+import { join } from "node:path";
 import { CopilotClient, RuntimeConnection, type CopilotSession, type CreateSessionOptions } from "@microsoft/copilot-sdk";
 import { SnowError } from "@snow/shared";
 import { oneAtATime } from "../in-turn.ts";
-
-/**
- * Finds GitHub's Copilot runtime, a program that Snow Study starts and talks to through GitHub's SDK.
- * The desktop app has it in a folder beside the server. Elsewhere it is the one that npm installed.
- */
-export function findRuntime(): string | undefined {
-  const system = `${process.platform}-${process.arch}`, program = process.platform === "win32" ? "copilot-runtime.exe" : "copilot-runtime";
-  // Electron can't start a program from inside its archive, so the app keeps this one outside.
-  const folders = [join(import.meta.dirname.replace(/app\.asar$/, "app.asar.unpacked"), "copilot-runtime")];
-  try { folders.push(join(dirname(createRequire(import.meta.url).resolve(`@microsoft/copilot-sdk-${system}/package.json`)), "prebuilds", system)); }
-  catch { /* npm hasn't installed it, or GitHub doesn't make one for this system */ }
-  return folders.map((folder) => join(folder, program)).find((path) => existsSync(path));
-}
+import type { CopilotProgram } from "./program.ts";
 
 /** All that the runtime is told about this computer: how to reach the internet from it. It would use a GitHub token it found in place of the student's own sign-in. */
 const NETWORK = /^(https?|all|no)_proxy$|^ssl_cert_(file|dir)$|^node_extra_ca_certs$/i;
+
+/** The student is signed in, and the program isn't here: this version of Snow Study needs a newer one, or somebody deleted it. */
+class Absent extends SnowError {
+  constructor() { super("Snow Study needs GitHub's Copilot program again. Press Continue with GitHub Copilot in Settings to download it.", "auth"); }
+}
 
 /** The runtime, and the one folder it may use. Everything it keeps is in there, including the sign-in. */
 export class Runtime {
@@ -29,11 +20,12 @@ export class Runtime {
   private readonly inTurn = oneAtATime();
   /** Where conversations take place. It stays empty. */
   private readonly work: string;
-  constructor(private readonly home: string, private readonly env: NodeJS.ProcessEnv) { this.work = join(home, "work"); }
+  constructor(private readonly program: CopilotProgram, private readonly home: string, private readonly env: NodeJS.ProcessEnv) { this.work = join(home, "work"); }
 
   /** The running program. It is started when it's first needed, and again if it has stopped by itself. */
   use(): Promise<CopilotClient> {
     return this.inTurn(async () => {
+      if (!this.program.path) throw new Absent();
       try {
         this.client ??= await this.prepare();
         await this.client.start();
@@ -71,7 +63,7 @@ export class Runtime {
   }
 
   private async prepare(): Promise<CopilotClient> {
-    const path = findRuntime(), { home, work } = this;
+    const { program: { path }, home, work } = this;
     if (!path) throw new Error("There is no runtime.");
     // Snow Study deletes conversations, but not if it stopped in the middle of one.
     await rm(join(home, "session-state"), { recursive: true, force: true });
