@@ -15,6 +15,7 @@ export function FreeCard({ free, ...props }: ConnectionProps & { free: NonNullab
       {free.steps.map(({ label, url }) => <li key={url}><OutsideLink href={url}>{label}</OutsideLink></li>)}
       <li><span>Come back here and connect it</span><SignIn {...props} />{busy && <p className="small">{detail}</p>}</li>
     </ol>}
-    <details className="small"><summary>Good to know</summary><p className="soft">{about}</p>{help && <p><OutsideLink href={help.url}>{help.label}</OutsideLink></p>}</details>
+    {!ready && help && <p className="small"><OutsideLink href={help.url}>{help.label}</OutsideLink></p>}
+    <details className="small"><summary>Good to know</summary><p className="soft">{about}</p></details>
   </section>;
 }
