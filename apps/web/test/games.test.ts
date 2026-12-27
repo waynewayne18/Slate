@@ -1,5 +1,6 @@
 import { seeded } from "@slate/engine";
 import { describe, expect, it } from "vitest";
+import { allowance } from "../src/features/games/allowance.ts";
 import { dinosaur } from "../src/features/games/dinosaur.ts";
 import { Banter, occasion } from "../src/features/games/banter.ts";
 import { BANTER } from "../src/features/games/banter-lines.ts";
@@ -126,5 +127,26 @@ describe("Dinosaur run", () => {
       return highest;
     };
     expect(top(30)).toBeLessThan(top(3) - 8);
+  });
+});
+
+describe("the time for minigames", () => {
+  const MINUTE = 60;
+  it("is ten minutes a day, and five more for every half hour of studying", () => {
+    expect([0, 29, 30, 59, 60, 150].map((studied) => allowance(studied * MINUTE, 0).left / MINUTE)).toEqual([10, 10, 15, 15, 20, 35]);
+    expect(allowance(30 * MINUTE, 12 * MINUTE)).toEqual({ left: 3 * MINUTE, study: 0 });
+  });
+  it("says how much studying it takes to play again, and then that is enough", () => {
+    for (const studied of [0, 10, 30, 75]) for (const played of [10, 12, 15, 22, 40]) {
+      const { left, study } = allowance(studied * MINUTE, played * MINUTE);
+      if (left) { expect(study).toBe(0); continue; }
+      expect(allowance(studied * MINUTE + study, played * MINUTE).left).toBeGreaterThan(0);
+      expect(allowance(studied * MINUTE + study - 1, played * MINUTE).left).toBe(0);
+    }
+    expect(allowance(10 * MINUTE, 10 * MINUTE).study).toBe(20 * MINUTE);
+  });
+  it("takes a game that ran over off the next minutes", () => {
+    expect(allowance(30 * MINUTE, 13 * MINUTE).left).toBe(2 * MINUTE);
+    expect(allowance(0, 16 * MINUTE).study).toBe(60 * MINUTE);
   });
 });

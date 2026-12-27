@@ -25,12 +25,17 @@
 .adder-part-why { order: 1; width: 100%; padding: 0 52px 10px 0; font-size: var(--text-small); line-height: 1.45; }
 .adder-word { display: flex; flex-wrap: wrap; gap: 0 12px; padding: 12px var(--side); background: var(--ahead-wash); line-height: 24px; }
 
-.adder-purpose { padding: 8px var(--side) 12px; border-top: var(--cell) solid var(--raise); color: var(--soft); font-size: var(--text-small); line-height: 20px; cursor: text; }
-.adder-end { display: flex; justify-content: end; border-top: var(--cell) solid var(--raise); }
+/* Under the name, a line of its own that slides open. */
+.adder-purpose { --open: 0; grid-column: 1 / -1; order: 1; padding: 6px var(--side); border-top: var(--cell) solid var(--raise); color: var(--soft); font-size: var(--text-small); line-height: 20px; cursor: text; }
+.adder-purpose > span { display: flex; align-items: center; gap: 8px; } .adder-purpose .icon { transition: transform var(--move); }
+.adder-purpose:is(:hover, :focus-within, .filled) { --open: 1; } .adder-purpose:is(:hover, :focus-within, .filled) .icon { transform: scaleY(-1); }
+/* The form doesn't get higher for it, or everything would move up under the mouse. */
+.adder { transition: margin var(--move); } .adder:has(.adder-purpose:is(:hover, :focus-within, .filled)) { margin-bottom: -40px; }
+.adder-end { display: grid; grid-template-columns: minmax(0, 1fr) auto; border-top: var(--cell) solid var(--raise); }
 .adder-name { flex: 1; min-width: 0; display: flex; align-items: end; gap: 12px; padding: 8px 20px 12px var(--side); color: var(--soft); font-size: var(--text-small); line-height: 20px; cursor: text; } .adder-name span { flex: 1; min-width: 0; }
 /* A line of cells to write on. */
 .adder-name input, .adder-purpose input { display: block; width: 100%; height: 32px; padding: 0; border: 0; background: repeating-linear-gradient(90deg, var(--line) 0 var(--cell), transparent 0 var(--two)) 0 100% / 100% var(--cell) no-repeat; color: var(--ink); font: 400 var(--title-small)/28px var(--pixel); }
-.adder-purpose input { font: inherit; font-size: var(--text-large); line-height: 28px; }
+.adder-purpose input { height: calc(var(--open) * 32px); margin-bottom: calc(var(--open) * 8px); opacity: var(--open); font: inherit; font-size: var(--text-large); line-height: 28px; transition: height var(--move), margin var(--move), opacity var(--move); }
 .adder-name input:focus, .adder-purpose input:focus { outline: 0; background-image: linear-gradient(var(--ahead), var(--ahead)); }
 .adder-go { min-width: 220px; min-height: 72px; padding: 8px 28px; border: 0; background: var(--learned); color: var(--on-learned); font: 400 var(--title-small)/1.2 var(--pixel); cursor: pointer; }
 .adder-go:hover { background: color-mix(in srgb, var(--learned), var(--ink) 25%); } .adder-go:active { background: var(--learned); }
@@ -44,5 +49,5 @@
 
 @media (max-width: 560px) {
   .adder { --side: 20px; } .adder-head { padding-right: 8px; }
-  .adder-end { flex-direction: column; }
+  .adder-end { grid-template-columns: minmax(0, 1fr); } .adder-go { order: 2; }
 }

@@ -68,9 +68,10 @@ export function AddMaterial({ draft, title, action, dragging, named, onAdded, on
     <textarea ref={notes} className="adder-notes" aria-label="Notes" placeholder="Paste or type your notes, or drop files anywhere on this page" dir="auto" value={text} onChange={(e) => draft.write(e.target.value)} />
     {parts.length > 0 && <ul ref={list} className="adder-parts">{parts.map((part) => <PartRow key={part.id} part={part} onRemove={() => draft.remove(part.id)} />)}</ul>}
     {missing ?? problem ? <p className="adder-word" role="alert">{missing ?? problem!.message}{problem?.kind === "auth" && <Link to={{ screen: "settings" }}>Open Settings</Link>}</p> : children && <p className="adder-word">{children}</p>}
-    {named && <label className="adder-purpose">What this topic is for, e.g. university final year coursework (optional)<input dir="auto" autoComplete="off" maxLength={LONGEST_PURPOSE} value={purpose} onChange={(e) => draft.say(e.target.value)} /></label>}
     <footer className="adder-end">
       {named && <label className="adder-name">{called.trim() && <Creature name={called.trim()} size={48} />}<span>Topic name<input ref={name} dir="auto" autoComplete="off" maxLength={LONGEST_TOPIC} value={called} onChange={(e) => draft.rename(e.target.value)} /></span></label>}
+      {/* Only its first line shows until the mouse is there, it is being filled in, or something is in it. */}
+      {named && <label className={purpose ? "adder-purpose filled" : "adder-purpose"}><span>What this topic is for (optional)<Icon name="down" /></span><input dir="auto" autoComplete="off" maxLength={LONGEST_PURPOSE} placeholder="e.g. university final year coursework" value={purpose} onChange={(e) => draft.say(e.target.value)} /></label>}
       {/* It isn't disabled while busy, because it would lose the focus. A second press does nothing. */}
       <button className="adder-go" aria-disabled={busy}>{reading ? "Reading it" : busy ? "Adding" : action}</button>
     </footer>

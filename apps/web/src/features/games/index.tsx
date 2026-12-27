@@ -1,10 +1,14 @@
 import { useEffect, useRef, useState } from "react";
+import { TUTOR } from "@slate/shared";
+import { digits } from "../../app/clock/clock.ts";
 import { useSettings } from "../../app/settings.tsx";
 import { Page } from "../../ui/index.tsx";
+import type { TabProps } from "../tabs.ts";
+import { RULE, useAllowance } from "./allowance.ts";
 import { brush } from "./canvas.ts";
 import { dinosaur } from "./dinosaur.ts";
 import type { Game } from "./game.ts";
-import { Play, useRecord } from "./play.tsx";
+import { Play, useRecord, useWins } from "./play.tsx";
 import { pong } from "./pong.ts";
 import { snake } from "./snake.ts";
 import "./games.css";
@@ -13,13 +17,26 @@ import "./games.css";
 const games: readonly Game[] = [pong, snake, dinosaur];
 
 /** Something for a break: every minigame in a grid, or the one that is being played. */
-export function GamesTab() {
+export function GamesTab({ topic }: TabProps) {
   const [open, setOpen] = useState<string>(), game = games.find((g) => g.id === open);
-  if (game) return <Play key={game.id} game={game} onLeave={() => setOpen(undefined)} />;
+  if (game) return <Play key={game.id} game={game} topic={topic.id} onLeave={() => setOpen(undefined)} />;
   return <Page title="Minigames" wide>
-    <p className="soft">Take a break. The games use your colours, and your bests stay on this computer.</p>
+    <Today />
     <ul className="games">{games.map((one) => <li key={one.id}><Tile game={one} onOpen={() => setOpen(one.id)} /></li>)}</ul>
   </Page>;
+}
+
+/** What is left of today's break, and who is ahead. */
+function Today() {
+  const { today } = useAllowance(), [wins] = useWins(pong.id);
+  return <div className="game-today">
+    <dl>
+      <div><dt>Left today</dt><dd>{today ? digits({}, today.left * 1000) : "-:--"}</dd></div>
+      <div><dt>Games you won</dt><dd>{wins.you}</dd></div>
+      <div><dt>Games {TUTOR} won</dt><dd>{wins.perry}</dd></div>
+    </dl>
+    <p className="soft">{RULE}</p>
+  </div>;
 }
 
 function Tile({ game, onOpen }: { game: Game; onOpen: () => void }) {
