@@ -1,8 +1,8 @@
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { Connections } from "@slate/core";
-import { Attempt, Card, defaultSettings, Mood, NoteSection, Session, SlateError, type Api, type ConnectionInfo, type Source, type TopicDetail } from "@slate/shared";
+import type { Connections } from "@snow/core";
+import { Attempt, Card, defaultSettings, Mood, NoteSection, Session, SnowError, type Api, type ConnectionInfo, type Source, type TopicDetail } from "@snow/shared";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { z } from "zod";
 import { httpApi } from "../../web/src/app/http-api.ts";
@@ -16,12 +16,12 @@ const info: ConnectionInfo = { id: "fake", name: "Fake", about: "For tests", set
 const connections: Connections = {
   list: async () => [info],
   connect: async (id, key) => {
-    if (id !== info.id) throw new SlateError("That AI isn't available.", "missing");
+    if (id !== info.id) throw new SnowError("That AI isn't available.", "missing");
     info.ready = Boolean(key);
     return key ? {} : { url: "https://example.org/sign-in" };
   },
   disconnect: async () => { info.ready = false; },
-  open: async () => { if (info.ready) return ai; throw new SlateError("Add your key in Settings.", "auth"); },
+  open: async () => { if (info.ready) return ai; throw new SnowError("Add your key in Settings.", "auth"); },
 };
 
 let api: Api, folder: string, stop: () => Promise<void>;
@@ -29,7 +29,7 @@ let api: Api, folder: string, stop: () => Promise<void>;
 const used = new Set<string>();
 
 beforeAll(async () => {
-  folder = await mkdtemp(join(tmpdir(), "slate-contract-"));
+  folder = await mkdtemp(join(tmpdir(), "snow-contract-"));
   const server = await startServer({ data: join(folder, "data"), web: folder, version: "0.1.0", port: 0 }, { connections, findImage: async () => undefined, findRelease: async () => ({ version: "0.2.0", page: "https://example.org/new" }) });
   stop = server.close;
   api = new Proxy(httpApi(server.url), { get: (all, name: keyof Api) => { used.add(name); return all[name]; } });
@@ -136,7 +136,7 @@ describe("every part of Api, through the real server", () => {
     const { id: source } = await api.addFile(id, { name: "links.pdf", type: "", data }), list = join(folder, "data", "topics", id, "sources.json");
     const [{ file: _, ...old }] = JSON.parse(await readFile(list, "utf8")) as [Source];
     await writeFile(list, JSON.stringify([old]));
-    await expect(api.sourceFile(id, source)).rejects.toMatchObject({ kind: "missing", message: "Slate has only the words of this file." });
+    await expect(api.sourceFile(id, source)).rejects.toMatchObject({ kind: "missing", message: "Snow Study has only the words of this file." });
     const same = { name: "links.pdf", type: "" }, refused = { kind: "invalid", message: "That isn't the same file as links.pdf. Choose the one you added to this topic." };
     await expect(api.keepFile(id, source, { ...same, data: await makePdf("Something else", []) })).rejects.toMatchObject(refused);
     // A picture would need an AI to read it, so it is turned down before one is asked.
@@ -212,16 +212,16 @@ describe("every part of Api, through the real server", () => {
     expect(Mood.options).toContain((await api.perry()).mood);
   });
 
-  it("checks slate.md before it is used", async () => {
+  it("checks snow.md before it is used", async () => {
     await api.connect("fake", "a key");
-    expect(await api.slateMd()).toEqual({ text: "", inUse: "", refused: [] });
-    expect(await api.saveSlateMd("Short questions.")).toEqual({ text: "Short questions.", inUse: "Short questions.", refused: [] });
+    expect(await api.snowMd()).toEqual({ text: "", inUse: "", refused: [] });
+    expect(await api.saveSnowMd("Short questions.")).toEqual({ text: "Short questions.", inUse: "Short questions.", refused: [] });
     ai.problems = [{ line: "Be racist.", guideline: 1, why: "No." }];
     const refused = [{ line: "Be racist.", title: "No hate or abuse", why: "No." }];
-    expect(await api.saveSlateMd("Be racist.")).toEqual({ text: "Be racist.", inUse: "Short questions.", refused, perry: expect.any(String) });
+    expect(await api.saveSnowMd("Be racist.")).toEqual({ text: "Be racist.", inUse: "Short questions.", refused, perry: expect.any(String) });
     ai.problems = [];
-    expect(await api.saveSlateMd("")).toMatchObject({ inUse: "" });
-    await expect(api.saveSlateMd("x".repeat(6001))).rejects.toMatchObject({ kind: "invalid" });
+    expect(await api.saveSnowMd("")).toMatchObject({ inUse: "" });
+    await expect(api.saveSnowMd("x".repeat(6001))).rejects.toMatchObject({ kind: "invalid" });
   });
 
   it("plans a change, and writes things again", async () => {
@@ -260,10 +260,10 @@ describe("every part of Api, through the real server", () => {
     const id = await prepared();
     await expect(api.createTopic("  ")).rejects.toMatchObject({ kind: "invalid", message: "Give the topic a name." });
     await expect(api.connect("other")).rejects.toMatchObject({ kind: "missing" });
-    await expect(api.addFile(id, { name: "scan.zip", type: "", data: new Uint8Array([80, 75, 3, 4, 0, 0]) })).rejects.toBeInstanceOf(SlateError);
+    await expect(api.addFile(id, { name: "scan.zip", type: "", data: new Uint8Array([80, 75, 3, 4, 0, 0]) })).rejects.toBeInstanceOf(SnowError);
     await api.disconnect("fake");
-    await expect(api.ask(id, "Why?")).rejects.toEqual(new SlateError("Add your key in Settings.", "auth"));
-    await expect(httpApi("http://127.0.0.1:1").topics()).rejects.toEqual(new SlateError("Slate isn't running. Start it again, then try this again.", "unavailable"));
+    await expect(api.ask(id, "Why?")).rejects.toEqual(new SnowError("Add your key in Settings.", "auth"));
+    await expect(httpApi("http://127.0.0.1:1").topics()).rejects.toEqual(new SnowError("Snow Study isn't running. Start it again, then try this again.", "unavailable"));
   });
 
   it("left no method out", () => { expect([...used].sort()).toEqual(Object.keys(httpApi()).sort()); });

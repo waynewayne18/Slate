@@ -1,4 +1,4 @@
-import type { Attempt, OpenQuestion, Outline } from "@slate/shared";
+import type { Attempt, OpenQuestion, Outline } from "@snow/shared";
 import { Blocks, Icon } from "../index.tsx";
 import { byCategory, outOf, percent, total } from "./marks.ts";
 import { Result } from "./result.tsx";

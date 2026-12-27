@@ -1,4 +1,4 @@
-import type { Category } from "@slate/shared";
+import type { Category } from "@snow/shared";
 import { z } from "zod";
 import { DATA_RULE, FORMAT_RULE, SAFE_RULE } from "./prompts.ts";
 import { VariantReply, type QuestionsReply } from "./schemas.ts";

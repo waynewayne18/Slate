@@ -1,5 +1,5 @@
 import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { TUTOR } from "@slate/shared";
+import { TUTOR } from "@snow/shared";
 import { useApi } from "../../app/api-context.tsx";
 import { saveFile } from "../../app/save-file.ts";
 import { useAction, useLoad } from "../../app/use-load.ts";

@@ -7,7 +7,7 @@ const WIDTH = 258;
 /** How much of the part they share shows above and below it, in cells. */
 const SHOWN = 6;
 
-/** Slate's two discs, as large as the space allows, with `children` in front of the part they share. They slide together when something is on its way in. */
+/** Snow Study's two discs, as large as the space allows, with `children` in front of the part they share. They slide together when something is on its way in. */
 export function Picture({ together, children }: { together: boolean; children: ReactNode }) {
   const space = useRef<HTMLDivElement>(null), front = useRef<HTMLDivElement>(null);
   const [{ columns, rows, covered }, setSize] = useState({ columns: 0, rows: 0, covered: 0 });

@@ -1,5 +1,5 @@
 {
-  "name": "@slate/web",
+  "name": "@snow/web",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -8,8 +8,8 @@
     "build": "vite build"
   },
   "dependencies": {
-    "@slate/engine": "*",
-    "@slate/shared": "*",
+    "@snow/engine": "*",
+    "@snow/shared": "*",
     "pdfjs-dist": "^6.5.438",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

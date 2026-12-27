@@ -6,7 +6,7 @@
 
 ## Context
 
-An AI writes and judges text well. It is unreliable at counting, at remembering and at following the same rule every time. Slate needs both: questions and fair marks, and sessions that carry on from the exact step where they stopped.
+An AI writes and judges text well. It is unreliable at counting, at remembering and at following the same rule every time. Snow Study needs both: questions and fair marks, and sessions that carry on from the exact step where they stopped.
 
 ## Decision
 
@@ -47,7 +47,7 @@ Fixed rules can't react to everything a good teacher would notice. In return, a 
 
 - Easier: changing how a session is built, without touching a prompt.
 - Easier: swapping the AI, because it is asked for the same few things.
-- "Every question that could be asked" can't be proven. Slate asks for every idea that an examiner could test, checks that each has two variations, and shows what is missing in the Material tab.
+- "Every question that could be asked" can't be proven. Snow Study asks for every idea that an examiner could test, checks that each has two variations, and shows what is missing in the Material tab.
 - An AI can still mark wrongly. The screen shows the scheme and a reason for each point, so the student can judge.
 - To look at again: marking the same answer twice when the first mark looks doubtful.
 

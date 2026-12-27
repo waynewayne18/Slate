@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { Figure } from "@slate/shared";
+import type { Figure } from "@snow/shared";
 import { OutsideLink } from "../outside-link.tsx";
 
 const SMALLEST = 320, TALLEST = 640;

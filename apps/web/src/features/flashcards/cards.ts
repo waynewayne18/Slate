@@ -1,4 +1,4 @@
-import type { Card, Outline } from "@slate/shared";
+import type { Card, Outline } from "@snow/shared";
 
 export interface NamedCard extends Card { concept: string }
 export interface CardGroup { id: string; name: string; cards: NamedCard[] }

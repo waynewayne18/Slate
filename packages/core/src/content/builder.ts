@@ -1,5 +1,5 @@
-import { inUse, SlateError, type BuildStatus, type Category, type More, type NoteSection, type Outline, type Question, type Rewrite } from "@slate/shared";
-import type { Random } from "@slate/engine";
+import { inUse, SnowError, type BuildStatus, type Category, type More, type NoteSection, type Outline, type Question, type Rewrite } from "@snow/shared";
+import type { Random } from "@snow/engine";
 import { runPool } from "../pool.ts";
 import type { AiProvider, FindImage, GetProvider } from "../ports.ts";
 import type { TopicStore } from "../storage/topic-store.ts";
@@ -43,7 +43,7 @@ export class ContentBuilder {
     if (current) return current;
     const saved = await this.deps.store.build(topic);
     // Nobody is working on it, so the app closed in the middle, unless a build started just now.
-    return this.current(topic) ?? (saved.state === "running" ? { ...saved, state: "failed", error: "Slate closed before this finished. Start it again to carry on." } : saved);
+    return this.current(topic) ?? (saved.state === "running" ? { ...saved, state: "failed", error: "Snow Study closed before this finished. Start it again to carry on." } : saved);
   }
   private current(topic: string): BuildStatus | undefined {
     const { status, forecast } = this.building.get(topic) ?? {};
@@ -83,12 +83,12 @@ export class ContentBuilder {
 
   private async wanted(topic: string, categoryId?: string): Promise<Category[]> {
     const wanted = (await this.deps.store.outline(topic)).categories.filter((c) => !categoryId || c.id === categoryId);
-    if (!wanted.length) throw categoryId ? new SlateError("That category doesn't exist.", "missing") : new SlateError("Prepare this topic first. Then Slate can write more for it.", "conflict");
+    if (!wanted.length) throw categoryId ? new SnowError("That category doesn't exist.", "missing") : new SnowError("Prepare this topic first. Then Snow Study can write more for it.", "conflict");
     return wanted;
   }
 
   private exclusive<T>(topic: string, work: () => Promise<T>): Promise<T> {
-    if (this.running.has(topic)) return Promise.reject(new SlateError("This topic is already being worked on. Try again when it's ready.", "conflict"));
+    if (this.running.has(topic)) return Promise.reject(new SnowError("This topic is already being worked on. Try again when it's ready.", "conflict"));
     // Both at once, so a topic that says it's ready is free for more work.
     const job = work().finally(() => { this.building.delete(topic); this.running.delete(topic); });
     this.running.set(topic, job);
@@ -118,7 +118,7 @@ export class ContentBuilder {
       }), atOnce);
       await report({ state: "done", step: "Ready" });
     } catch (error) {
-      await report({ state: "failed", ...(error instanceof SlateError ? { error: error.message, kind: error.kind } : { error: "Something went wrong while this topic was being prepared. The finished parts are saved." }) });
+      await report({ state: "failed", ...(error instanceof SnowError ? { error: error.message, kind: error.kind } : { error: "Something went wrong while this topic was being prepared. The finished parts are saved." }) });
       throw error;
     }
   }
@@ -157,7 +157,7 @@ export class ContentBuilder {
     if (!added.size) return known;
     const material = await readMaterial(store, topic, added);
     const outline = mergeOutline(known, await ai.generate({ ...prompts.outline(known.categories), material, schema: OutlineReply, effort: "high" }), sources);
-    if (!outline.categories.length) throw new SlateError("No concepts were found in this material. Add some notes with more in them.", "output");
+    if (!outline.categories.length) throw new SnowError("No concepts were found in this material. Add some notes with more in them.", "output");
     await store.saveOutline(topic, outline);
     return outline;
   }

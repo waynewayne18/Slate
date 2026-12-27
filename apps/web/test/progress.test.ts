@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
-import type { Attempt, Mode, Session } from "@slate/shared";
-import { masteryByConcept } from "@slate/engine";
+import type { Attempt, Mode, Session } from "@snow/shared";
+import { masteryByConcept } from "@snow/engine";
 import { standing, tally, toWorkOn } from "../src/features/progress/standing.ts";
 import { pastOf } from "../src/ui/question/marks.ts";
 

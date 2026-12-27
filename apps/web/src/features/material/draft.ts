@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { SlateError, type Api, type Doubt, type ErrorKind } from "@slate/shared";
+import { SnowError, type Api, type Doubt, type ErrorKind } from "@snow/shared";
 import type { Problem } from "../../app/problem.ts";
 import { headingOf, nameFromFile, nameFromText } from "./names.ts";
 import { readFile, whyNot } from "./read-file.ts";
@@ -118,14 +118,14 @@ export class Draft {
         this.update(id, { state: "added", characters });
       } catch (error) {
         failures.push(kindOf(error));
-        this.update(id, { state: "failed", why: error instanceof SlateError ? error.message : "It couldn't be read. If it's a folder, add the files inside it." });
+        this.update(id, { state: "failed", why: error instanceof SnowError ? error.message : "It couldn't be read. If it's a folder, add the files inside it." });
       }
     }
     return failures.length ? { message: "Remove what couldn't be added, or try again.", kind: failures.find((kind) => kind === "auth") } : undefined;
   }
 }
 
-const kindOf = (error: unknown) => (error instanceof SlateError ? error.kind : undefined);
+const kindOf = (error: unknown) => (error instanceof SnowError ? error.kind : undefined);
 
 /** What the topic will be called: what the student typed, or else the name of the first document, or else a heading at the top of the notes. */
 export function topicName({ name, parts, text }: Pick<DraftState, "name" | "parts" | "text">): string {
@@ -138,7 +138,7 @@ export function topicName({ name, parts, text }: Pick<DraftState, "name" | "part
 }
 
 const drafts = new Map<string | undefined, Draft>();
-/** The draft for one topic, or for a new one. It is kept for as long as Slate is open, so a visit to Settings loses nothing. */
+/** The draft for one topic, or for a new one. It is kept for as long as Snow Study is open, so a visit to Settings loses nothing. */
 export function draftFor(topic?: string): Draft {
   const draft = drafts.get(topic) ?? new Draft(topic);
   drafts.set(topic, draft);

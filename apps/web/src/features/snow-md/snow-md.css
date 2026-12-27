@@ -1,10 +1,10 @@
-.slate-md-hint { font: 400 var(--text-large)/1.5 var(--pixel); color: var(--ahead); }
-.slate-md-direct { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; } .slate-md-direct > .btn { flex: none; } .slate-md-direct > p { flex: 1 1 320px; max-width: 72ch; }
+.snow-md-hint { font: 400 var(--text-large)/1.5 var(--pixel); color: var(--ahead); }
+.snow-md-direct { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; } .snow-md-direct > .btn { flex: none; } .snow-md-direct > p { flex: 1 1 320px; max-width: 72ch; }
 
 /* Most of the window, whatever its size. */
-.slate-md-page { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
-.slate-md-page > .field { min-height: max(320px, 100dvh - 260px); padding: 20px clamp(16px, 3vw, 28px); font: 1rem/1.7 var(--code); tab-size: 2; }
-.slate-md-foot { position: sticky; bottom: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 10px 0; background: var(--ground); } .slate-md-foot > .grow { flex: 1 1 200px; }
+.snow-md-page { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.snow-md-page > .field { min-height: max(320px, 100dvh - 260px); padding: 20px clamp(16px, 3vw, 28px); font: 1rem/1.7 var(--code); tab-size: 2; }
+.snow-md-foot { position: sticky; bottom: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 10px 0; background: var(--ground); } .snow-md-foot > .grow { flex: 1 1 200px; }
 
 .guidelines summary { cursor: pointer; font-weight: 550; } .guidelines-lists { display: grid; gap: 20px; padding-top: 16px; }
 .guidelines :is(ul, ol) { display: grid; gap: 6px; max-width: 80ch; margin: 8px 0 0; padding-left: 1.6em; }
@@ -14,7 +14,7 @@
 
 .suggested { display: grid; gap: 12px; justify-items: start; } .suggested q { font: 0.95em/1.5 var(--code); }
 
-.slate-md-now { display: flex; align-items: center; gap: 16px; } .slate-md-now .loading { flex: none; padding: 0; }
+.snow-md-now { display: flex; align-items: center; gap: 16px; } .snow-md-now .loading { flex: none; padding: 0; }
 
 .customise-examples { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .customise-examples button { padding: 6px 12px; border: 0; background: var(--raise); color: var(--ink); font: inherit; font-size: 0.875rem; text-align: left; cursor: pointer; } .customise-examples button:hover { background: var(--line); }

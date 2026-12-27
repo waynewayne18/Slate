@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { TEST_MARKS } from "@slate/engine";
-import type { OpenQuestion, TopicDetail } from "@slate/shared";
+import { TEST_MARKS } from "@snow/engine";
+import type { OpenQuestion, TopicDetail } from "@snow/shared";
 import { useApi } from "../../app/api-context.tsx";
 import { formatCount } from "../../app/format.ts";
 import { useAction, useLoad } from "../../app/use-load.ts";
@@ -25,7 +25,7 @@ export function Start({ topic, questions, test }: { topic: TopicDetail; question
       <dl><dt>Covers</dt><dd><ul>{parts.map((c) => <li key={c.id}><bdi>{c.name}</bdi> <span className="soft">{formatCount(c.count, "concept")}</span></li>)}</ul></dd>
         <dt>Marks</dt><dd>{available < TEST_MARKS ? `Up to ${available}.` : `About ${TEST_MARKS}. Fewer if the topic is small, more if it is large.`} Short questions come first.</dd></dl>
       <Choice legend="Time allowed" options={TIMES} value={minutes} onChange={setMinutes} />
-      {minutes > 0 && <p className="soft">The clock keeps running if you close Slate. The test hands itself in when the time is up.</p>}
+      {minutes > 0 && <p className="soft">The clock keeps running if you close Snow Study. The test hands itself in when the time is up.</p>}
       <div><Button look="primary" disabled={start.busy} onClick={start.run}>Start the test</Button></div>
     </Panel>
     {start.problem && <ProblemNotice problem={start.problem} />}

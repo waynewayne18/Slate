@@ -1,5 +1,5 @@
-import type { Card, Category, Concept, Figure, NoteBlock, NoteSection, Outline, Question } from "@slate/shared";
-import { shuffle, type Random } from "@slate/engine";
+import type { Card, Category, Concept, Figure, NoteBlock, NoteSection, Outline, Question } from "@snow/shared";
+import { shuffle, type Random } from "@snow/engine";
 import type { z } from "zod";
 import { nameKey, uniqueId } from "../names.ts";
 import type { FindImage } from "../ports.ts";

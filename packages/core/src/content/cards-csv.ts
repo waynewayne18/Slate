@@ -1,4 +1,4 @@
-import type { Card } from "@slate/shared";
+import type { Card } from "@snow/shared";
 
 /** Without it at the start of a file, Excel takes "≤" for three other characters. Anki leaves it out. */
 const UTF8_MARK = "\uFEFF";

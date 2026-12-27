@@ -1,13 +1,13 @@
-Slate
+Snow Study
 
 
 Opening it
 
-Unzip it and run ./Slate from the Slate folder.
+Unzip it, open a terminal in the Snow Study folder and run "./Snow Study".
 
 If it says that the SUID sandbox helper isn't configured correctly, your system
-blocks the sandbox that keeps Slate's page apart from the rest of the computer.
-Give the helper the rights it needs, once:
+blocks the sandbox that keeps Snow Study's page apart from the rest of the
+computer. Give the helper the rights it needs, once:
 
   sudo chown root:root chrome-sandbox
   sudo chmod 4755 chrome-sandbox
@@ -15,10 +15,11 @@ Give the helper the rights it needs, once:
 
 Your work
 
-Slate keeps your topics and progress in ~/.config/Slate/data. To see it, press
-Alt, then choose File and Open Slate's data folder.
-To update, replace the Slate folder with the new one. Your work stays where it
-is.
+Snow Study keeps your topics and progress on this computer. To see that folder
+or make a copy of it, press Alt, then choose File and Open Snow Study's data
+folder.
+To update, replace the Snow Study folder with the new one. Your work stays where
+it is. That goes for work from when it was called Slate too.
 
 
-Slate is free and open source: https://github.com/waynewayne18/Slate
+Snow Study is free and open source: https://github.com/waynewayne18/Slate

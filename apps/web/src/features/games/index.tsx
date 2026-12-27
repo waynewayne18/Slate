@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { TUTOR } from "@slate/shared";
+import { TUTOR } from "@snow/shared";
 import { digits } from "../../app/clock/clock.ts";
 import { useSettings } from "../../app/settings.tsx";
 import { Page } from "../../ui/index.tsx";

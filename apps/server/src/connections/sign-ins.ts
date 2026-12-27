@@ -1,10 +1,10 @@
-import type { SlateError } from "@slate/shared";
+import type { SnowError } from "@snow/shared";
 
 /** A sign-in that is waiting for the student to finish in their browser. */
 export interface SignIn {
   /** The page to open. */
   readonly url: string;
-  /** Settles when it's over. It rejects with a `SlateError` that says why nothing was connected. */
+  /** Settles when it's over. It rejects with a `SnowError` that says why nothing was connected. */
   readonly finished: Promise<void>;
   /** Gives up, and makes `finished` reject with this reason. */
   cancel(why: string): void;
@@ -33,7 +33,7 @@ export class SignIns {
     try {
       const signIn = await this.current;
       this.timer = setTimeout(() => signIn.cancel("The sign-in wasn't finished in time. Try again when you're ready."), this.waitMs);
-      signIn.finished.catch((why: SlateError) => { this.note = why.message; }).finally(() => { clearTimeout(this.timer); this.current = undefined; });
+      signIn.finished.catch((why: SnowError) => { this.note = why.message; }).finally(() => { clearTimeout(this.timer); this.current = undefined; });
       return { url: signIn.url };
     } catch (error) {
       this.current = undefined;
@@ -41,7 +41,7 @@ export class SignIns {
     }
   }
 
-  /** Ends the one that is waiting. Used when the student cancels, and when Slate closes. */
+  /** Ends the one that is waiting. Used when the student cancels, and when Snow Study closes. */
   async stop(): Promise<void> {
     const signIn = await this.current?.catch(() => undefined);
     signIn?.cancel("The sign-in was cancelled, so nothing was connected.");

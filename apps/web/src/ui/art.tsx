@@ -51,7 +51,7 @@ export function Hourglass({ share, running, cell }: { share: number; running: bo
 }
 
 const FRAME_MS = 50;
-/** Slate's picture: two discs sharing the middle. A new `distance` slides them there in steps. All sizes are in cells. */
+/** Snow Study's picture: two discs sharing the middle. A new `distance` slides them there in steps. All sizes are in cells. */
 export function Discs({ columns, rows, radius, distance, cell = 4 }: { columns: number; rows: number; radius: number; distance: number; cell?: number }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const shown = useRef(distance);

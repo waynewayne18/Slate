@@ -1,5 +1,5 @@
 import type { ComponentType } from "react";
-import type { TopicDetail } from "@slate/shared";
+import type { TopicDetail } from "@snow/shared";
 import type { IconName } from "../ui/art.tsx";
 import { Flashcards } from "./flashcards/index.tsx";
 import { GamesTab } from "./games/index.tsx";
@@ -7,7 +7,7 @@ import { MaterialTab } from "./material/index.tsx";
 import { ProgressTab } from "./progress/index.tsx";
 import { Quickfire } from "./quickfire/index.tsx";
 import { Revise } from "./revise/index.tsx";
-import { SlateMdTab } from "./slate-md/index.tsx";
+import { SnowMdTab } from "./snow-md/index.tsx";
 import { SmartQuestions } from "./smart/index.tsx";
 import { TestTab } from "./test/index.tsx";
 import { TimerTab } from "./timer/index.tsx";
@@ -25,6 +25,6 @@ export const tabs: { id: string; label: string; icon: IconName; Screen: Componen
   { id: "timer", label: "Timer", icon: "timer", Screen: TimerTab },
   { id: "progress", label: "Progress", icon: "progress", Screen: ProgressTab },
   { id: "material", label: "Material", icon: "material", Screen: MaterialTab },
-  { id: "slate-md", label: "slate.md", icon: "instructions", Screen: SlateMdTab },
+  { id: "snow-md", label: "snow.md", icon: "instructions", Screen: SnowMdTab },
   { id: "games", label: "Minigames", icon: "games", Screen: GamesTab },
 ];

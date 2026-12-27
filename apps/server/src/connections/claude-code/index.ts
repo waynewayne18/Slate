@@ -1,5 +1,5 @@
-import type { ConnectionInfo } from "@slate/shared";
-import { SlateError } from "@slate/shared";
+import type { ConnectionInfo } from "@snow/shared";
+import { SnowError } from "@snow/shared";
 import type { Connection } from "../connection.ts";
 import { findClaude, signInStatus, terminalFolders, type SignIn } from "./program.ts";
 import { ClaudeCode } from "./provider.ts";
@@ -10,7 +10,7 @@ const FRESH_FOR = 10_000;
 interface State { program?: string; signIn?: SignIn }
 
 /**
- * Uses the Claude Code that the student installed and signed in to themselves. Slate never sees that sign-in.
+ * Uses the Claude Code that the student installed and signed in to themselves. Snow Study never sees that sign-in.
  * It is only for a person's own build: Anthropic hasn't confirmed that an app shared with others may do this.
  */
 export function claudeCodeConnection(): Connection {
@@ -28,7 +28,7 @@ export function claudeCodeConnection(): Connection {
     const { signIn } = await check(), ready = signIn?.loggedIn ?? false;
     return {
       id, name: "Claude Code", about: "Uses the Claude Code you have installed and signed in to on this computer.", setup: "installed", ready, models,
-      detail: !signIn ? "Slate can't find Claude Code on this computer." : !ready ? "Open a terminal, run claude and sign in, then come back here." : signIn.email ? `Signed in as ${signIn.email}` : "Signed in",
+      detail: !signIn ? "Snow Study can't find Claude Code on this computer." : !ready ? "Open a terminal, run claude and sign in, then come back here." : signIn.email ? `Signed in as ${signIn.email}` : "Signed in",
       ...(signIn ? {} : { help: { label: "Install Claude Code", url: "https://code.claude.com/docs/en/setup" } }),
       ...(signIn && ["claude.ai", "oauth_token"].includes(signIn.authMethod) ? { plan: { name: "Claude plan", usageUrl: "https://claude.ai/settings/usage" } } : {}),
     };
@@ -38,13 +38,13 @@ export function claudeCodeConnection(): Connection {
     async connect() {
       checked = 0;
       const { ready, detail } = await info();
-      if (!ready) throw new SlateError(detail, "auth");
+      if (!ready) throw new SnowError(detail, "auth");
       return {};
     },
     async disconnect() { /* The sign-in belongs to Claude Code, which is left as it is. */ },
     async open(model) {
       const { program, signIn } = await check();
-      if (!program || !signIn?.loggedIn) throw new SlateError((await info()).detail, "auth");
+      if (!program || !signIn?.loggedIn) throw new SnowError((await info()).detail, "auth");
       return new ClaudeCode({ program, model: (models.find((m) => m.id === model) ?? models[0]!).id, stop: closing.signal, running });
     },
     async close() { closing.abort(); await Promise.allSettled(running); },

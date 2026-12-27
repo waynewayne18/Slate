@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { Colors } from "@slate/shared";
+import { Colors } from "@snow/shared";
 import { describe, expect, it } from "vitest";
 
 const read = (file: string) => readFileSync(new URL(`../src/styles/${file}`, import.meta.url), "utf8");

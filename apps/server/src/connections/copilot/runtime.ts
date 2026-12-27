@@ -3,11 +3,11 @@ import { mkdir, rm, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { CopilotClient, RuntimeConnection, type CopilotSession, type CreateSessionOptions } from "@microsoft/copilot-sdk";
-import { SlateError } from "@slate/shared";
+import { SnowError } from "@snow/shared";
 import { oneAtATime } from "../in-turn.ts";
 
 /**
- * Finds GitHub's Copilot runtime, a program that Slate starts and talks to through GitHub's SDK.
+ * Finds GitHub's Copilot runtime, a program that Snow Study starts and talks to through GitHub's SDK.
  * The desktop app has it in a folder beside the server. Elsewhere it is the one that npm installed.
  */
 export function findRuntime(): string | undefined {
@@ -38,7 +38,7 @@ export class Runtime {
         this.client ??= await this.prepare();
         await this.client.start();
         return this.client;
-      } catch { throw new SlateError("GitHub's Copilot program didn't start. Close Slate, open it again and try once more.", "unavailable"); }
+      } catch { throw new SnowError("GitHub's Copilot program didn't start. Close Snow Study, open it again and try once more.", "unavailable"); }
     });
   }
 
@@ -73,7 +73,7 @@ export class Runtime {
   private async prepare(): Promise<CopilotClient> {
     const path = findRuntime(), { home, work } = this;
     if (!path) throw new Error("There is no runtime.");
-    // Slate deletes conversations, but not if it stopped in the middle of one.
+    // Snow Study deletes conversations, but not if it stopped in the middle of one.
     await rm(join(home, "session-state"), { recursive: true, force: true });
     await mkdir(work, { recursive: true, mode: 0o700 });
     // The SDK keeps the runtime away from the computer's password store, and the runtime then asks before it saves a sign-in in a file. This is the answer.

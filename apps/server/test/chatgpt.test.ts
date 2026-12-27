@@ -4,7 +4,7 @@ import { generateKeyPair } from "jose";
 import { setTimeout as sleep } from "node:timers/promises";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { z } from "zod";
-import type { AiRequest } from "@slate/core";
+import type { AiRequest } from "@snow/core";
 import { chatGptConnection, type ChatGptOptions } from "../src/connections/chatgpt/index.ts";
 import { FakeOpenAi, refuses, says, sends, words } from "./fake-openai.ts";
 import { MemorySecrets } from "./memory-secrets.ts";
@@ -18,7 +18,7 @@ beforeEach(async () => {
 });
 afterEach(async () => { await chatGpt.close!(); openAi.stop(); });
 
-/** The student's browser. It follows OpenAI's page back to Slate and shows what it ends on. */
+/** The student's browser. It follows OpenAI's page back to Snow Study and shows what it ends on. */
 const browse = async (url: string) => (await fetch(url)).text();
 const signIn = async () => {
   const page = await browse((await chatGpt.connect()).url!);
@@ -37,14 +37,14 @@ it("signs in from the browser and lists the models of the plan", async () => {
     ready: true, waiting: false, detail: "Signed in as sam@example.com",
     models: [{ id: "gpt-big", name: "GPT Big" }, { id: "gpt-small", name: "GPT Small" }],
   }));
-  // A new start of Slate reads the same sign-in.
+  // A new start of Snow Study reads the same sign-in.
   expect(await connection().info()).toMatchObject({ ready: true });
 });
 it("turns away a reply with the wrong state and still takes the right one", async () => {
   const { url } = await chatGpt.connect();
   const back = new URL(new URL(url!).searchParams.get("redirect_uri")!);
   for (const query of ["", "?code=x&state=guess&client_id=evil", "?error=access_denied&state=guess"]) expect((await fetch(back.href + query)).status).toBe(400);
-  // An address that isn't valid mustn't stop Slate.
+  // An address that isn't valid mustn't stop Snow Study.
   const [reply] = await once(get({ host: back.hostname, port: back.port, path: "//" }), "response") as [IncomingMessage];
   expect(reply.resume().statusCode).toBe(404);
   expect(await chatGpt.info()).toMatchObject({ waiting: true });
@@ -81,7 +81,7 @@ it("opens the same page when the button is pressed twice", async () => {
   expect(second).toEqual(first);
   expect(await chatGpt.connect()).toEqual(first);
 });
-it("stops waiting after a while, when the student cancels in Slate, and when Slate closes", async () => {
+it("stops waiting after a while, when the student cancels in Snow Study, and when Snow Study closes", async () => {
   const listening = (url: string) => fetch(new URL(url).searchParams.get("redirect_uri")!).then(() => true, () => false);
   chatGpt = connection({ waitMs: 30 });
   const late = (await chatGpt.connect()).url!;
@@ -121,7 +121,7 @@ it("asks to sign in again when ChatGPT has ended the sign-in, and comes back as 
   await signIn();
   expect(await chatGpt.info()).toMatchObject({ ready: true });
   const [first, again] = openAi.pages;
-  expect([first!.get("client_id"), first!.get("agent_name_hint")]).toEqual(["dynamic_agent_client", "Slate"]);
+  expect([first!.get("client_id"), first!.get("agent_name_hint")]).toEqual(["dynamic_agent_client", "Snow Study"]);
   expect([again!.get("client_id"), again!.get("agent_name_hint"), again!.has("id_token_hint")]).toEqual(["oaiapp_1", null, true]);
   expect(again!.get("ext_agent_host_id")).toBe(first!.get("ext_agent_host_id"));
   for (const once of ["state", "nonce", "code_challenge"]) expect(again!.get(once)).not.toBe(first!.get(once));
@@ -157,7 +157,7 @@ it("signs out here and at ChatGPT, and says so when ChatGPT can't be told", asyn
   await signIn();
   openAi.down = true;
   await chatGpt.disconnect();
-  expect(await chatGpt.info()).toMatchObject({ ready: false, detail: expect.stringContaining("disconnect Slate in ChatGPT's settings") });
+  expect(await chatGpt.info()).toMatchObject({ ready: false, detail: expect.stringContaining("disconnect Snow Study in ChatGPT's settings") });
 });
 
 it("sends the material first, with pictures, and streams the reply", async () => {

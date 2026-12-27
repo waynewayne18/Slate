@@ -1,5 +1,5 @@
 import { useRef, type ReactNode, type RefObject } from "react";
-import type { Folder, TopicSummary } from "@slate/shared";
+import type { Folder, TopicSummary } from "@snow/shared";
 import { tabs } from "../features/tabs.ts";
 import { Button, Creature, Icon, type IconName } from "../ui/index.tsx";
 import { byFolder } from "./by-folder.ts";

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { StudyTime } from "@slate/shared";
+import type { StudyTime } from "@snow/shared";
 import { formatDuration } from "../../app/format.ts";
 import { lastDays, total } from "./days.ts";
 import "./study-time.css";

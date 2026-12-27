@@ -1,5 +1,5 @@
-import type { AiProvider } from "@slate/core";
-import { SlateError, TUTOR } from "@slate/shared";
+import type { AiProvider } from "@snow/core";
+import { SnowError, TUTOR } from "@snow/shared";
 import { CHATTY, STOPS_LATE, STOPS_SOON } from "./topics.ts";
 
 const UNREACHABLE = "Your AI can't be reached. Check your connection and try again.";
@@ -33,16 +33,16 @@ export function awkward(ai: AiProvider): AiProvider {
   return {
     generate: async (request) => {
       const { prompt, material = "", schema } = request;
-      if (/"studentAnswer":\s*"fail"/i.test(prompt)) throw new SlateError(UNREACHABLE, "unavailable");
-      if (material.includes(`${STOPS_SOON}.pdf`)) throw new SlateError("Your sign-in has ended. Sign in again in Settings.", "auth");
-      if (prompt.includes(`"${STOPS_LATE}"`) && !prompt.startsWith("Write the question bank")) throw new SlateError("You've reached your plan's limit. Carry on after it resets at 18:00.", "limit");
+      if (/"studentAnswer":\s*"fail"/i.test(prompt)) throw new SnowError(UNREACHABLE, "unavailable");
+      if (material.includes(`${STOPS_SOON}.pdf`)) throw new SnowError("Your sign-in has ended. Sign in again in Settings.", "auth");
+      if (prompt.includes(`"${STOPS_LATE}"`) && !prompt.startsWith("Write the question bank")) throw new SnowError("You've reached your plan's limit. Carry on after it resets at 18:00.", "limit");
       // The first time is the builder's own second try. A gap has to survive that to be seen.
       const gaps = prompt.split("More variations of exactly these ideas")[1];
       if (gaps && !refused.has(gaps)) { refused.add(gaps); return schema.parse({ ideas: [] }); }
       return ai.generate(request);
     },
     text: async (request) => {
-      if (request.prompt.toLowerCase().endsWith(`student: fail\n\nreply as ${TUTOR.toLowerCase()}.`)) throw new SlateError(UNREACHABLE, "unavailable");
+      if (request.prompt.toLowerCase().endsWith(`student: fail\n\nreply as ${TUTOR.toLowerCase()}.`)) throw new SnowError(UNREACHABLE, "unavailable");
       if (request.web || !request.system.includes(CHATTY)) return ai.text(request);
       request.onText?.(MARKDOWN);
       return MARKDOWN;

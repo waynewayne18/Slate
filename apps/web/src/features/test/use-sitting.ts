@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { SlateError, type Api, type Attempt, type Session } from "@slate/shared";
+import { SnowError, type Api, type Attempt, type Session } from "@snow/shared";
 import { useApi } from "../../app/api-context.tsx";
 import { stored, useKept, type Change } from "../../app/use-kept.ts";
 import { attemptsOf, dropDraft, keepDraft, problemOf, readDraft, type Problem } from "../../ui/question/index.tsx";
@@ -60,7 +60,7 @@ function actionsFor(api: Api, topic: string, setSitting: Change<Sitting | undefi
       const done = await api.finishSession(topic, session.id);
       showMarks(done.session, done.attempts);
     } catch (error) {
-      const finished = error instanceof SlateError && error.kind === "conflict" ? await alreadyMarked(session).catch(() => undefined) : undefined;
+      const finished = error instanceof SnowError && error.kind === "conflict" ? await alreadyMarked(session).catch(() => undefined) : undefined;
       if (finished) showMarks(finished, attemptsOf(finished, await api.attempts(topic))); else change(session, { problem: problemOf(error) });
     }
   };

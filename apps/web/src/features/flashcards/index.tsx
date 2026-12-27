@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { shuffle } from "@slate/engine";
-import { inUse, type Card } from "@slate/shared";
+import { shuffle } from "@snow/engine";
+import { inUse, type Card } from "@snow/shared";
 import { useRatings } from "../../app/ratings.tsx";
 import { useApi } from "../../app/api-context.tsx";
 import { saveFile } from "../../app/save-file.ts";

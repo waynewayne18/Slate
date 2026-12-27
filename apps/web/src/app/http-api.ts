@@ -1,6 +1,6 @@
-import { maxUploadBytes, SlateError, type Api, type AskEvents, type ErrorKind, type FileData } from "@slate/shared";
+import { maxUploadBytes, SnowError, type Api, type AskEvents, type ErrorKind, type FileData } from "@snow/shared";
 
-/** Reaches Slate's server. The screens come from that same server, so only a test needs a `base` address. */
+/** Reaches Snow Study's server. The screens come from that same server, so only a test needs a `base` address. */
 export function httpApi(base = ""): Api {
   const call = async <T>(method: string, path: string, body?: unknown, events?: AskEvents): Promise<T> => {
     const response = await send(`${base}/api${path}`, { method, ...(body === undefined ? {} : asBody(body)) });
@@ -13,11 +13,11 @@ export function httpApi(base = ""): Api {
   const post = <T>(path: string, body: object = {}, events?: AskEvents) => call<T>("POST", path, body, events);
   const download = async (path: string): Promise<FileData> => {
     const response = await send(`${base}/api${path}`, {});
-    const name = decodeURIComponent(/filename\*=UTF-8''(\S+)/.exec(response.headers.get("content-disposition") ?? "")?.[1] ?? "Slate");
+    const name = decodeURIComponent(/filename\*=UTF-8''(\S+)/.exec(response.headers.get("content-disposition") ?? "")?.[1] ?? "Snow Study");
     return { name, type: response.headers.get("content-type") ?? "", data: new Uint8Array(await response.arrayBuffer()) };
   };
   const upload = async <T>(method: string, path: string, { name, type, data }: FileData): Promise<T> => {
-    if (data.length > maxUploadBytes) throw new SlateError(`That file is too big. Slate takes files of up to ${maxUploadBytes / 1024 ** 2} MB.`, "invalid");
+    if (data.length > maxUploadBytes) throw new SnowError(`That file is too big. Snow Study takes files of up to ${maxUploadBytes / 1024 ** 2} MB.`, "invalid");
     return call(method, `${path}?${new URLSearchParams({ name, type })}`, data);
   };
   const at = (topic: string, rest = "") => `/topics/${encodeURIComponent(topic)}${rest}`;
@@ -79,10 +79,10 @@ export function httpApi(base = ""): Api {
 
     perry: () => get("/perry"),
     noteReading: () => post("/perry/reading"),
-    slateMd: () => get("/slate-md"),
-    saveSlateMd: (text) => call("PUT", "/slate-md", { text }),
-    suggestion: () => post("/slate-md/suggestion"),
-    settleSuggestion: (accept) => post("/slate-md/suggestion/answer", { accept }),
+    snowMd: () => get("/snow-md"),
+    saveSnowMd: (text) => call("PUT", "/snow-md", { text }),
+    suggestion: () => post("/snow-md/suggestion"),
+    settleSuggestion: (accept) => post("/snow-md/suggestion/answer", { accept }),
 
     settings: () => get("/settings"),
     saveSettings: (change) => call("PATCH", "/settings", change),
@@ -98,10 +98,10 @@ const asBody = (body: unknown): RequestInit => body instanceof Uint8Array
   ? { headers: { "content-type": "application/octet-stream" }, body: body as Uint8Array<ArrayBuffer> }
   : { headers: { "content-type": "application/json" }, body: JSON.stringify(body) };
 
-const notRunning = () => new SlateError("Slate isn't running. Start it again, then try this again.", "unavailable");
+const notRunning = () => new SnowError("Snow Study isn't running. Start it again, then try this again.", "unavailable");
 interface Problem { message: string; kind?: ErrorKind }
 /** Without a kind it was a bug, so it isn't dressed up as something the student can put right. */
-const toError = ({ message, kind }: Problem) => (kind ? new SlateError(message, kind) : new Error(message));
+const toError = ({ message, kind }: Problem) => (kind ? new SnowError(message, kind) : new Error(message));
 
 async function send(address: string, options: RequestInit): Promise<Response> {
   const response = await fetch(address, options).catch(() => { throw notRunning(); });

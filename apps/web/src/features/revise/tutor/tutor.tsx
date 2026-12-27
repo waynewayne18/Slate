@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent, type KeyboardEvent, type RefObject } from "react";
-import { TUTOR } from "@slate/shared";
+import { TUTOR } from "@snow/shared";
 import { usePerry } from "../../../app/use-perry.ts";
 import { Button } from "../../../ui/index.tsx";
 import { Perry } from "../../../ui/perry/index.tsx";

@@ -1,4 +1,4 @@
-import type { Attempt, Session } from "@slate/shared";
+import type { Attempt, Session } from "@snow/shared";
 import { Button } from "../index.tsx";
 import { attemptsOf, outOf, percent, total } from "./marks.ts";
 

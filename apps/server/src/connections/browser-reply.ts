@@ -2,7 +2,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { once } from "node:events";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
-import { SlateError } from "@slate/shared";
+import { SnowError } from "@snow/shared";
 import { closingPage } from "./closing-page.ts";
 import type { SignIn } from "./sign-ins.ts";
 
@@ -37,10 +37,10 @@ export async function awaitBrowser({ host, path, finish }: BrowserReplyOptions):
     if (reply?.pathname !== path) return void response.writeHead(404).end();
     const send = (status: number, page: string) => void response.writeHead(status, { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "referrer-policy": "no-referrer", "content-security-policy": "default-src 'none'; style-src 'unsafe-inline'", connection: "close" }).end(page);
     // Any program or web page can call this address. One that doesn't know our state is turned away, and the real sign-in can still finish.
-    if (reply.searchParams.get("state") !== state) return send(400, closingPage("This isn't the sign-in Slate is waiting for", "Go back to Slate and press the button again."));
+    if (reply.searchParams.get("state") !== state) return send(400, closingPage("This isn't the sign-in Snow Study is waiting for", "Go back to Snow Study and press the button again."));
     // A page that is loaded twice gets the same answer, because the code in it works once.
     answer ??= finish(reply.searchParams).then(
-      () => { server.close(); resolve(); return closingPage("You're signed in", "Close this page and go back to Slate."); },
+      () => { server.close(); resolve(); return closingPage("You're signed in", "Close this page and go back to Snow Study."); },
       (error: unknown) => { const why = explain(error); server.close(); reject(why); return closingPage("Nothing was connected", why.message); },
     );
     send(200, await answer);
@@ -51,10 +51,10 @@ export async function awaitBrowser({ host, path, finish }: BrowserReplyOptions):
     state, verifier, finished, stopped: stopped.signal,
     challenge: createHash("sha256").update(verifier).digest("base64url"),
     redirect: `http://${host}:${(server.address() as AddressInfo).port}${path}`,
-    cancel: (why) => { stopped.abort(); server.close(); server.closeAllConnections(); reject(new SlateError(why, "auth")); },
+    cancel: (why) => { stopped.abort(); server.close(); server.closeAllConnections(); reject(new SnowError(why, "auth")); },
   };
 }
 
 export const random = () => randomBytes(32).toString("base64url");
-/** Only `SlateError` is written for the student. What went wrong otherwise is the company's or ours, and trying again is all they can do. */
-const explain = (error: unknown) => (error instanceof SlateError ? error : new SlateError("The sign-in didn't work, so nothing was connected. Try again.", "auth"));
+/** Only `SnowError` is written for the student. What went wrong otherwise is the company's or ours, and trying again is all they can do. */
+const explain = (error: unknown) => (error instanceof SnowError ? error : new SnowError("The sign-in didn't work, so nothing was connected. Try again.", "auth"));

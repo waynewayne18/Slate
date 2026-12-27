@@ -1,5 +1,5 @@
 import type { FormEvent } from "react";
-import type { StudyTime, Topic } from "@slate/shared";
+import type { StudyTime, Topic } from "@snow/shared";
 import { useClock } from "../../app/clock/provider.tsx";
 import { useStored } from "../../app/use-kept.ts";
 import { Button, Choice } from "../../ui/index.tsx";

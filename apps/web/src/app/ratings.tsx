@@ -1,5 +1,5 @@
 import { createContext, use, type ReactNode } from "react";
-import type { Rate, Rating, Suggestion } from "@slate/shared";
+import type { Rate, Rating, Suggestion } from "@snow/shared";
 import { useApi } from "./api-context.tsx";
 import { problemOf, type Problem } from "./problem.ts";
 import { useSettings } from "./settings.tsx";
@@ -10,7 +10,7 @@ interface Value { of: (what: Rating["what"], id: string) => Rating | undefined; 
 const Context = createContext<Value | null>(null);
 const sameAs = (what: Rating["what"], id: string) => (r: Rating) => r.what === what && r.id === id;
 
-/** The line that the agent suggests for slate.md, if there is one. */
+/** The line that the agent suggests for snow.md, if there is one. */
 export const useSuggestion = (): [Suggestion | null, Change<Suggestion | null>] => useKept<Suggestion | null>("suggestion", null);
 
 /** What the student thought of this topic's questions, cards and notes. */

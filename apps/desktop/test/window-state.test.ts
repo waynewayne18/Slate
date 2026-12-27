@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { afterAll, describe, expect, test } from "vitest";
 import { placeWindow, readState, saveState } from "../src/window-state.ts";
 
-const folder = mkdtempSync(join(tmpdir(), "slate-window-")), file = join(folder, "window.json");
+const folder = mkdtempSync(join(tmpdir(), "snow-window-")), file = join(folder, "window.json");
 afterAll(() => rmSync(folder, { recursive: true }));
 
 test("the window is remembered, and a missing or broken file is forgotten", () => {

@@ -1,5 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
-import { SlateError } from "@slate/shared";
+import { SnowError } from "@snow/shared";
 import type { Connection, Secrets } from "../connection.ts";
 import { explain } from "./problems.ts";
 import { ClaudeApi } from "./provider.ts";
@@ -30,7 +30,7 @@ export function claudeApiConnection({ secrets, fetch }: ClaudeApiOptions): Conne
     },
     async connect(pasted = "") {
       const key = pasted.trim();
-      if (!API_KEY.test(key)) throw new SlateError("That isn't a whole API key. Copy one from platform.claude.com, then paste it here.", "invalid");
+      if (!API_KEY.test(key)) throw new SnowError("That isn't a whole API key. Copy one from platform.claude.com, then paste it here.", "invalid");
       // Listing the models is free, and fails if the key is wrong. Someone is waiting for the answer, so it doesn't keep trying.
       await client(key).models.list({ limit: 1 }, { maxRetries: 1, timeout: 20_000 }).catch((error: unknown) => { throw explain(error); });
       await secrets.set(id, key);
@@ -39,8 +39,8 @@ export function claudeApiConnection({ secrets, fetch }: ClaudeApiOptions): Conne
     disconnect: () => secrets.set(id, undefined),
     async open(model) {
       const key = await secrets.get(id);
-      if (!key) throw new SlateError("Add your Claude API key in Settings first.", "auth");
-      // A model saved by an older version of Slate may be gone.
+      if (!key) throw new SnowError("Add your Claude API key in Settings first.", "auth");
+      // A model saved by an older version of Snow Study may be gone.
       return new ClaudeApi(client(key), (models.find((m) => m.id === model) ?? models[0]!).id);
     },
   };

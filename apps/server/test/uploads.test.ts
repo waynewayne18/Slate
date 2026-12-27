@@ -1,6 +1,6 @@
 import { strToU8, zipSync } from "fflate";
 import PDFDocument from "pdfkit";
-import type { TextRequest } from "@slate/core";
+import type { TextRequest } from "@snow/core";
 import { describe, expect, it } from "vitest";
 import { FakeAi } from "../../../packages/core/test/fake-ai.ts";
 import { readUpload } from "../src/uploads/index.ts";

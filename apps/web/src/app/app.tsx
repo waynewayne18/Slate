@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef } from "react";
-import type { Api } from "@slate/shared";
+import type { Api } from "@snow/shared";
 import { Home } from "../features/home/index.tsx";
 import { SettingsScreen } from "../features/settings/index.tsx";
 import { ApiProvider } from "./api-context.tsx";
@@ -13,7 +13,7 @@ import "../styles/tokens.css";
 import "../styles/palettes.css";
 import "../styles/base.css";
 
-/** All of Slate's screens. Give it something that answers `Api` and somewhere to keep the current place. */
+/** All of Snow Study's screens. Give it something that answers `Api` and somewhere to keep the current place. */
 export const App = ({ api, router }: { api: Api; router: Router }) => <ApiProvider api={api}><RouterProvider router={router}><SettingsProvider><ClockProvider><Screen /></ClockProvider></SettingsProvider></RouterProvider></ApiProvider>;
 
 function Screen() {

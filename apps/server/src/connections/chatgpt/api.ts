@@ -1,11 +1,11 @@
 import { setTimeout as sleep } from "node:timers/promises";
-import { SlateError, type ErrorKind } from "@slate/shared";
+import { SnowError, type ErrorKind } from "@snow/shared";
 import { z } from "zod";
 import type { ChatGptAccount } from "./account.ts";
 import type { OpenAi } from "./oauth.ts";
 
 /** Why a request failed. The codes are listed at https://developers.openai.com/siwc/token-sharing-open-source/errors-and-recovery */
-export class ChatGptError extends SlateError {
+export class ChatGptError extends SnowError {
   /** `param` names the part of the request that was refused. */
   constructor(message: string, kind: ErrorKind, readonly param?: string) { super(message, kind); }
 }
@@ -33,7 +33,7 @@ export function toError(problem: unknown, status = 0): ChatGptError {
     : ["ChatGPT isn't answering properly right now. Try again in a few minutes.", "unavailable"] as const);
   return new ChatGptError(message, kind, param ?? undefined);
 }
-export const lostConnection = () => new SlateError("The connection to ChatGPT was lost. Check your internet connection and try again.", "unavailable");
+export const lostConnection = () => new SnowError("The connection to ChatGPT was lost. Check your internet connection and try again.", "unavailable");
 
 /** Calls OpenAI's API with the student's own sign-in. */
 export class ChatGptApi {

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { SlateError } from "@slate/shared";
+import { SnowError } from "@snow/shared";
 import { LONGEST_MS, PAUSE_MS, RETRY_MS, Saver, type SaveState } from "../src/features/test/saver.ts";
 import { blanks, timeLeft, toComeBackTo, warning } from "../src/features/test/words.ts";
 
@@ -38,7 +38,7 @@ describe("saving answers", () => {
     expect(saved).toEqual(["q1", "q2"]);
   });
   it("keeps what couldn't be sent and tries again by itself", async () => {
-    send = async () => { throw new SlateError("Slate can't be reached.", "unavailable"); };
+    send = async () => { throw new SnowError("Snow Study can't be reached.", "unavailable"); };
     saver.change("q1", "kept");
     await vi.advanceTimersByTimeAsync(PAUSE_MS);
     expect(states.at(-1)).toBe("retrying");
@@ -56,7 +56,7 @@ describe("saving answers", () => {
     expect(sent).toEqual(["q1=a", "q2=b"]);
   });
   it("gives up when the paper takes no more answers", async () => {
-    send = async () => { throw new SlateError("Time is up.", "conflict"); };
+    send = async () => { throw new SnowError("Time is up.", "conflict"); };
     saver.change("q1", "late"); saver.change("q2", "later");
     await vi.advanceTimersByTimeAsync(PAUSE_MS + RETRY_MS * 3);
     expect(sent).toEqual(["q1=late"]);

@@ -1,4 +1,4 @@
-import { inUse, type Card, type Question } from "@slate/shared";
+import { inUse, type Card, type Question } from "@snow/shared";
 import * as prompts from "../content/prompts.ts";
 import { LessonsReply } from "../content/schemas.ts";
 import { runPool } from "../pool.ts";

@@ -1,4 +1,4 @@
-import type { StudyTime } from "@slate/shared";
+import type { StudyTime } from "@snow/shared";
 import { expect, it } from "vitest";
 import { formatDuration } from "../src/app/format.ts";
 import { drawHourglass } from "../src/art/hourglass.ts";

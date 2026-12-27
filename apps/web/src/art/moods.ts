@@ -1,4 +1,4 @@
-import type { Mood } from "@slate/shared";
+import type { Mood } from "@snow/shared";
 import type { Face } from "./creature.ts";
 
 const SMILING = { at: 3, rows: [".x.", "x.x"] }, WIDE = { at: 3, rows: ["ooo", "oxo", "ooo"] };

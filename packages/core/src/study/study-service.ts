@@ -1,5 +1,5 @@
-import { inUse, SlateError, type Attempt, type Mode, type Progress, type Question, type QuickfireFrom, type Session, type SessionMode, type SessionOptions, type Step } from "@slate/shared";
-import { dealCards, ideasIn, nextQuickfire, nextStep, planSmartSession, planTest, reviewedConcepts, summarise, TEST_MARKS, type Random } from "@slate/engine";
+import { inUse, SnowError, type Attempt, type Mode, type Progress, type Question, type QuickfireFrom, type Session, type SessionMode, type SessionOptions, type Step } from "@snow/shared";
+import { dealCards, ideasIn, nextQuickfire, nextStep, planSmartSession, planTest, reviewedConcepts, summarise, TEST_MARKS, type Random } from "@snow/engine";
 import { InOrder } from "../in-order.ts";
 import { runPool } from "../pool.ts";
 import type { GetProvider } from "../ports.ts";
@@ -27,7 +27,7 @@ export class StudyService {
       if (current && !restart) return current;
       const [outline, questions, attempts] = await Promise.all([this.store.outline(topic), this.store.questions(topic).then(inUse), this.store.attempts(topic)]);
       const plan = mode === "smart" ? planSmartSession({ outline, questions, attempts, random: this.random, mixed: restart, ...(amount ? { count: amount === "all" ? questions.length : amount } : {}) }) : { cycles: 1, steps: planTest(outline, questions, TEST_MARKS, this.random) };
-      if (!plan.steps.length) throw new SlateError("This topic has no questions yet.", "conflict");
+      if (!plan.steps.length) throw new SnowError("This topic has no questions yet.", "conflict");
       if (mode === "smart") {
         // Without its own cards a session is harder but still works, so it never waits for an AI that can't be reached.
         await writeLessons(this.store, this.getProvider, topic, ideasIn(plan.steps, questions), questions).catch(() => undefined);
@@ -61,7 +61,7 @@ export class StudyService {
       const step = stepAt(session, position);
       let attempt: Attempt | undefined;
       if (step.kind === "question") {
-        if (answer === undefined) throw new SlateError("An answer is needed for this step.", "conflict");
+        if (answer === undefined) throw new SnowError("An answer is needed for this step.", "conflict");
         if (markNow) {
           attempt = await this.answer(topic, step.questionId, answer, session.mode);
           session.attemptIds.push(attempt.id);
@@ -77,8 +77,8 @@ export class StudyService {
   async goTo(topic: string, sessionId: string, position: number): Promise<Session> {
     return this.change(topic, sessionId, async (session) => {
       const step = session.steps[position];
-      if (session.mode !== "smart" || !step) throw new SlateError("That step isn't in this session.", "conflict");
-      if (step.kind === "question" && (await this.marksOf(topic, session)).has(step.questionId)) throw new SlateError("That question is already marked.", "conflict");
+      if (session.mode !== "smart" || !step) throw new SnowError("That step isn't in this session.", "conflict");
+      if (step.kind === "question" && (await this.marksOf(topic, session)).has(step.questionId)) throw new SnowError("That question is already marked.", "conflict");
       session.position = position;
       return session;
     });
@@ -87,8 +87,8 @@ export class StudyService {
   /** Keeps what is written on a test paper. Questions can be answered in any order and changed until it is handed in. */
   async saveAnswer(topic: string, sessionId: string, questionId: string, answer: string): Promise<void> {
     await this.change(topic, sessionId, async (session) => {
-      if (session.endsAt && this.now() > Date.parse(session.endsAt) + GRACE_MS) throw new SlateError("Time is up.", "conflict");
-      if (session.mode !== "test" || !questionIds(session).includes(questionId)) throw new SlateError("That question isn't on this paper.", "conflict");
+      if (session.endsAt && this.now() > Date.parse(session.endsAt) + GRACE_MS) throw new SnowError("Time is up.", "conflict");
+      if (session.mode !== "test" || !questionIds(session).includes(questionId)) throw new SnowError("That question isn't on this paper.", "conflict");
       session.answers[questionId] = answer;
     });
   }
@@ -116,7 +116,7 @@ export class StudyService {
 
   async answer(topic: string, questionId: string, answer: string, mode: Mode): Promise<Attempt> {
     const question = (await this.store.questions(topic)).find((q) => q.id === questionId);
-    if (!question) throw new SlateError("That question no longer exists.", "missing");
+    if (!question) throw new SnowError("That question no longer exists.", "missing");
     const marks = await mark(question, answer, this.getProvider);
     const attempt: Attempt = { id: crypto.randomUUID(), questionId, conceptId: question.conceptId, mode, at: new Date(this.now()).toISOString(), answer, ...marks };
     await this.store.addAttempt(topic, attempt);
@@ -138,7 +138,7 @@ export class StudyService {
   private change<T>(topic: string, sessionId: string, work: (session: Session) => Promise<T>): Promise<T> {
     return this.changes.run(sessionId, async () => {
       const session = await this.store.session(topic, sessionId);
-      if (!session || session.finishedAt) throw new SlateError("This session is already finished.", "conflict");
+      if (!session || session.finishedAt) throw new SnowError("This session is already finished.", "conflict");
       try { return await work(session); } finally { await this.store.saveSession(topic, session); }
     });
   }
@@ -147,7 +147,7 @@ export class StudyService {
 /** The step a smart session has reached. An old position is refused, so a double click can't skip a step. */
 function stepAt(session: Session, position: number): Step {
   const step = session.steps[position];
-  if (session.mode !== "smart" || !step || session.position !== position) throw new SlateError("That step is already done.", "conflict");
+  if (session.mode !== "smart" || !step || session.position !== position) throw new SnowError("That step is already done.", "conflict");
   return step;
 }
 

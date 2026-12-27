@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { Amount } from "@slate/shared";
+import type { Amount } from "@snow/shared";
 import { useSettings } from "../../app/settings.tsx";
 import { Choice } from "../../ui/index.tsx";
 

@@ -1,6 +1,6 @@
 import { setTimeout as sleep } from "node:timers/promises";
 import { createRemoteJWKSet, jwtVerify } from "jose";
-import { SlateError } from "@slate/shared";
+import { SnowError } from "@snow/shared";
 import { z } from "zod";
 
 /**
@@ -32,7 +32,7 @@ export async function requestTokens(openAi: OpenAi, fields: Record<string, strin
   const refusal = Refusal.safeParse(reply);
   if (!response.ok && refusal.success) throw new SignInRefused(refusal.data.error);
   const tokens = Tokens.safeParse(reply);
-  if (!response.ok || !tokens.success) throw new SlateError("ChatGPT's sign-in isn't working right now. Try again in a few minutes.", "unavailable");
+  if (!response.ok || !tokens.success) throw new SnowError("ChatGPT's sign-in isn't working right now. Try again in a few minutes.", "unavailable");
   return tokens.data;
 }
 
@@ -62,5 +62,5 @@ const post = (url: string, fields: Record<string, string>) => send(url, { method
 /** Redirects are refused, so a token can't be passed on to another address. */
 async function send(url: string, init?: RequestInit): Promise<Response> {
   try { return await fetch(url, { ...init, redirect: "error", signal: AbortSignal.timeout(20_000) }); }
-  catch { throw new SlateError("Couldn't reach ChatGPT. Check your internet connection and try again.", "unavailable"); }
+  catch { throw new SnowError("Couldn't reach ChatGPT. Check your internet connection and try again.", "unavailable"); }
 }

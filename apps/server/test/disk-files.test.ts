@@ -7,7 +7,7 @@ import { DiskFiles } from "../src/storage/disk-files.ts";
 const windows = process.platform === "win32";
 let folder: string, outside: string, files: DiskFiles;
 beforeEach(async () => {
-  [folder, outside] = await Promise.all([mkdtemp(join(tmpdir(), "slate-data-")), mkdtemp(join(tmpdir(), "slate-outside-"))]);
+  [folder, outside] = await Promise.all([mkdtemp(join(tmpdir(), "snow-data-")), mkdtemp(join(tmpdir(), "snow-outside-"))]);
   files = await DiskFiles.open(folder);
 });
 afterEach(async () => { await Promise.all([folder, outside].map((path) => rm(path, { recursive: true, force: true }))); });

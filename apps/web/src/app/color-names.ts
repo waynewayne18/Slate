@@ -1,4 +1,4 @@
-import type { Colors } from "@slate/shared";
+import type { Colors } from "@snow/shared";
 
 /** What to call the two colours of a pair in a sentence. */
 export function colorNames(colors: Colors): { learned: string; ahead: string } {

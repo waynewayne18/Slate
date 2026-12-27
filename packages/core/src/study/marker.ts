@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { Attempt, Question, WrittenQuestion } from "@slate/shared";
+import type { Attempt, Question, WrittenQuestion } from "@snow/shared";
 import type { GetProvider } from "../ports.ts";
 
 export type Marked = Pick<Attempt, "awarded" | "max" | "points" | "feedback" | "modelAnswer" | "answerIndex">;

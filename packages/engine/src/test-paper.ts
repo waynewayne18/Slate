@@ -1,4 +1,4 @@
-import type { Outline, Question, Step } from "@slate/shared";
+import type { Outline, Question, Step } from "@snow/shared";
 import { shuffle, type Random } from "./random.ts";
 
 /** What a paper aims for. It has fewer when the topic has too few ideas, and more when it has many concepts. */

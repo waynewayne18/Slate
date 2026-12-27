@@ -1,6 +1,6 @@
 import type { z } from "zod";
-import type { AiProvider, AiRequest, TextRequest } from "@slate/core";
-import { SlateError, TUTOR } from "@slate/shared";
+import type { AiProvider, AiRequest, TextRequest } from "@snow/core";
+import { SnowError, TUTOR } from "@snow/shared";
 import { isTrick, patternIn, plan, problemsIn } from "./agent.ts";
 import { mark, type Scheme } from "./marking.ts";
 import type { Idea, Picture, Sample, SampleCategory, SampleConcept, SampleQuestion } from "./sample.ts";
@@ -63,7 +63,7 @@ export class PreviewAi implements AiProvider {
   }
   private outline(material: string) {
     const found = this.categories.filter((c) => material.includes(JSON.stringify(c.source)));
-    if (!found.length) throw new SlateError("The preview has no AI, so it can't prepare new material. In the app, your AI would now turn this into questions, flashcards and notes.", "unavailable");
+    if (!found.length) throw new SnowError("The preview has no AI, so it can't prepare new material. In the app, your AI would now turn this into questions, flashcards and notes.", "unavailable");
     return found.map(({ name, concepts }) => ({ name, concepts: concepts.map((c) => ({ name: c.name, summary: c.summary })) }));
   }
   private async marks(scheme: Scheme) {
@@ -88,7 +88,7 @@ function newIdeas(category: string, concepts: SampleConcept[], prompt: string) {
   if (first.length) return first;
   const named = concepts.filter((x) => request.toLowerCase().includes(x.name.toLowerCase()));
   const spare = pick(named.length ? named : concepts, (x) => (x.spare ?? []).filter((i) => isNew(i) || (sameIdeas && request.includes(i.idea))));
-  if (!spare.length && !sameIdeas) throw new SlateError(`The preview has nothing more on ${named[0]?.name ?? category}. In the app, your AI writes new ones.`, "unavailable");
+  if (!spare.length && !sameIdeas) throw new SnowError(`The preview has nothing more on ${named[0]?.name ?? category}. In the app, your AI writes new ones.`, "unavailable");
   return spare;
 }
 

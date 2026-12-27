@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Card, Outline } from "@slate/shared";
+import type { Card, Outline } from "@snow/shared";
 import { groupCards, inOrder, searchCards } from "../src/features/flashcards/cards.ts";
 
 const concept = (id: string, name = id) => ({ id, name, summary: "" });

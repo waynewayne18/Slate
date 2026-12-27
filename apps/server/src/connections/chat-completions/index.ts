@@ -1,4 +1,4 @@
-import { SlateError, type ConnectionInfo } from "@slate/shared";
+import { SnowError, type ConnectionInfo } from "@snow/shared";
 import { awaitBrowser } from "../browser-reply.ts";
 import type { Connection, Secrets } from "../connection.ts";
 import { SignIns } from "../sign-ins.ts";
@@ -33,9 +33,9 @@ function account(id: string, company: Company, { secrets, fetch = globalThis.fet
     models: async (key: string): Promise<ConnectionInfo["models"]> => (await within(MODELS_WAIT_MS, list.current(api(key, [])))) ?? [],
     async open(model?: string) {
       const key = await secrets.get(id);
-      if (!key) throw new SlateError(`Connect ${company.name} in Settings first.`, "auth");
+      if (!key) throw new SnowError(`Connect ${company.name} in Settings first.`, "auth");
       const pick = model ?? (await list.current(api(key, [])))[0]?.id;
-      if (!pick) throw new SlateError(`${company.name} lists no models that Slate can use. Choose another AI in Settings.`, "missing");
+      if (!pick) throw new SnowError(`${company.name} lists no models that Snow Study can use. Choose another AI in Settings.`, "missing");
       return new ChatCompletions(api(key), pick);
     },
   };
@@ -52,7 +52,7 @@ function keyConnection(id: string, company: Company, options: ChatCompletionsOpt
     },
     async connect(pasted = "") {
       const key = pasted.trim();
-      if (!KEY.test(key)) throw new SlateError(`That isn't a whole API key. Copy one from ${new URL(help.url).host}, then paste it here.`, "invalid");
+      if (!KEY.test(key)) throw new SnowError(`That isn't a whole API key. Copy one from ${new URL(help.url).host}, then paste it here.`, "invalid");
       await own.save(key);
       return {};
     },
@@ -70,7 +70,7 @@ export function openRouterConnection(options: ChatCompletionsOptions): Connectio
       host: "localhost", path: "/callback",
       async finish(reply) {
         const code = reply.get("code");
-        if (!code) throw new SlateError("The sign-in was cancelled, so nothing was connected.", "auth");
+        if (!code) throw new SnowError("The sign-in was cancelled, so nothing was connected.", "auth");
         const response = await fetch(`${api}/auth/keys`, { method: "POST", redirect: "error", headers: { "content-type": "application/json" }, body: JSON.stringify({ code, code_verifier: browser.verifier, code_challenge_method: "S256" }) });
         const { key } = await response.json() as { key?: unknown };
         if (!response.ok || typeof key !== "string") throw new Error("OpenRouter gave no key.");
@@ -78,7 +78,7 @@ export function openRouterConnection(options: ChatCompletionsOptions): Connectio
         await own.save(key);
       },
     });
-    const query = new URLSearchParams({ callback_url: browser.redirect, code_challenge: browser.challenge, code_challenge_method: "S256", state: browser.state, key_label: "Slate" });
+    const query = new URLSearchParams({ callback_url: browser.redirect, code_challenge: browser.challenge, code_challenge_method: "S256", state: browser.state, key_label: "Snow Study" });
     return { url: `${new URL(api).origin}/auth?${query}`, finished: browser.finished, cancel: browser.cancel };
   }, waitMs);
   return {
@@ -96,7 +96,7 @@ export function openRouterConnection(options: ChatCompletionsOptions): Connectio
       await signIns.stop();
       const had = await own.key();
       await own.forget();
-      signIns.note = had && "Signed out on this computer. To take back the permission as well, delete Slate's key at openrouter.ai/settings/keys.";
+      signIns.note = had && "Signed out on this computer. To take back the permission as well, delete Snow Study's key at openrouter.ai/settings/keys.";
     },
     open: own.open,
     close: () => signIns.stop(),

@@ -1,10 +1,10 @@
-# Slate
+# Snow Study
 
-Slate turns your lecture notes into flashcards, exam questions, revision notes and practice tests. It marks your answers against a real mark scheme, remembers what you find hard, and brings it back until you know it.
+Snow Study turns your lecture notes into flashcards, exam questions, revision notes and practice tests. It marks your answers against a real mark scheme, remembers what you find hard, and brings it back until you know it.
 
 It runs on your own computer, with an AI you already have: ChatGPT, GitHub Copilot, or an account with a company such as Anthropic, Google or Moonshot AI.
 
-![Slate's first page. A box takes pasted notes and dropped files. Below it are a folder and five topics, each with a pixel creature that turns from blue to pink as the topic is learned.](docs/images/home.png)
+![Snow Study's first page. A box takes pasted notes and dropped files. Below it are a folder and five topics, each with a pixel creature that turns from blue to pink as the topic is learned.](docs/images/home.png)
 
 | A written answer and its marks | Notes, with Perry the tutor beside them |
 |---|---|
@@ -14,38 +14,40 @@ The pictures show sample topics.
 
 ## What it does
 
-- **Topics.** Paste your notes or drop in PDFs, Word files, slides, pictures and code. They stay in the topic, and open inside Slate to read and search. Each topic keeps its own material, questions, marks and chat. Say what a topic is for, such as final year coursework, and your AI goes by that. If you don't and it can't tell, it asks you once, and you can skip that. Put topics in folders to keep a year or a module together.
-- **Smart questions.** Flashcards that teach what the next questions ask, the questions, then some from earlier cycles. The revision notes open over any question. You choose how many questions a session has. Slate picks them from the topic's saved questions, starting with those you haven't had. Close Slate at any point and it carries on from the same step.
+- **Topics.** Paste your notes or drop in PDFs, Word files, slides, pictures and code. They stay in the topic, and open inside Snow Study to read and search. Each topic keeps its own material, questions, marks and chat. Say what a topic is for, such as final year coursework, and your AI goes by that. If you don't and it can't tell, it asks you once, and you can skip that. Put topics in folders to keep a year or a module together.
+- **Smart questions.** Flashcards that teach what the next questions ask, the questions, then some from earlier cycles. The revision notes open over any question. You choose how many questions a session has. Snow Study picks them from the topic's saved questions, starting with those you haven't had. Close Snow Study at any point and it carries on from the same step.
 - **Quickfire.** Endless questions on what you've covered or on the whole topic, each marked at once. What you struggle with comes up more often.
-- **Flashcards.** Turn them, search them, or download them for Anki, Quizlet or Excel. Press Add flashcards or Add questions whenever you want more, on the whole topic or one part of it. Slate tells you first that this uses more tokens.
+- **Flashcards.** Turn them, search them, or download them for Anki, Quizlet or Excel. Press Add flashcards or Add questions whenever you want more, on the whole topic or one part of it. Snow Study tells you first that this uses more tokens.
 - **A bar on the right.** Move the mouse to the right edge in any of these tabs, or in a test, to go straight to any question or card. Press Refresh there to start again in a new order, with new ones included. Lock the bar to keep it open.
-- **Revise.** The whole topic explained in plain words, to read in Slate or download as a PDF. Anything that isn't from your own material is labelled, with a link to its source where there is one. Perry, the tutor beside the notes, explains things and writes more questions and flashcards if you ask.
+- **Revise.** The whole topic explained in plain words, to read in Snow Study or download as a PDF. Anything that isn't from your own material is labelled, with a link to its source where there is one. Perry, the tutor beside the notes, explains things and writes more questions and flashcards if you ask.
 - **Test.** A university-style paper on the whole topic. The timer is optional.
 - **Timer.** Set 30 minutes, an hour or any length, or use the stopwatch. A small clock stays at the top right of every page, and the time you study is kept with the topic. The stopwatch pauses when you've been away for five minutes, unless you turn that off.
 - **Progress.** What you've covered, your marks, and what to work on first.
-- **slate.md.** A page of instructions for your AI, such as your course or how detailed you want the questions. Press Customise your agent directly to change what a topic already has, such as every question in more detail. Slate checks both against [its guidelines](packages/shared/src/guidelines.ts).
-- **An agent that adapts.** Give questions, flashcards and notes a thumbs up or down. Your AI goes by that when it writes more, and suggests lines for slate.md. It can also read new questions a second time and repair the weak ones, which uses more tokens. You can turn each of these on or off in Settings.
+- **snow.md.** A page of instructions for your AI, such as your course or how detailed you want the questions. Press Customise your agent directly to change what a topic already has, such as every question in more detail. Snow Study checks both against [its guidelines](packages/shared/src/guidelines.ts).
+- **An agent that adapts.** Give questions, flashcards and notes a thumbs up or down. Your AI goes by that when it writes more, and suggests lines for snow.md. It can also read new questions a second time and repair the weak ones, which uses more tokens. You can turn each of these on or off in Settings.
 - **Minigames.** Pong, Snake and a dinosaur run, in the colours you chose. You can play for 10 minutes a day, and 5 more for every half hour of studying with the timer.
 
 ## Get it
 
-1. Download the zip for your computer from [Releases](https://github.com/waynewayne18/Slate/releases). If there isn't one yet, [run Slate from its code](#run-it-from-the-code).
+1. Download the zip for your computer from [Releases](https://github.com/waynewayne18/Slate/releases). If there isn't one yet, [run Snow Study from its code](#run-it-from-the-code).
 
    | Computer | Zip |
    |---|---|
-   | Mac with an Apple chip (M1 or later) | `Slate-…-mac-arm64.zip` |
-   | Mac with an Intel chip | `Slate-…-mac-x64.zip` |
-   | Windows 10 or later | `Slate-…-windows-x64.zip` |
-   | Linux | `Slate-…-linux-x64.zip` |
+   | Mac with an Apple chip (M1 or later) | `Snow-Study-…-mac-arm64.zip` |
+   | Mac with an Intel chip | `Snow-Study-…-mac-x64.zip` |
+   | Windows 10 or later | `Snow-Study-…-windows-x64.zip` |
+   | Linux | `Snow-Study-…-linux-x64.zip` |
 
-2. Unzip it and open Slate. There is nothing else to install. Your computer warns you the first time, because Slate has no paid certificate from Apple or Microsoft. `README.txt` in the zip says what to press.
+2. Unzip it and open Snow Study. There is nothing else to install. Your computer warns you the first time, because Snow Study has no paid certificate from Apple or Microsoft. `README.txt` in the zip says what to press.
 3. Choose your AI in Settings.
 
-To tell a friend about Slate, press Share on the first page. It gives you the link to the downloads.
+To tell a friend about Snow Study, press Share on the first page. It gives you the link to the downloads.
 
 To get a new version later, press Look now under Updates in Settings. Put the new app where the old one is. Your topics are kept in another folder, so they stay.
 
-A copy from the Microsoft Store, where it is called Slate Study, updates by itself. The first time it opens, it copies the topics of a zip you used before. Uninstalling it deletes its data folder, so copy that first if you want to keep your work.
+Snow Study was called Slate up to version 1.7.1. It finds the topics you made then by itself, and you can delete the old app.
+
+A copy from the Microsoft Store updates by itself. The first time it opens, it copies the topics of a zip you used before. Uninstalling it deletes its data folder, so copy that first if you want to keep your work.
 
 ## Choose an AI
 
@@ -60,23 +62,23 @@ A copy from the Microsoft Store, where it is called Slate Study, updates by itse
 | OpenAI, with an API key | A key from the [OpenAI platform](https://platform.openai.com/api-keys). | You pay OpenAI for what you use. |
 | DeepSeek, with an API key | A key from the [DeepSeek platform](https://platform.deepseek.com/api_keys). | You pay DeepSeek for what you use. |
 
-The notes get linked facts from the web with ChatGPT and Claude only. Slate can't search the web with the others.
+The notes get linked facts from the web with ChatGPT and Claude only. Snow Study can't search the web with the others.
 
 A Gemini plan such as AI Pro doesn't work, because Google [doesn't let other apps use it](https://github.com/google-gemini/gemini-cli/blob/main/docs/resources/faq.md). A Kimi membership covers only Kimi's own apps and coding tools.
 
-The downloads don't offer a Claude plan. Slate can use the Claude Code that is signed in on your computer, but Anthropic hasn't confirmed that an app shared with others may do that. It is there for a copy you run or build for yourself, [as shown below](#run-it-from-the-code).
+The downloads don't offer a Claude plan. Snow Study can use the Claude Code that is signed in on your computer, but Anthropic hasn't confirmed that an app shared with others may do that. It is there for a copy you run or build for yourself, [as shown below](#run-it-from-the-code).
 
-Slate isn't made or endorsed by any of these companies.
+Snow Study isn't made or endorsed by any of these companies.
 
 ## Where your work goes
 
-Everything Slate makes stays in one folder on your computer. In the app, choose File, then Open Slate's data folder. Copy the folder to back it up.
+Everything Snow Study makes stays in one folder on your computer. In the app, choose File, then Open Snow Study's data folder. Copy the folder to back it up.
 
 ```
 topics/<topic>/                                 material, flashcards, notes, sessions, answers, study time and chat
 questions/<topic>/<category>/<concept>.json     the question bank
 folders.json                                    the names of your folders
-slate.md, slate-md.json, feedback.json          your instructions for the AI, and your ratings
+snow.md, snow-md.json, feedback.json            your instructions for the AI, and your ratings
 perry.json                                      when you last read notes or flashcards
 settings.json
 secrets.json, copilot/                          your keys and sign-ins: never share these
@@ -85,12 +87,12 @@ trash/                                          topics you deleted, until you re
 
 Only two things leave your computer by themselves:
 
-- Your material, your answers, your slate.md, some of your ratings and what you ask Perry go to the AI you chose, under that company's terms.
+- Your material, your answers, your snow.md, some of your ratings and what you ask Perry go to the AI you chose, under that company's terms.
 - When a question needs a photo, a short search phrase goes to Wikimedia Commons, and the photo comes from there.
 
-Slate can also ask GitHub for the number of its newest version. It does that when you press Look now in Settings, or each time it opens if you turn that on there.
+Snow Study can also ask GitHub for the number of its newest version. It does that when you press Look now in Settings, or each time it opens if you turn that on there.
 
-Slate has no accounts, no server of its own and no tracking. [PRIVACY.md](PRIVACY.md) has the details.
+Snow Study has no accounts, no server of its own and no tracking. [PRIVACY.md](PRIVACY.md) has the details.
 
 ## Good to know
 
@@ -98,7 +100,7 @@ Slate has no accounts, no server of its own and no tracking. [PRIVACY.md](PRIVAC
 - If an AI writes something harmful or offensive, press Report it. It is under Perry's replies, under a thumbs down, and in Settings. It opens a form on GitHub that anyone can read.
 - A scanned PDF has no text in it. Add its pages as pictures instead.
 - A file can be up to 50 MB.
-- The PDF of your notes can't show Chinese, Japanese, Korean and some other scripts. It puts a box there and says so. Slate itself shows them.
+- The PDF of your notes can't show Chinese, Japanese, Korean and some other scripts. It puts a box there and says so. Snow Study itself shows them.
 
 ## Run it from the code
 
@@ -111,17 +113,17 @@ npm install
 npm start          # then open http://127.0.0.1:4310
 ```
 
-To use your own Claude plan, install [Claude Code](https://code.claude.com/docs/en/setup), sign in to it, and start Slate with `SLATE_CLAUDE_CODE=1`. Then choose Claude Code in Settings.
+To use your own Claude plan, install [Claude Code](https://code.claude.com/docs/en/setup), sign in to it, and start Snow Study with `SNOW_CLAUDE_CODE=1`. Then choose Claude Code in Settings.
 
 ```sh
-SLATE_CLAUDE_CODE=1 npm start                               # Mac and Linux
-$env:SLATE_CLAUDE_CODE = "1"; npm start                     # Windows PowerShell
-npm run package -w @slate/desktop -- --claude-code          # or make an app of it, for yourself only
+SNOW_CLAUDE_CODE=1 npm start                               # Mac and Linux
+$env:SNOW_CLAUDE_CODE = "1"; npm start                     # Windows PowerShell
+npm run package -w @snow/desktop -- --claude-code          # or make an app of it, for yourself only
 ```
 
-`PORT` changes the address. `SLATE_DATA` changes the folder for your work, which is otherwise `data/` in this one. Git ignores it.
+`PORT` changes the address. `SNOW_DATA` changes the folder for your work, which is otherwise `data/` in this one. Git ignores it.
 
-If other people are logged in to the same computer, use the app instead. With `npm start` they can open Slate's address too.
+If other people are logged in to the same computer, use the app instead. With `npm start` they can open Snow Study's address too.
 
 ## How the code is organised
 
@@ -168,22 +170,22 @@ The reasons behind the main choices are in [docs/adr](docs/adr).
 
 ```sh
 npm run dev                          # server and screens, at http://127.0.0.1:4311
-npm run dev -w @slate/preview        # every screen without an AI, at http://127.0.0.1:4400
-npm run start -w @slate/desktop      # the app, straight from the code
+npm run dev -w @snow/preview        # every screen without an AI, at http://127.0.0.1:4400
+npm run start -w @snow/desktop      # the app, straight from the code
 npm run check                        # types, lint and tests: GitHub runs these on Linux, Mac and Windows
-npm run try-ai -w @slate/server      # a short topic made and marked with your own Claude Code
+npm run try-ai -w @snow/server      # a short topic made and marked with your own Claude Code
 ```
 
 To make a zip for the computer you're on, and to open it and check that it works:
 
 ```sh
-npm run package -w @slate/desktop
-npm run check-start -w @slate/desktop
+npm run package -w @snow/desktop
+npm run check-start -w @snow/desktop
 ```
 
 To release a version, set its number in `apps/desktop/package.json`, then run the Downloads workflow on GitHub. It makes all the zips, opens each on its own kind of computer, and puts them in a draft release that only maintainers see. Publish the draft when you're happy with it.
 
-For the Microsoft Store, run the Microsoft Store workflow. It makes the package, installs it on a Windows computer, checks it, and puts it in a draft release of its own. Upload that file in Partner Center, and leave the draft as it is. The names the Store knows Slate by are in `apps/desktop/src/store.ts`.
+For the Microsoft Store, run the Microsoft Store workflow. It makes the package, installs it on a Windows computer, checks it, and puts it in a draft release of its own. Upload that file in Partner Center, and leave the draft as it is. The names the Store knows Snow Study by are in `apps/desktop/src/store.ts`.
 
 ## Licence
 

@@ -1,4 +1,4 @@
-import { SlateError } from "@slate/shared";
+import { SnowError } from "@snow/shared";
 
 export type SaveState = "saved" | "saving" | "retrying";
 /** After the last key. */
@@ -62,4 +62,4 @@ export class Saver {
 }
 
 /** Trying again can't help: the time is up, or the paper has been handed in or deleted. */
-const isRefusal = (error: unknown) => error instanceof SlateError && (error.kind === "conflict" || error.kind === "missing");
+const isRefusal = (error: unknown) => error instanceof SnowError && (error.kind === "conflict" || error.kind === "missing");

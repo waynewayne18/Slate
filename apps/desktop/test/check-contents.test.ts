@@ -7,15 +7,15 @@ import { checkContents } from "../scripts/check-contents.ts";
 import { repository } from "../scripts/paths.ts";
 
 let root: string;
-beforeEach(async () => { root = await mkdtemp(join(tmpdir(), "slate-contents-")); });
+beforeEach(async () => { root = await mkdtemp(join(tmpdir(), "snow-contents-")); });
 afterEach(async () => { vi.unstubAllEnvs(); await rm(root, { recursive: true }); });
 
 /** Makes a small app like the packaged one and checks it. `inside` goes into app.asar, `beside` next to it. */
 async function check({ inside = {}, beside = {}, claudeCode = false }: { inside?: Record<string, string>; beside?: Record<string, string>; claudeCode?: boolean }): Promise<void> {
-  const app = join(root, "app"), folder = join(root, "Slate");
+  const app = join(root, "app"), folder = join(root, "Snow Study");
   const write = async (path: string, text: string) => { await mkdir(dirname(path), { recursive: true }); await writeFile(path, text); };
   for (const [name, text] of Object.entries({ "main.js": "start()", "server-process.js": "serve()", ...inside })) await write(join(app, name), text);
-  for (const [name, text] of Object.entries({ "README.txt": "Slate", ...beside })) await write(join(folder, name), text);
+  for (const [name, text] of Object.entries({ "README.txt": "Snow Study", ...beside })) await write(join(folder, name), text);
   await mkdir(join(folder, "resources"), { recursive: true });
   await createPackage(app, join(folder, "resources/app.asar"));
   await checkContents(folder, claudeCode);

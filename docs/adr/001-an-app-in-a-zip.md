@@ -6,7 +6,7 @@
 
 ## Context
 
-Slate began as one student's tool, and other people should be able to use it. The wish was an app that is downloaded as a zip, "with no compromises". These things pull on the choice:
+Snow Study began as one student's tool, and other people should be able to use it. The wish was an app that is downloaded as a zip, "with no compromises". These things pull on the choice:
 
 - People should be able to use the AI plan they already pay for (see [ADR-002](002-everyone-brings-their-own-ai.md)).
 - Lecture notes are private, and often belong to a university.
@@ -15,7 +15,7 @@ Slate began as one student's tool, and other people should be able to use it. Th
 
 ## Decision
 
-Everything runs on the student's own computer. The desktop app is made with Electron and holds two programs: a window with the screens, and Slate's server in a process of its own, so that reading a long PDF never freezes the window. `npm start` runs the same server without the window, for people who work on the code.
+Everything runs on the student's own computer. The desktop app is made with Electron and holds two programs: a window with the screens, and Snow Study's server in a process of its own, so that reading a long PDF never freezes the window. `npm start` runs the same server without the window, for people who work on the code.
 
 GitHub makes a zip for each kind of computer and opens each one there before it can become a download. The zips have no paid certificate at first.
 

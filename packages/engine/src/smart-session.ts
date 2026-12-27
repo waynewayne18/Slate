@@ -1,4 +1,4 @@
-import type { Attempt, Card, Outline, Question, Step } from "@slate/shared";
+import type { Attempt, Card, Outline, Question, Step } from "@snow/shared";
 import { masteryByConcept, masteryOf } from "./mastery.ts";
 import { shuffle, type Random } from "./random.ts";
 

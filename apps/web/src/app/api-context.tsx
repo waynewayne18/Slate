@@ -1,5 +1,5 @@
 import { createContext, use, type ReactNode } from "react";
-import type { Api } from "@slate/shared";
+import type { Api } from "@snow/shared";
 
 const Context = createContext<Api | null>(null);
 export const ApiProvider = ({ api, children }: { api: Api; children: ReactNode }) => <Context value={api}>{children}</Context>;

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { TopicDetail } from "@slate/shared";
+import type { TopicDetail } from "@snow/shared";
 import { useApi } from "../../app/api-context.tsx";
 import { useLoad } from "../../app/use-load.ts";
 import { useRewrites } from "../../app/use-rewrites.ts";

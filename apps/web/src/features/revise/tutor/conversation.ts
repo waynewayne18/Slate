@@ -1,4 +1,4 @@
-import type { Api, ChatMessage } from "@slate/shared";
+import type { Api, ChatMessage } from "@snow/shared";
 import { problemOf, type Problem } from "../../../ui/question/problem.tsx";
 import { splitQuote } from "./quote.ts";
 

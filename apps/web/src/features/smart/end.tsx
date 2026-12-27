@@ -1,4 +1,4 @@
-import type { Attempt, OpenQuestion, TopicDetail } from "@slate/shared";
+import type { Attempt, OpenQuestion, TopicDetail } from "@snow/shared";
 import { Link } from "../../app/router.tsx";
 import { useAction } from "../../app/use-load.ts";
 import { Button, Creature, Page } from "../../ui/index.tsx";

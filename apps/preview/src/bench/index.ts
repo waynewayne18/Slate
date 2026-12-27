@@ -1,4 +1,4 @@
-import type { Api } from "@slate/shared";
+import type { Api } from "@snow/shared";
 import { drawing } from "../sample.ts";
 import { createPreview, type Contents } from "../preview.ts";
 import { previewConnections } from "../connections.ts";
@@ -10,7 +10,7 @@ const photo = `data:image/svg+xml,${encodeURIComponent(drawing(1600, 900, "", ["
 const findImage = async () => ({ url: photo, credit: "A. Photographer with a long name, CC BY-SA 4.0, via Wikimedia Commons", creditUrl: "https://example.org/photo" });
 
 /**
- * A test bench for Slate's screens, on the preview's dev server only. The part of the address before the # picks what it shows:
+ * A test bench for Snow Study's screens, on the preview's dev server only. The part of the address before the # picks what it shows:
  * ?topics=0, 1, 40 or hard, and ?ai=none, ready or slow. Typing "fail" as an answer or in the chat makes the AI fail.
  */
 export async function openBench(contents: Contents, address: URLSearchParams): Promise<Api> {
@@ -27,7 +27,7 @@ export async function openBench(contents: Contents, address: URLSearchParams): P
     const { id } = (await api.topics()).find((t) => t.name === "Hard cases for questions")!;
     await api.finishSession(id, (await api.startSession(id, "test")).id);
     await api.createTopic("Empty topic");
-    await api.addText((await api.createTopic("Not prepared yet")).id, "Some notes that nobody has asked Slate to prepare.", "Notes.txt");
+    await api.addText((await api.createTopic("Not prepared yet")).id, "Some notes that nobody has asked Snow Study to prepare.", "Notes.txt");
   }
   if (ai === "none" || ai === "ready") await api.saveSettings({ connection: ai === "ready" ? "chatgpt" : "" });
   return api;
