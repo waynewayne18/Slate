@@ -31,6 +31,13 @@ export interface Run {
   onBegun?: () => void;
 }
 
+/**
+ * Remembering for five minutes costs less than for the hour that a plan gets otherwise, and is enough for requests that follow each other.
+ * Without the second one, Claude Code has a small model read each request to think of a title for it.
+ * https://code.claude.com/docs/en/prompt-caching and https://code.claude.com/docs/en/env-vars
+ */
+const THRIFTY = { FORCE_PROMPT_CACHING_5M: "1", CLAUDE_CODE_DISABLE_TERMINAL_TITLE: "1" };
+
 /** Asks Claude Code one thing. It gets an empty folder to work in, and the study material goes in through its standard input. */
 export async function runClaude({ program, args, system, content, stop, onText, onBegun }: Run): Promise<Result> {
   const cwd = await mkdtemp(join(tmpdir(), "snow-"));
@@ -38,7 +45,7 @@ export async function runClaude({ program, args, system, content, stop, onText, 
     // In a file, because every program on the computer can read another one's arguments.
     await writeFile(join(cwd, "system.txt"), system);
     const child = spawn(program, [...always, "--system-prompt-file", "system.txt", ...args], {
-      cwd, env: environment(), signal: stop, timeout: LONGEST, killSignal: "SIGKILL", windowsHide: true, stdio: ["pipe", "pipe", "pipe"],
+      cwd, env: { ...environment(), ...THRIFTY }, signal: stop, timeout: LONGEST, killSignal: "SIGKILL", windowsHide: true, stdio: ["pipe", "pipe", "pipe"],
     });
     let result: Result | undefined, complaint = "";
     const read = async () => {

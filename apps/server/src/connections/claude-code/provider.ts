@@ -14,12 +14,20 @@ export interface ClaudeCodeOptions {
 }
 
 const GB = 1024 ** 3;
+/**
+ * How long Claude may remember the material, in the order to try. Claude Code sets marks of its own around ours and Claude refuses a mark that outlasts an earlier one,
+ * so it has to be the one Claude Code uses. That is five minutes, because `run.ts` asks for it, but older versions use an hour with a plan. Claude allows four marks, so there may be no room for ours at all.
+ */
+const LIFETIMES = ["5m", "1h", undefined] as const;
+type Lifetime = (typeof LIFETIMES)[number];
 
 /** Every request starts the program afresh with no tools, or with web search alone. */
 export class ClaudeCode implements AiProvider {
   /** Each one takes 100 to 200 MB, so a computer with 8 GB of memory runs four and one with 16 GB runs eight. */
   readonly atOnce = Math.max(2, Math.min(8, Math.floor(totalmem() / (2 * GB))));
   private readonly headStart = new HeadStart();
+  /** The first one that hasn't been refused. */
+  private lifetime: Lifetime = LIFETIMES[0];
   constructor(private readonly options: ClaudeCodeOptions) {}
 
   async generate<T extends z.ZodType>({ schema, ...request }: AiRequest & { schema: T }): Promise<z.infer<T>> {
@@ -39,20 +47,22 @@ export class ClaudeCode implements AiProvider {
   }
 
   private async askNow(request: TextRequest, args: string[], begun: () => void): Promise<Result> {
-    // Claude allows four caching marks in a request. Claude Code sets three itself, and more once a search or a correction adds turns.
-    let result = await this.run(request, args, !request.web, begun);
-    if (result.api_error_status === 400 && !request.web) result = await this.run(request, args, false, begun);
-    if (result.is_error) throw explain(result);
-    return result;
+    for (;;) {
+      // A search adds turns, and Claude Code marks those too.
+      const lifetime = request.web || !request.material ? undefined : this.lifetime, result = await this.run(request, args, lifetime, begun);
+      if (!result.is_error) return result;
+      if (result.api_error_status !== 400 || !lifetime) throw explain(result);
+      this.lifetime = LIFETIMES[LIFETIMES.indexOf(lifetime) + 1];
+    }
   }
 
-  private run({ system, material, prompt, effort = "medium", images = [], onText }: TextRequest, args: string[], mark: boolean, onBegun: () => void): Promise<Result> {
+  private run({ system, material, prompt, effort = "medium", images = [], onText }: TextRequest, args: string[], lifetime: Lifetime, onBegun: () => void): Promise<Result> {
     const { program, model, stop, running } = this.options;
     const reply = runClaude({
       program, system, stop, onBegun, args: ["--model", model, "--effort", effort, ...args], ...(onText ? { onText } : {}),
       content: [
         // The mark lets the next request reuse the material, instead of spending the plan on reading it again.
-        ...(material ? [{ type: "text", text: material, ...(mark ? { cache_control: { type: "ephemeral" } } : {}) }] : []),
+        ...(material ? [{ type: "text", text: material, ...(lifetime ? { cache_control: { type: "ephemeral", ttl: lifetime } } : {}) }] : []),
         ...images.map(({ mediaType, data }) => ({ type: "image", source: { type: "base64", media_type: mediaType, data: Buffer.from(data).toString("base64") } })),
         { type: "text", text: prompt },
       ],
