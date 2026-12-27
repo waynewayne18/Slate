@@ -13,7 +13,7 @@ import { startSignIn } from "./sign-in.ts";
 const Models = z.object({ models: z.array(z.object({ slug: z.string(), display_name: z.string(), visibility: z.string() })) })
   .transform(({ models }) => models.filter((m) => m.visibility === "list").map((m) => ({ id: m.slug, name: m.display_name })));
 const MODELS_LAST_MS = 10 * 60_000;
-/** Settings asks for `info` often, so a slow answer about models mustn't hold it up. */
+/** The app asks for `info` often, so a slow answer about models mustn't hold it up. */
 const MODELS_WAIT_MS = 3_000;
 
 export interface ChatGptOptions {
@@ -78,7 +78,7 @@ export function chatGptConnection({ secrets, openAi = OPENAI, waitMs = 10 * 60_0
     open: async (model) => {
       if (!(await account.saved())?.tokens) throw signInAgain();
       const id = model ?? (await currentModels())[0]?.id;
-      if (!id) throw new SnowError("ChatGPT didn't list any models for your plan. Try again or choose another AI in Settings.", "unavailable");
+      if (!id) throw new SnowError("ChatGPT didn't list any models for your plan. Try again or choose another AI on the Your AI page.", "unavailable");
       return new ChatGptProvider(api, id);
     },
     close: () => signIns.stop(),

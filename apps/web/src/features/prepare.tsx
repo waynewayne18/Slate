@@ -14,14 +14,14 @@ export const isWaiting = ({ sources, outline }: TopicDetail) => sources.some((s)
 export function usePrepare({ topic, reload }: TabProps): { why: string; actions: ReactNode; /** No AI is connected. */ missing: boolean } {
   const api = useApi(), { ai, missing } = useAi();
   const start = useAction(async () => { await api.build(topic.id); reload(); });
-  const settings: Place = { screen: "topic", topic: topic.id, tab: "settings" };
-  if (missing) return { missing, why: "Snow Study needs an AI to turn this material into questions.", actions: <Link className="btn primary" to={settings}>Connect an AI</Link> };
+  const yourAi: Place = { screen: "topic", topic: topic.id, tab: "ai" };
+  if (missing) return { missing, why: "Snow Study needs an AI to turn this material into questions.", actions: <Link className="btn primary" to={yourAi}>Connect an AI</Link> };
 
   const { state, error, kind } = topic.build, failed = state === "failed";
   const why = start.error ?? (failed ? error : undefined) ?? "This material hasn't been turned into questions yet.";
   const reason = start.problem ? start.problem.kind : failed ? kind : undefined;
   // Trying again can't work until these are put right.
-  const first = reason === "auth" ? <Link className="btn primary" to={settings}>Open Settings</Link>
+  const first = reason === "auth" ? <Link className="btn primary" to={yourAi}>Open Your AI</Link>
     : reason === "limit" && ai?.plan ? <a className="btn primary" href={ai.plan.usageUrl} target="_blank" rel="noreferrer">Manage usage</a> : undefined;
   return { missing, why, actions: <>{first}<Button look={first ? undefined : "primary"} aria-disabled={start.busy} onClick={start.run}>{failed ? "Carry on" : "Prepare it"}</Button></> };
 }

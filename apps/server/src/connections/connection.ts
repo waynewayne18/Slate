@@ -4,7 +4,7 @@ import type { AiProvider } from "@snow/core";
 /** One way of reaching an AI. To add one, write a file here that returns this and list it in `index.ts`. */
 export interface Connection {
   readonly id: string;
-  /** Called whenever Settings is open, so it must be quick and must not throw. */
+  /** Called whenever the page of AIs is open, so it must be quick and must not throw. */
   info(): Promise<ConnectionInfo>;
   /** Saves a key, or starts a sign-in and returns the page to open. */
   connect(key?: string): Promise<{ url?: string }>;

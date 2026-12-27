@@ -39,7 +39,7 @@ export function claudeApiConnection({ secrets, fetch }: ClaudeApiOptions): Conne
     disconnect: () => secrets.set(id, undefined),
     async open(model) {
       const key = await secrets.get(id);
-      if (!key) throw new SnowError("Add your Claude API key in Settings first.", "auth");
+      if (!key) throw new SnowError("Add your Claude API key on the Your AI page first.", "auth");
       // A model saved by an older version of Snow Study may be gone.
       return new ClaudeApi(client(key), (models.find((m) => m.id === model) ?? models[0]!).id);
     },

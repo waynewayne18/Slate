@@ -2,13 +2,14 @@ import { useRef } from "react";
 import { flushSync } from "react-dom";
 import type { BuildStatus, Folder, TopicSummary } from "@snow/shared";
 import { isWaiting, usePrepare } from "../features/prepare.tsx";
-import { Settings } from "../features/settings/settings.tsx";
+import { pages } from "../features/pages.ts";
 import { tabs, type TabProps } from "../features/tabs.ts";
 import { Await, Blocks, Icon, Notice } from "../ui/index.tsx";
 import { useApi } from "./api-context.tsx";
 import { Corner } from "./clock/corner.tsx";
 import { ErrorBoundary } from "./error-boundary.tsx";
 import { RatingsProvider } from "./ratings.tsx";
+import { PAGES } from "./router.tsx";
 import { Sidebar, TopicCreature } from "./sidebar.tsx";
 import { useSettings } from "./settings.tsx";
 import { useEdge } from "./use-edge.ts";
@@ -21,7 +22,7 @@ import "./shell.css";
 const POLL_MS = 2500;
 const NONE: [TopicSummary[], Folder[]] = [[], []];
 
-/** One topic: the sidebar, how far its preparation has got, and the tab that is open. Settings opens here too, so the sidebar stays. */
+/** One topic: the sidebar, how far its preparation has got, and the tab that is open. The pages that aren't about one topic open here too, so the sidebar stays. */
 export function Workspace({ topic, tab: tabId }: { topic: string; tab: string }) {
   const api = useApi(), { settings } = useSettings();
   const edge = useEdge();
@@ -31,9 +32,9 @@ export function Workspace({ topic, tab: tabId }: { topic: string; tab: string })
   const [topics, folders] = useLoad(() => Promise.all([api.topics(), api.folders()]), "topics", `${topic}/${tabId}/${detail?.name}/${detail?.folder}/${detail?.build.state}`).data ?? NONE;
   const running = detail?.build.state === "running";
   useRepeat(load.reload, POLL_MS, running);
-  const inSettings = tabId === "settings", tab = tabs.find((t) => t.id === tabId) ?? tabs[0]!;
-  useReading(!inSettings && Boolean(tab.reading), topic);
-  useTitle(inSettings ? "Settings" : tab.label, detail?.name);
+  const page = pages.find((p) => p.id === tabId), tab = tabs.find((t) => t.id === tabId) ?? tabs[0]!, { id: open, label } = page ?? tab;
+  useReading(!page && Boolean(tab.reading), topic);
+  useTitle(label, detail?.name);
 
   const openByHand = () => {
     flushSync(() => edge.change(true));
@@ -42,7 +43,7 @@ export function Workspace({ topic, tab: tabId }: { topic: string; tab: string })
   const choose = () => { edge.change(false); main.current?.focus(); };
   const progress = running && <Underway build={detail.build} />;
   return <div className={settings.sidebarLocked ? "workspace locked" : "workspace"}>
-    <Sidebar topic={topic} tab={inSettings ? tabId : tab.id} topics={topics} folders={folders} edge={edge} opener={opener} onChoose={choose}>{progress}</Sidebar>
+    <Sidebar topic={topic} tab={open} topics={topics} folders={folders} edge={edge} opener={opener} onChoose={choose}>{progress}</Sidebar>
     <main ref={main} tabIndex={-1}>
       <div className="topbar">
         <button ref={opener} className="topbar-menu" aria-label={`${detail?.name ?? ""} Open the sidebar`} aria-expanded={edge.open} aria-controls="sidebar" onClick={openByHand}><Icon name="menu" />{detail && <><TopicCreature topic={topics.find((t) => t.id === topic)} size={32} /><strong><bdi>{detail.name}</bdi></strong></>}</button>
@@ -50,8 +51,8 @@ export function Workspace({ topic, tab: tabId }: { topic: string; tab: string })
         <Corner />
       </div>
       <Await load={load}>{(data) => <>
-        <Unprepared topic={data} reload={load.reload} on={inSettings ? tabId : tab.id} />
-        <RatingsProvider topic={topic}><ErrorBoundary key={`${topic}/${tabId}`}>{inSettings ? <Settings /> : <tab.Screen topic={data} reload={load.reload} />}</ErrorBoundary></RatingsProvider>
+        <Unprepared topic={data} reload={load.reload} on={open} />
+        <RatingsProvider topic={topic}><ErrorBoundary key={`${topic}/${tabId}`}>{page ? <page.Screen /> : <tab.Screen topic={data} reload={load.reload} />}</ErrorBoundary></RatingsProvider>
       </>}</Await>
     </main>
   </div>;
@@ -62,12 +63,12 @@ const Underway = ({ build: { step, done, total, secondsLeft } }: { build: BuildS
 
 /** Offers to prepare what isn't yet. When nothing is, the tab says so in its middle (see `NotReady`), except on the pages that work without any. */
 function Unprepared({ on, ...props }: TabProps & { on: string }) {
-  const { build, outline } = props.topic, works = ["material", "timer", "snow-md", "games", "settings"].includes(on);
+  const { build, outline } = props.topic, works = ["material", "timer", "snow-md", "games", ...PAGES].includes(on);
   if (build.state !== "failed" && (build.state === "running" || !isWaiting(props.topic))) return null;
   return (works || outline.categories.length > 0) && <Strip {...props} on={on} />;
 }
 function Strip({ on, ...props }: TabProps & { on: string }) {
   const { why, actions, missing } = usePrepare(props);
-  // Settings is where an AI gets connected, so there it only shows once that is done.
-  return !(missing && on === "settings") && <div className="strip"><Notice><div className="row"><span className="grow">{why}</span>{actions}</div></Notice></div>;
+  // Where an AI gets connected it only shows once that is done.
+  return !(missing && on === "ai") && <div className="strip"><Notice><div className="row"><span className="grow">{why}</span>{actions}</div></Notice></div>;
 }

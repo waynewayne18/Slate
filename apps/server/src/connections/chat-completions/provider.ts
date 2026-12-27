@@ -15,7 +15,7 @@ export class ChatCompletions implements AiProvider {
 
   async text({ system, material, prompt, effort = "medium", web, images = [], onText }: TextRequest): Promise<string> {
     const { name, thinking } = this.api.company;
-    if (web) throw new SnowError(`Snow Study can't search the web with ${name}. Choose another AI in Settings for that.`, "unavailable");
+    if (web) throw new SnowError(`Snow Study can't search the web with ${name}. Choose another AI on the Your AI page for that.`, "unavailable");
     // The material comes first, because most companies charge less for a start they have read before.
     const text = material ? `${material}\n\n${prompt}` : prompt;
     const body = {
@@ -48,7 +48,7 @@ export class ChatCompletions implements AiProvider {
     if (!end) throw this.api.lost();
     // Google adds its reason after this word.
     if (end.startsWith("content_filter")) throw new SnowError(`${name} declined to answer this.`, "refused");
-    if (end === "length") throw new SnowError(`${name} stopped before the end of its reply. Try again or choose another model in Settings.`, "output");
+    if (end === "length") throw new SnowError(`${name} stopped before the end of its reply. Try again or choose another model on the Your AI page.`, "output");
     throw toError(this.api.company, undefined);
   }
 }

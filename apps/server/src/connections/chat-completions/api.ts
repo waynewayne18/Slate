@@ -20,16 +20,16 @@ export function toError({ name, billing, free }: Company, reply: unknown, status
   // An error in the middle of a reply comes without a status of its own.
   const at = status || (typeof code === "number" ? code : 0);
   const [words, kind]: [string, ErrorKind] =
-    at === 401 || (at < 404 && /api.?key/i.test(said)) ? [`${name} didn't accept your key or sign-in. Set it up again in Settings.`, "auth"]
-    : at === 402 || /insufficient_quota|exceeded_current_quota|insufficient balance/i.test(said) ? [`Your ${name} account has run out of credit. Add some at ${billing}${free ? " or choose the free models in Settings" : ""}, then try again.`, "limit"]
+    at === 401 || (at < 404 && /api.?key/i.test(said)) ? [`${name} didn't accept your key or sign-in. Set it up again on the Your AI page.`, "auth"]
+    : at === 402 || /insufficient_quota|exceeded_current_quota|insufficient balance/i.test(said) ? [`Your ${name} account has run out of credit. Add some at ${billing}${free ? " or choose the free models on the Your AI page" : ""}, then try again.`, "limit"]
     : at === 429 && /per-day/.test(said) ? [`You've used all of today's free requests with ${name}. You get new ones at midnight UTC.`, "limit"]
     : at === 429 ? [`You've reached the limit of your ${name} account for now. Wait a few minutes, then try again. If it keeps happening, look at your limits at ${billing}.`, "limit"]
-    : at === 403 ? [`${name} doesn't let this account do that. Look at your account at ${billing} or choose another model in Settings.`, "auth"]
-    : at === 404 && /data policy/i.test(said) ? [`${name}'s free models may learn from what you send and your account doesn't allow that yet. Allow it at openrouter.ai/settings/privacy or choose another model in Settings.`, "missing"]
-    : at === 404 ? [`Your ${name} account can't use this model. Choose another in Settings.`, "missing"]
-    : at === 413 || (at === 400 && /context|too long|too many tokens|token count|input length/i.test(said)) ? ["There is too much material for this model to read at once. Choose another model in Settings or split the topic in two.", "invalid"]
+    : at === 403 ? [`${name} doesn't let this account do that. Look at your account at ${billing} or choose another model on the Your AI page.`, "auth"]
+    : at === 404 && /data policy/i.test(said) ? [`${name}'s free models may learn from what you send and your account doesn't allow that yet. Allow it at openrouter.ai/settings/privacy or choose another model on the Your AI page.`, "missing"]
+    : at === 404 ? [`Your ${name} account can't use this model. Choose another on the Your AI page.`, "missing"]
+    : at === 413 || (at === 400 && /context|too long|too many tokens|token count|input length/i.test(said)) ? ["There is too much material for this model to read at once. Choose another model on the Your AI page or split the topic in two.", "invalid"]
     : at === 400 && /content_filter/.test(said) ? [`${name} declined to answer this.`, "refused"]
-    : at >= 400 && at < 500 && at !== 408 ? [`${name} couldn't use that request. Choose another model in Settings or try again.`, "invalid"]
+    : at >= 400 && at < 500 && at !== 408 ? [`${name} couldn't use that request. Choose another model on the Your AI page or try again.`, "invalid"]
     : [`${name} isn't answering properly right now. Try again in a few minutes.`, "unavailable"];
   return new ApiError(words, kind, at === 400 && /reasoning|effort|thinking/i.test(said));
 }

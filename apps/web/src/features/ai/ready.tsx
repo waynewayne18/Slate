@@ -38,7 +38,7 @@ function PlanWelcome({ info: { id, name, setup, plan } }: { info: ConnectionInfo
   const { settings: { dismissed }, change } = useSettings(), message = `plan/${id}`;
   if (!plan || setup !== "sign-in" || dismissed.includes(message)) return null;
   return <Notice><div className="ai-welcome">
-    <h4>You're using your {plan.name}</h4>
+    <h3>You're using your {plan.name}</h3>
     <p>Snow Study's AI requests use your {plan.name}. You can manage usage in {name} settings.</p>
     <div className="row"><Button onClick={() => change({ dismissed: [...dismissed, message] })}>Got it</Button><OutsideLink href={plan.usageUrl}>Manage usage</OutsideLink></div>
   </div></Notice>;

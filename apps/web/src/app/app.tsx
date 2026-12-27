@@ -1,10 +1,10 @@
 import { useLayoutEffect, useRef } from "react";
 import type { Api } from "@snow/shared";
 import { Home } from "../features/home/index.tsx";
-import { SettingsScreen } from "../features/settings/index.tsx";
 import { ApiProvider } from "./api-context.tsx";
 import { ClockProvider } from "./clock/provider.tsx";
 import { ErrorBoundary } from "./error-boundary.tsx";
+import { PageScreen } from "./page-screen.tsx";
 import { RouterProvider, usePlace, type Router } from "./router.tsx";
 import { SettingsProvider } from "./settings.tsx";
 import { Workspace } from "./workspace.tsx";
@@ -27,5 +27,5 @@ function Screen() {
     if (document.activeElement === document.body) document.querySelector<HTMLElement>("main")?.focus({ preventScroll: true });
   }, [place]);
   if (place.screen === "topic") return <Workspace topic={place.topic} tab={place.tab} />;
-  return <ErrorBoundary key={place.screen}>{place.screen === "settings" ? <SettingsScreen /> : <Home />}</ErrorBoundary>;
+  return <ErrorBoundary key={place.screen}>{place.screen === "home" ? <Home /> : <PageScreen page={place.screen} />}</ErrorBoundary>;
 }

@@ -12,15 +12,15 @@ export function ProblemNotice({ problem, children }: { problem: Problem; childre
   // Only a connection that spends a plan the student already has knows where to see it.
   const usage = problem.kind === "limit" ? ai?.plan?.usageUrl : undefined;
   useEffect(() => { box.current?.scrollIntoView({ block: "nearest" }); }, [problem, usage]);
-  return <div ref={box}><Notice role="alert"><div className="row"><span className="grow">{problem.message}</span>{problem.kind === "auth" && <ToSettings>Open Settings</ToSettings>}{usage && <a className="btn" href={usage} target="_blank" rel="noreferrer">Manage usage</a>}{children}</div></Notice></div>;
+  return <div ref={box}><Notice role="alert"><div className="row"><span className="grow">{problem.message}</span>{problem.kind === "auth" && <ToAi>Open Your AI</ToAi>}{usage && <a className="btn" href={usage} target="_blank" rel="noreferrer">Manage usage</a>}{children}</div></Notice></div>;
 }
 
 /** Said before a student starts something they couldn't finish. */
 export const MissingAi = () => useAi().missing && <ConnectAi>Written answers are marked by your AI, and none is connected yet.</ConnectAi>;
-export const ConnectAi = ({ children }: { children: string }) => <Notice><div className="row"><span className="grow">{children} There are free ones.</span><ToSettings>Connect an AI</ToSettings></div></Notice>;
+export const ConnectAi = ({ children }: { children: string }) => <Notice><div className="row"><span className="grow">{children} There are free ones.</span><ToAi>Connect an AI</ToAi></div></Notice>;
 
-/** The topic's own settings when there is a topic, so that its sidebar stays. */
-function ToSettings({ children }: { children: string }) {
+/** Inside the topic when there is one, so that its sidebar stays. */
+function ToAi({ children }: { children: string }) {
   const place = usePlace();
-  return <Link className="btn" to={place.screen === "topic" ? { ...place, tab: "settings" } : { screen: "settings" }}>{children}</Link>;
+  return <Link className="btn" to={place.screen === "topic" ? { ...place, tab: "ai" } : { screen: "ai" }}>{children}</Link>;
 }

@@ -21,7 +21,7 @@ const connections: Connections = {
     return key ? {} : { url: "https://example.org/sign-in" };
   },
   disconnect: async () => { info.ready = false; },
-  open: async () => { if (info.ready) return ai; throw new SnowError("Add your key in Settings.", "auth"); },
+  open: async () => { if (info.ready) return ai; throw new SnowError("Add your key on the Your AI page.", "auth"); },
 };
 
 let api: Api, folder: string, stop: () => Promise<void>;
@@ -262,7 +262,7 @@ describe("every part of Api, through the real server", () => {
     await expect(api.connect("other")).rejects.toMatchObject({ kind: "missing" });
     await expect(api.addFile(id, { name: "scan.zip", type: "", data: new Uint8Array([80, 75, 3, 4, 0, 0]) })).rejects.toBeInstanceOf(SnowError);
     await api.disconnect("fake");
-    await expect(api.ask(id, "Why?")).rejects.toEqual(new SnowError("Add your key in Settings.", "auth"));
+    await expect(api.ask(id, "Why?")).rejects.toEqual(new SnowError("Add your key on the Your AI page.", "auth"));
     await expect(httpApi("http://127.0.0.1:1").topics()).rejects.toEqual(new SnowError("Snow Study isn't running. Start it again, then try this again.", "unavailable"));
   });
 

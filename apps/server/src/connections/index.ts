@@ -17,7 +17,7 @@ export interface ConnectionOptions {
   copilotProgram?: ProgramPackage | undefined;
 }
 
-/** Every way this copy of Snow Study can reach an AI, in the order Settings shows them. */
+/** Every way this copy of Snow Study can reach an AI, in the order the app shows them. */
 export function createConnections({ secrets, data, claudeCode, copilotProgram }: ConnectionOptions) {
   const copilot = copilotConnection({ secrets, data, program: copilotProgram });
   return joinConnections([
@@ -36,7 +36,7 @@ export function createConnections({ secrets, data, claudeCode, copilotProgram }:
 function joinConnections(all: readonly Connection[]): Connections & { close(): Promise<void> } {
   const find = (id: string) => {
     const connection = all.find((c) => c.id === id);
-    if (!connection) throw new SnowError("That AI isn't available in this copy of Snow Study. Choose another in Settings.", "missing");
+    if (!connection) throw new SnowError("That AI isn't available in this copy of Snow Study. Choose another on the Your AI page.", "missing");
     return connection;
   };
   return {

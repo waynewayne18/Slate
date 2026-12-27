@@ -23,7 +23,7 @@ export function pretendConnections(ai: AiProvider, connected: boolean): Connecti
     disconnect: async (id) => { change(id, { ready: false, waiting: false, detail: "Not signed in", models: [] }); },
     open: async (id) => {
       // The samples are prepared before anything is picked.
-      if (id !== PREVIEW && !list.some((c) => c.id === id && c.ready)) throw new SnowError("Connect an AI in Settings first.", "auth");
+      if (id !== PREVIEW && !list.some((c) => c.id === id && c.ready)) throw new SnowError("Connect an AI on the Your AI page first.", "auth");
       return ai;
     },
   };

@@ -24,7 +24,7 @@ const OVER = ["invalid_grant", "invalid_refresh_token", "token_expired", "refres
 /** OpenAI no longer knows this client, so the next sign-in has to register again. */
 const CLIENT_GONE = ["invalid_client", "unauthorized_client"];
 
-export const signInAgain = () => new SnowError("You're signed out of ChatGPT. Sign in again in Settings.", "auth");
+export const signInAgain = () => new SnowError("You're signed out of ChatGPT. Sign in again on the Your AI page.", "auth");
 
 /** The student's ChatGPT sign-in, kept in `Secrets`. */
 export class ChatGptAccount {

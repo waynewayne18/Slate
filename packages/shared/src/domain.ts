@@ -218,7 +218,7 @@ export const Settings = z.object({
 export type Settings = z.infer<typeof Settings>;
 export const defaultSettings: Settings = { connection: "", models: {}, theme: "dark", colors: "pink-blue", showMarks: "immediately", sidebarLocked: false, listLocked: false, smartQuestions: 20, quickfireFrom: "covered", tokenWarning: true, topicView: "grid", closedFolders: [], stopWhenAway: true, timerSound: true, lookForUpdates: false, checkQuestions: false, ratings: true, suggestions: true, dismissed: [] };
 
-/** One way of reaching an AI, as the Settings page shows it. */
+/** One way of reaching an AI, as the app shows it. */
 export const ConnectionInfo = z.object({
   id: z.string(), name: z.string(), about: z.string(),
   /** sign-in: a browser sign-in. key: a pasted API key. installed: another program on this computer, already signed in. */

@@ -74,7 +74,7 @@ export class ClaudeCode implements AiProvider {
 
 function explain({ result, errors, stop_reason, api_error, api_error_status: status }: Result): SnowError {
   const words = result || errors.join(" ") || "nothing more";
-  if (stop_reason === "refusal") return new SnowError("Claude declined this one. Try asking for it in another way or choose another model in Settings.", "refused");
+  if (stop_reason === "refusal") return new SnowError("Claude declined this one. Try asking for it in another way or choose another model on the Your AI page.", "refused");
   if (api_error === "prompt_too_long") return new SnowError("This topic has more material than Claude can read at once. Move some of it into another topic.", "invalid");
   if (api_error === "no_credential" || status === 401 || status === 403) return new SnowError("Claude Code isn't signed in any more. Open a terminal, run claude and sign in, then try again.", "auth");
   if (status === 429) return new SnowError(`You've reached a limit on your Claude plan. Claude Code said: ${words}`, "limit");
