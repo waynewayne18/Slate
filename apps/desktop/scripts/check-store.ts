@@ -19,7 +19,8 @@ const roaming = process.env.APPDATA ?? join(homedir(), "AppData", "Roaming"), lo
 const data = storeData(local), earlier = join(roaming, "Slate", "data", "topics", "earlier"), picture = storePackage.replace(/msix$/, "png");
 // GitHub's newer PowerShell leaves its own modules in this setting, and then this older one can't load those for certificates.
 const { PSModulePath: _, ...env } = process.env;
-const powershell = (code: string) => execFileSync("powershell.exe", ["-NoProfile", "-Command", `$ErrorActionPreference = "Stop"; ${code}`], { encoding: "utf8", env }).trim();
+const options = (code: string) => ["-NoProfile", "-Command", `$ErrorActionPreference = "Stop"; ${code}`], timeout = 180_000;
+const powershell = (code: string) => execFileSync("powershell.exe", options(code), { encoding: "utf8", env, timeout }).trim();
 
 const folder = await mkdtemp(join(tmpdir(), "slate-store-")), copy = join(folder, "Slate.msix"), certificate = join(folder, "check.pfx");
 try {
@@ -34,7 +35,10 @@ try {
   const family = powershell(`(Get-AppxPackage -Name '${STORE.name}').PackageFamilyName`);
   if (family !== familyName(STORE)) throw new Error(`Windows calls it ${family}, and Slate thinks ${familyName(STORE)}.`);
 
-  powershell(`Invoke-CommandInDesktopPackage -PackageFamilyName '${family}' -AppId 'Slate' -Command 'Slate.exe' -Args '--remote-debugging-port=${PORT}' -PreventBreakaway`);
+  console.log(`Installed as ${family}`);
+  // Without a pipe for what it prints: Slate would hold on to that, and then this waits until Slate closes.
+  execFileSync("powershell.exe", options(`Invoke-CommandInDesktopPackage -PackageFamilyName '${family}' -AppId 'Slate' -Command 'Slate.exe' -Args '--remote-debugging-port=${PORT}' -PreventBreakaway`), { stdio: "ignore", env, timeout });
+  console.log("Started");
   const page = await firstScreen(`http://127.0.0.1:${PORT}`);
   const about = await page.run<About>(ask("GET", "/about"));
   if (!about.store) throw new Error("Slate doesn't know that it came from the Store.");
@@ -49,7 +53,7 @@ try {
   await page.run(ask("POST", "/connections/copilot/disconnect"));
   await writeFile(picture, Buffer.from(await page.photograph(), "base64"));
   await page.run("window.close()").catch(() => undefined);
-  console.log(`Slate ${about.version} was installed as ${family}, opened, found the earlier topic, saved a new one where it can be seen, and started GitHub's program`);
+  console.log(`Slate ${about.version} was installed as ${family}, found the earlier topic, saved a new one where it can be seen, and started GitHub's program`);
 } finally {
   await rm(folder, { recursive: true, force: true, maxRetries: 10, retryDelay: 500 });
 }

@@ -5,6 +5,14 @@
 .picture .discs { position: absolute; top: 0; left: 50%; transform: translateX(-50%); }
 .picture-front { position: relative; width: min(100%, 608px); }
 
+/* Under the logo. There is room for it beside the picture on a wide window, and above the picture on others. */
+.home-perry { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; padding: 0 var(--gutter); } .home-perry strong { font: 400 var(--title-small)/1.2 var(--pixel); }
+.home-perry p { flex: 0 1 auto; padding: 8px 12px; background: var(--raise); font-size: var(--text-small); line-height: 1.45; overflow-wrap: anywhere; }
+@media (min-width: 1080px) {
+  .home > main { position: relative; } .home-perry { position: absolute; top: 0; left: var(--gutter); z-index: 1; display: grid; justify-items: start; gap: 6px; width: 176px; padding: 0; }
+  .home-perry p { position: relative; margin-top: 8px; } .home-perry p::before { content: ""; position: absolute; left: 26px; bottom: 100%; width: calc(var(--px) * 3); height: calc(var(--px) * 2); background: var(--raise); clip-path: polygon(33.3% 0, 66.6% 0, 66.6% 50%, 100% 50%, 100% 100%, 0 100%, 0 50%, 33.3% 50%); }
+}
+
 .home-topics { width: min(100%, 1280px); margin: 0 auto; padding: 32px var(--gutter) 96px; display: grid; gap: 16px; }
 /* A folder's room hangs outside the column too, so that a topic over it has something to light up. */
 .home-folder { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin: 0 -12px; padding: 12px; } .home-folder.over { background: var(--ahead-wash); outline: var(--px) solid var(--ahead); outline-offset: calc(var(--px) * -1); }

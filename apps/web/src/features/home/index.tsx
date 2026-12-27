@@ -7,6 +7,7 @@ import { NewVersion } from "../settings/updates.tsx";
 import { AddMaterial } from "../material/add-material.tsx";
 import { draftFor, useDraft } from "../material/draft.ts";
 import { useIncoming } from "../material/use-incoming.ts";
+import { HomePerry } from "./perry.tsx";
 import { Picture } from "./picture.tsx";
 import { ShareSlate } from "./share.tsx";
 import { TopBar } from "./top-bar.tsx";
@@ -27,6 +28,7 @@ export function Home() {
       <Button look="quiet" icon={other} aria-label={`Use ${other} mode`} onClick={() => change({ theme: other })} />
     </TopBar>
     <main tabIndex={-1}>
+      <HomePerry />
       <NewVersion />
       <Picture together={dragging || busy}><AddMaterial draft={draft} title="New topic" action="Make this topic" named dragging={dragging} onAdded={(topic) => router.go({ screen: "topic", topic, tab: "" })}>
         {missing && <>Slate needs an AI to write questions and mark answers. <Link to={{ screen: "settings" }}>Connect one in Settings</Link></>}
