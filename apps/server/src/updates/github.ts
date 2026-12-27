@@ -2,8 +2,8 @@ import { isNewer, type FindRelease } from "@slate/core";
 import { SlateError } from "@slate/shared";
 import { z } from "zod";
 
-/** By the number of the repository, which stays the same when its name changes. */
-const RELEASES = "https://api.github.com/repositories/1510877289/releases?per_page=30";
+/** GitHub sends this on if the repository gets another name. */
+const RELEASES = "https://api.github.com/repos/waynewayne18/Slate/releases?per_page=30";
 /** Everything that is offered as a link looks like this, whatever the reply says. The repository can get another name, and its owner stays. */
 const PAGE = /^https:\/\/github\.com\/waynewayne18\/[\w.-]+\/releases\/[\w./-]+$/;
 
