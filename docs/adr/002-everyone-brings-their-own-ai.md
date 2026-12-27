@@ -2,7 +2,7 @@
 
 **Status:** Accepted\
 **Date:** 2026-12-25\
-**Changed:** 2026-12-27, with more companies\
+**Changed:** 2026-12-27, with more companies. [ADR-007](007-credits-from-a-server-of-its-own.md) adds credits for people without an AI of their own\
 **Deciders:** The maintainer
 
 ## Context
@@ -22,7 +22,7 @@ On 2026-12-27 we looked at more of them:
 
 ## Decision
 
-Each person connects an account of their own, by the way that company offers. Snow Study never pays for anyone and never passes anyone's requests on.
+Each person connects an account of their own, by the way that company offers. Snow Study never pays for anyone and never passes anyone's requests on, unless they chose to buy credits.
 
 - The downloads offer ChatGPT, GitHub Copilot, OpenRouter, and API keys for Claude, Gemini, Kimi, OpenAI and DeepSeek.
 - GitHub's Copilot program isn't in the downloads. Snow Study fetches it, unchanged, when someone chooses Copilot.

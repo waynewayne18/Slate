@@ -4,7 +4,7 @@ import { ErrorKind, SnowError } from "@snow/shared";
 import { z } from "zod";
 import { readEventStream } from "../event-stream.ts";
 
-const Shop = z.object({ live: z.boolean(), products: z.array(z.object({ id: z.string(), name: z.string(), pence: z.number().int(), credits: z.number(), extra: z.string() })) });
+const Shop = z.object({ live: z.boolean(), perThousandWords: z.number(), products: z.array(z.object({ id: z.string(), name: z.string(), pence: z.number().int(), credits: z.number(), extra: z.string() })) });
 const Account = z.object({ credits: z.number() });
 const Page = z.object({ url: z.url({ protocol: /^https$/ }) });
 /** The server writes these for the student, in the same way as Snow Study's own errors. */

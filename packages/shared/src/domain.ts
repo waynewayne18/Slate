@@ -221,6 +221,8 @@ export const defaultSettings: Settings = { connection: "", models: {}, theme: "d
 /** Credits that pay for the AI, bought in Snow Study itself. */
 export const Credits = z.object({
   left: z.number(),
+  /** What it takes to prepare a thousand words of material, roughly. */
+  perThousandWords: z.number(),
   /** Payments are pretend, for trying it out. */
   pretend: z.boolean(),
   /** The price has VAT in it and is in pence. */

@@ -22,9 +22,9 @@ export function creditsConnection({ secrets, server, fetch = globalThis.fetch, r
     return shop.now;
   };
   const look = async (): Promise<Credits> => {
-    const code = await secrets.get(id), [{ live, products }, account] = await Promise.all([onSale(code), code ? api.account(code) : { credits: 0 }]);
+    const code = await secrets.get(id), [{ live, perThousandWords, products }, account] = await Promise.all([onSale(code), code ? api.account(code) : { credits: 0 }]);
     left = account.credits;
-    return { left, pretend: !live, packs: products.filter((product) => product.credits).map(({ id, name, pence }) => ({ id, name, pence })) };
+    return { left, perThousandWords, pretend: !live, packs: products.filter((product) => product.credits).map(({ id, name, pence }) => ({ id, name, pence })) };
   };
   return {
     id,

@@ -121,6 +121,8 @@ $env:SNOW_CLAUDE_CODE = "1"; npm start                     # Windows PowerShell
 npm run package -w @snow/desktop -- --claude-code          # or make an app of it, for yourself only
 ```
 
+Snow Study can also sell credits for people without an AI of their own. That is switched off unless a copy knows the address of a [credits server](docs/adr/007-credits-from-a-server-of-its-own.md): `SNOW_CREDITS=http://localhost:4320 npm start`, or `--credits-server` when making an app.
+
 `PORT` changes the address. `SNOW_DATA` changes the folder for your work, which is otherwise `data/` in this one. Git ignores it.
 
 If other people are logged in to the same computer, use the app instead. With `npm start` they can open Snow Study's address too.
@@ -155,6 +157,7 @@ flowchart LR
 | Add a tab | A new folder in `apps/web/src/features` and a line in `tabs.ts` |
 | Add a minigame | A new file in `apps/web/src/features/games` and its name in `index.tsx` |
 | Add an AI | A new folder in `apps/server/src/connections` and a line in its `index.ts` |
+| Buying credits | `apps/server/src/connections/snow-credits` and `apps/web/src/features/settings/credits.tsx` |
 | How material is shown | `apps/web/src/features/material/reader` |
 | Read another kind of file | `apps/server/src/uploads` and the list in `packages/shared/src/uploads.ts` |
 | What the AI is told | `packages/core/src/content/prompts.ts`, and `marker.ts` and `tutor.ts` in `packages/core/src/study` |

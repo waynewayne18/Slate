@@ -6,7 +6,7 @@ const SIGN_IN_MS = 6_000, PAY_MS = 6_000;
 const noCredits: ConnectionInfo = {
   id: "snow-credits", name: "Snow Study credits", setup: "credits", ready: false, detail: "No credits yet", models: [],
   about: "Pay as you go without an account anywhere else. What you study goes through Snow Study's server to Anthropic's AI. The server doesn't keep it.",
-  credits: { left: 0, pretend: true, packs: [{ id: "500", name: "500 Snow Study credits", pence: 500 }, { id: "1050", name: "1,050 Snow Study credits", pence: 1000 }, { id: "2200", name: "2,200 Snow Study credits", pence: 2000 }] },
+  credits: { left: 0, perThousandWords: 80, pretend: true, packs: [{ id: "500", name: "500 Snow Study credits", pence: 500 }, { id: "1050", name: "1,050 Snow Study credits", pence: 1000 }, { id: "2200", name: "2,200 Snow Study credits", pence: 2000 }] },
 };
 const installed: ConnectionInfo = { id: "installed", name: "Another program", setup: "installed", ready: false, detail: "Not found on this computer", models: [], about: "Stands for an AI program that is installed and signed in already." };
 

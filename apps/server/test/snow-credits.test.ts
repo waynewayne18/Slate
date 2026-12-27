@@ -20,7 +20,7 @@ beforeEach(async () => {
     request.on("data", (chunk) => { text += String(chunk); }).on("end", () => {
       const now = { url: request.url!, headers: request.headers, body: text ? JSON.parse(text) as unknown : undefined };
       asked.push(now);
-      if (now.url === "/v1/shop") json(reply, { live: false, products });
+      if (now.url === "/v1/shop") json(reply, { live: false, perThousandWords: 80, products });
       else if (now.url === "/v1/account") json(reply, { credits, extras: [] });
       else if (now.url === "/v1/checkout") json(reply, { url: "https://checkout.stripe.com/c/pay/1" });
       else ai.shift()!(now, reply);
@@ -49,7 +49,7 @@ describe("a code", () => {
 
 describe("buying credits", () => {
   it("shows the packs, and that payments are pretend", async () => {
-    expect(await connect().info()).toMatchObject({ id: "snow-credits", setup: "credits", ready: false, detail: "No credits yet", credits: { left: 0, pretend: true, packs: [{ id: "credits-500", name: "500 Snow Study credits", pence: 500 }] } });
+    expect(await connect().info()).toMatchObject({ id: "snow-credits", setup: "credits", ready: false, detail: "No credits yet", credits: { left: 0, perThousandWords: 80, pretend: true, packs: [{ id: "credits-500", name: "500 Snow Study credits", pence: 500 }] } });
   });
   it("keeps a code before anything is paid, and the same one for the next pack", async () => {
     const connection = connect();
