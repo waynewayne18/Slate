@@ -22,8 +22,8 @@ export const outline = (existing: Category[]) => ({
   prompt: `List the categories in this material and the concepts in each, in the order a student should learn them. Cover all of the material and nothing outside it. A concept is small enough to learn in one sitting. Give each a one-sentence summary. Concept names must be unique.${existing.length ? `\n\nThis topic already has the categories below. Reuse a category's exact name where a new concept belongs in it, and list only concepts that aren't there yet:\n${existing.map((c) => `- ${c.name}: ${c.concepts.map((x) => x.name).join(", ")}`).join("\n")}` : ""}`,
 });
 
-/** How many searches one look around the web may take. */
-const SEARCHES = 5;
+/** How many searches one look around the web may take. Each one brings pages to read, which is what costs. */
+const MOST_SEARCHES = 5;
 const conceptList = (c: Category) => c.concepts.map((x) => `- ${x.name}: ${x.summary}`).join("\n");
 
 /** `others` are the topic's other concepts. Each request only sees its own, so without them it would write what another one writes too. */
@@ -77,7 +77,7 @@ ${ideas.map((questions, i) => `<idea number="${i + 1}">\n${questions[0]!.idea}\n
 /** For several sections at once, because every search and every page it reads costs more than the notes themselves. */
 export const research = (categories: readonly Category[]) => ({
   system: `You find reliable background reading for students. ${DATA_RULE}`,
-  prompt: `Search the web for facts that would strengthen a student's understanding of the sections below or are closely related to them, but are not in the material. Find two or three for each section. Make ${SEARCHES} searches at most, so let one search serve several sections. Use textbooks, standards, official documentation, universities or encyclopedias. Name the section, and under it give each fact in your own words, the page title and its full URL.\n\n${categories.map((c) => `Section "${c.name}":\n${conceptList(c)}`).join("\n\n")}`,
+  prompt: `Search the web for facts that would strengthen a student's understanding of the sections below or are closely related to them, but are not in the material. Find two or three for each section. ${categories.length > 1 ? `Make ${Math.min(MOST_SEARCHES, categories.length)} searches at most, so choose words that find a page for more than one fact.` : "Make one search, or two if the first finds nothing."} Use textbooks, standards, official documentation, universities or encyclopedias. Name the section, and under it give each fact in your own words, the page title and its full URL.\n\n${categories.map((c) => `Section "${c.name}":\n${conceptList(c)}`).join("\n\n")}`,
 });
 
 export const notes = (category: Category, findings: string, request?: string) => ({
