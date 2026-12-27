@@ -17,7 +17,9 @@ if (process.platform !== "win32" || !process.env.CI) throw new Error("This check
 const PORT = 9333, PASSWORD = "only-for-this-check";
 const roaming = process.env.APPDATA ?? join(homedir(), "AppData", "Roaming"), local = process.env.LOCALAPPDATA ?? join(homedir(), "AppData", "Local");
 const data = storeData(local), earlier = join(roaming, "Slate", "data", "topics", "earlier"), picture = storePackage.replace(/msix$/, "png");
-const powershell = (code: string) => execFileSync("powershell.exe", ["-NoProfile", "-Command", `$ErrorActionPreference = "Stop"; ${code}`], { encoding: "utf8" }).trim();
+// GitHub's newer PowerShell leaves its own modules in this setting, and then this older one can't load those for certificates.
+const { PSModulePath: _, ...env } = process.env;
+const powershell = (code: string) => execFileSync("powershell.exe", ["-NoProfile", "-Command", `$ErrorActionPreference = "Stop"; ${code}`], { encoding: "utf8", env }).trim();
 
 const folder = await mkdtemp(join(tmpdir(), "slate-store-")), copy = join(folder, "Slate.msix"), certificate = join(folder, "check.pfx");
 try {
