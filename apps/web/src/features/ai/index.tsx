@@ -23,7 +23,7 @@ export function Ai() {
       return <>
         <section className="ais">
           <h2>Free options</h2>
-          <p>Snow Study earns nothing from these. They're here so you can start for free.</p>
+          <p>These come first so you can try Snow Study without paying for an AI. Nobody pays us to show them.</p>
           <p className="small soft">The catch: they have a limit, they may do worse than paid models and they may learn from what you send.</p>
           <div className="frees">{connections.map((info) => info.free && <FreeCard key={info.id} free={info.free} {...props(info)} />)}</div>
         </section>
