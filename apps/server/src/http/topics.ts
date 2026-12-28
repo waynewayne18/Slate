@@ -1,7 +1,7 @@
 import { CHANGE_MAX, maxUploadBytes, type Api, type FileData } from "@snow/shared";
 import type { FastifyInstance, FastifyReply } from "fastify";
 import { z } from "zod";
-import { check, folderOf, Id, sourceOf, topicOf } from "./inputs.ts";
+import { cardOf, check, folderOf, Id, sourceOf, topicOf } from "./inputs.ts";
 import { slowly } from "./slowly.ts";
 
 const MEGABYTE = 1024 ** 2;
@@ -13,6 +13,9 @@ const Change = z.object({
 });
 const Text = z.object({ text: z.string().trim().min(1, "There's no text to add.").max(5_000_000, "That's too much text for one go. Add it in parts."), name: z.string().trim().min(1).max(200).optional() });
 const Upload = z.object({ name: z.string().trim().min(1).max(500), type: z.string().max(200).default("") });
+const side = (what: string) => z.string().trim().min(1, `Write the ${what} first.`).max(10_000, `That ${what} is too long for a flashcard. Say it in fewer words.`);
+const OwnCard = z.object({ id: Id.optional(), conceptId: Id, front: side("question"), back: side("answer") });
+const CardMark = z.object({ known: z.boolean() });
 const More = z.object({ what: z.enum(["cards", "questions"]), categoryId: Id.optional(), request: z.string().trim().max(2000, "That's a long request. Say it in fewer words.").optional() });
 const wish = z.string().trim().min(1, "Say what should be different.").max(CHANGE_MAX, "That's a long request. Say it in fewer words.");
 const Rewrite = z.object({ what: z.enum(["cards", "questions", "notes"]), categoryId: Id.optional(), request: wish });
@@ -48,6 +51,13 @@ export function topicRoutes(app: FastifyInstance, snow: Api): void {
   app.post("/api/topics/:topic/build", async (request, reply) => { await snow.build(topicOf(request)); return reply.send(); });
 
   app.get("/api/topics/:topic/cards", (request) => snow.cards(topicOf(request)));
+  app.put("/api/topics/:topic/cards", (request) => {
+    const { id, ...card } = check(OwnCard, request.body);
+    return snow.saveCard(topicOf(request), { ...card, ...(id ? { id } : {}) });
+  });
+  app.delete("/api/topics/:topic/cards/:card", async (request, reply) => { const { topic, card } = cardOf(request); await snow.removeCard(topic, card); return reply.send(); });
+  app.get("/api/topics/:topic/card-marks", (request) => snow.cardMarks(topicOf(request)));
+  app.put("/api/topics/:topic/card-marks/:card", async (request, reply) => { const { topic, card } = cardOf(request); await snow.markCard(topic, card, check(CardMark, request.body).known); return reply.send(); });
   app.get("/api/topics/:topic/notes", (request) => snow.notes(topicOf(request)));
   app.get("/api/topics/:topic/questions", (request) => snow.questions(topicOf(request)));
   app.post("/api/topics/:topic/more", (request, reply) => {

@@ -1,7 +1,7 @@
 import { formatCount } from "../../app/format.ts";
 import { Button, Loading, Notice } from "../../ui/index.tsx";
 import { ProblemNotice } from "../../ui/question/index.tsx";
-import { NotAllowed } from "./guidelines.tsx";
+import { NotAllowed } from "./not-allowed.tsx";
 import type { useRewrite } from "./use-rewrite.ts";
 
 const NOW = { "snow.md": "Adding to snow.md", questions: "Writing your questions again", cards: "Writing your flashcards again", notes: "Writing your revision notes again" };
@@ -9,7 +9,7 @@ const DONE = { questions: "new question", cards: "new flashcard", notes: "new se
 
 /** How a change is getting on, and how it ended until the student closes that. */
 export function News({ now, ended, forget }: ReturnType<typeof useRewrite>) {
-  if (now) return <Notice role="status"><div className="snow-md-now"><Loading /><span>{NOW[now]}.{now !== "snow.md" && " This can take several minutes. You can keep studying and the old ones stay until the new ones are ready."}</span></div></Notice>;
+  if (now) return <Notice role="status"><div className="rewriting-now"><Loading /><span>{NOW[now]}.{now !== "snow.md" && " This can take several minutes. You can keep studying and the old ones stay until the new ones are ready."}</span></div></Notice>;
   if (!ended) return null;
   const { done, added, refused, problem } = ended, close = <Button look="quiet" icon="close" aria-label="Close this message" onClick={forget} />;
   const written = done.filter(({ count }) => count).map(({ what, count }) => formatCount(count, DONE[what]));

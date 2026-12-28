@@ -1,5 +1,6 @@
 import { useRef, type ReactNode, type RefObject } from "react";
 import type { Folder, TopicSummary } from "@snow/shared";
+import { Contact } from "../features/contact.tsx";
 import { pages } from "../features/pages.ts";
 import { tabs } from "../features/tabs.ts";
 import { Button, Creature, Icon, type IconName } from "../ui/index.tsx";
@@ -33,7 +34,7 @@ export function Sidebar({ topic, tab, topics, folders, edge: bar, opener, onChoo
     <nav ref={nav} id="sidebar" className="sidebar" aria-label="Topic and tabs" {...bar.edge} {...away}>
       <div className="sidebar-top"><Switcher topic={topic} topics={topics} folders={folders} tab={tab} /><Button look="quiet" icon={locked ? "locked" : "unlocked"} aria-pressed={locked} aria-label="Keep the sidebar open" onClick={lock} /></div>
       {tabs.filter((t) => !t.everywhere).map(tabRow)}
-      <div className="sidebar-end">{children}{tabs.filter((t) => t.everywhere).map(tabRow)}{row("All topics", "topics", { screen: "home" }, false)}{pages.map(tabRow)}</div>
+      <div className="sidebar-end">{children}{tabs.filter((t) => t.everywhere).map(tabRow)}{row("All topics", "topics", { screen: "home" }, false)}{pages.map(tabRow)}<Contact className="tab" /></div>
     </nav>
   </div>;
 }

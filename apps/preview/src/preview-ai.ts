@@ -3,7 +3,7 @@ import type { AiProvider, AiRequest, TextRequest } from "@snow/core";
 import { SnowError, TUTOR } from "@snow/shared";
 import { isTrick, patternIn, plan, problemsIn } from "./agent.ts";
 import { mark, type Scheme } from "./marking.ts";
-import type { Idea, Picture, Sample, SampleCategory, SampleConcept, SampleQuestion } from "./sample.ts";
+import { inWords, type Idea, type Picture, type Sample, type SampleCategory, type SampleConcept, type SampleQuestion } from "./sample.ts";
 import { replyTo } from "./tutor-replies.ts";
 
 /** How long the pretend AI takes, in ms. A build gets its first parts at once and then one at a time. */
@@ -12,7 +12,7 @@ const INSTANT: Pace = { mark: 0, word: 0, questions: 0, part: 0, partsAtOnce: In
 const wait = (ms: number) => ms ? new Promise((done) => setTimeout(done, ms)) : undefined;
 
 /** How the core's prompts say that a student asked for more, that there are questions or cards already, that it isn't clear yet what new material is, and what a student wants to change. */
-const ASKED = "The student asked for this in particular: ", MORE_QUESTIONS = "The student already has questions on the ideas below", MORE_CARDS = "The student already has the cards below", UNKNOWN = "A student has just added this material", TEACH = "Write one teaching card for each idea", CHECK = "Check these instructions line by line", CHANGE = "A student asks: ", REVIEW = "Check the questions below", PATTERN = "Look for a pattern in these ratings", AGAIN = "What you write takes the place of an older set";
+const ASKED = "The student asked for this in particular: ", MORE_QUESTIONS = "The student already has questions on the ideas below", MORE_CARDS = "The student already has the cards below", UNKNOWN = "A student has just added this material", TEACH = "Write one teaching card for each idea", CHECK = "Check these instructions line by line", CHANGE = "A student asks: ", REVIEW = "Check the questions below", RECALL = "Compare what a student remembers", PATTERN = "Look for a pattern in these ratings", AGAIN = "What you write takes the place of an older set";
 const DOUBT = { unsure: true, question: "The preview has no AI, so it can't tell what this is. In the app, your AI asks only when it isn't sure. Which of these is closest?", guesses: ["Revision for an exam", "Notes from a lecture", "A project I'm working on"] };
 
 /** Stands in for an AI. It hands over the samples when the app asks for content, marks by matching words, and chats from the sample notes. */
@@ -36,6 +36,7 @@ export class PreviewAi implements AiProvider {
     if (prompt.startsWith(CHANGE)) return schema.parse(plan(JSON.parse(prompt.slice(CHANGE.length).split("\n")[0]!) as string));
     // The samples were checked by hand.
     if (prompt.startsWith(REVIEW)) return schema.parse({ weak: [] });
+    if (prompt.startsWith(RECALL)) { await wait(this.pace.mark); return schema.parse({ concepts: this.recalled(prompt) }); }
     if (prompt.startsWith(PATTERN)) return schema.parse(patternIn(prompt));
     const category = this.about(prompt)[0];
     if (!category) return schema.parse({ categories: this.outline(material) });
@@ -59,6 +60,17 @@ export class PreviewAi implements AiProvider {
     return [...prompt.matchAll(/<idea number="(\d+)">\n(.+)/g)].flatMap(([, number, idea]) => {
       const concept = concepts.find((x) => [...x.ideas, ...(x.spare ?? [])].some((i) => i.idea === idea));
       return concept ? [{ idea: Number(number), front: `Explain ${idea}.`, back: explain(concept, idea!) }] : [];
+    });
+  }
+  /** Counts the words that a text and a concept's notes have in common, so it can find gaps but not mistakes. */
+  private recalled(prompt: string) {
+    const said = words(JSON.parse(prompt.slice(prompt.lastIndexOf("\n") + 1)) as string), concepts = this.categories.flatMap((c) => c.concepts);
+    const has = (text: string) => [...words(text)].filter((word) => said.has(word)).length;
+    return [...prompt.matchAll(/^(\d+)\. (.+?): (.+)((?:\n {3}idea .+)*)/gm)].map(([, number, name, summary, ideas]) => {
+      const concept = concepts.find((x) => x.name === name), shared = has(`${name} ${summary} ${concept?.notes.map(inWords).join(" ") ?? ""}`);
+      const missed = [...ideas!.matchAll(/idea (\d+): (.+)/g)].flatMap(([, n, idea]) => (has(idea!) < 2 ? [Number(n)] : []));
+      const state = shared >= 12 ? "solid" : shared >= 4 || has(name!) ? "partly" : "missing";
+      return { number: Number(number), state, missed, note: state === "solid" ? "" : state === "partly" ? `You have part of this. Still missing: ${concept?.cards[0]?.[1] ?? summary}` : summary! };
     });
   }
   private outline(material: string) {
@@ -108,11 +120,11 @@ const words = (text: string) => new Set(text.toLowerCase().match(/[\p{L}\p{N}]{4
 function explain({ notes, ideas, spare = [] }: SampleConcept, idea: string): string {
   const questions = [...ideas, ...spare].filter((i) => i.idea === idea).flatMap((i) => i.questions);
   const reasons = questions.map((q) => ("points" in q ? q.model : q.why)), asked = words(reasons.join(" "));
-  const parts = notes.flatMap((b) => (b.kind === "added" || b.kind === "code" ? [] : [b.kind === "bullets" ? b.items.join("\n\n") : b.text]));
+  const parts = notes.flatMap((b) => (b.kind === "added" || b.kind === "code" || b.kind === "table" || b.kind === "figure" ? [] : ["items" in b ? b.items.join("\n\n") : b.text]));
   const shared = (text: string) => [...words(text)].filter((word) => asked.has(word)).length;
   return [...parts.toSorted((a, b) => shared(b) - shared(a)).slice(0, 1), ...new Set(reasons.slice(0, 2))].join("\n\n");
 }
-const EMPTY = { text: "", items: [], sourceTitle: "", sourceUrl: "" };
+const EMPTY = { text: "", items: [], rows: [], alt: "", sourceTitle: "", sourceUrl: "" };
 const allNotes = (c: SampleCategory) => [...(c.intro ?? []), ...c.concepts.flatMap((x) => x.notes)];
-const notesOf = (c: SampleCategory) => ({ blocks: allNotes(c).map((block) => ({ ...EMPTY, ...block })), related: c.related.map((r) => ({ ...EMPTY, ...r })) });
+const notesOf = (c: SampleCategory) => ({ blocks: [...(c.intro ?? []), ...c.concepts.flatMap((x) => [{ kind: "heading" as const, text: x.name }, ...x.notes])].map((block) => ({ ...EMPTY, ...block, ...(block.kind === "figure" ? { text: block.svg } : {}) })), related: c.related.map((r) => ({ ...EMPTY, ...r })) });
 const links = (c: SampleCategory) => [...allNotes(c).flatMap((b) => b.kind === "added" ? [b] : []), ...c.related].flatMap((r) => r.sourceUrl ? [`${r.sourceTitle} ${r.sourceUrl}`] : []);

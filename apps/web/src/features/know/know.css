@@ -1,0 +1,10 @@
+.know-write { display: grid; gap: 20px; } .know-write textarea { min-height: min(46dvh, 460px); resize: vertical; line-height: 1.6; }
+.know-sum { display: grid; gap: 12px; }
+.know-group { display: grid; gap: 4px; } .know-group h3 { display: flex; align-items: center; gap: 10px; font: 400 var(--title-small)/1.3 var(--pixel); }
+/* The same colours as everywhere: what is learned, and what is still ahead. */
+.know-group h3::before { content: ""; width: 12px; height: 12px; background: var(--ahead); } .know-group.solid h3::before { background: var(--learned); } .know-group.partly h3::before { background: linear-gradient(90deg, var(--learned) 50%, var(--ahead) 0); } .know-group.missing h3::before { background: none; box-shadow: inset 0 0 0 var(--px) var(--ahead); }
+.know-group ul, .know-past { display: grid; padding: 0; list-style: none; }
+.know-group li { display: flex; align-items: start; justify-content: space-between; gap: 8px 24px; padding: 14px 0; border-top: 1px solid var(--line); } .know-group li > div { display: grid; gap: 4px; min-width: 0; } .know-group li .field { flex: none; width: 150px; }
+.know-past button { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; width: 100%; padding: 14px 8px; border: 0; border-top: 1px solid var(--line); background: none; text-align: left; cursor: pointer; } .know-past button:hover { background: var(--raise); } .know-past button > :last-child { margin-left: auto; }
+.know-text summary { cursor: pointer; } .know-text p { margin-top: 10px; white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (max-width: 560px) { .know-group li { flex-direction: column; } }

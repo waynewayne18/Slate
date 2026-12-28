@@ -28,15 +28,10 @@ const ColorPairs = ({ value, onChange }: { value: Colors; onChange: (value: Colo
   </div>)}
 </fieldset>;
 
-const SEEN = "look";
 /** Asks a new student how Snow Study should look. The page behind it stays in full view and changes along. */
-export function FirstLook() {
-  const { settings: { dismissed }, ready, change } = useSettings();
-  if (!ready || dismissed.includes(SEEN)) return null;
-  return <Dialog aside title="Pick your colours" onClose={() => change({ dismissed: [...dismissed, SEEN] })}>{(close) => <>
-    <PerrySays mood="calm">Try a few on me. Your app changes behind this box as you pick.</PerrySays>
-    <Look />
-    <p className="soft small">You can change this in Settings at any time.</p>
-    <Button look="primary" onClick={close}>Use these colours</Button>
-  </>}</Dialog>;
-}
+export const FirstLook = ({ onClose }: { onClose: () => void }) => <Dialog aside title="Pick your colours" onClose={onClose}>{(close) => <>
+  <PerrySays mood="calm">Try a few on me. Your app changes behind this box as you pick.</PerrySays>
+  <Look />
+  <p className="soft small">You can change this in Settings at any time.</p>
+  <Button look="primary" onClick={close}>Use these colours</Button>
+</>}</Dialog>;

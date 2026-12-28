@@ -1,8 +1,8 @@
 import { SnowError, type Attempt, type Session, type SessionOptions } from "@snow/shared";
-import { useApi } from "../../app/api-context.tsx";
-import { useSettings } from "../../app/settings.tsx";
-import { useKept } from "../../app/use-kept.ts";
-import { attemptsOf, dropDraft, keepDraft, problemOf, readDraft, type Problem } from "../../ui/question/index.tsx";
+import { useApi } from "../app/api-context.tsx";
+import { useSettings } from "../app/settings.tsx";
+import { useKept } from "../app/use-kept.ts";
+import { attemptsOf, dropDraft, keepDraft, problemOf, readDraft, type Problem } from "../ui/question/index.tsx";
 
 /** A mark that is on screen instead of the step the session is at. */
 interface Seen {

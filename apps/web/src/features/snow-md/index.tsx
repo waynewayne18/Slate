@@ -6,11 +6,12 @@ import { Await, Button, Page } from "../../ui/index.tsx";
 import { ProblemNotice } from "../../ui/question/index.tsx";
 import type { TabProps } from "../tabs.ts";
 import { Customise } from "./customise.tsx";
-import { Guidelines, NotAllowed } from "./guidelines.tsx";
-import { News } from "./news.tsx";
+import { NotAllowed } from "../rewriting/not-allowed.tsx";
+import { Guidelines } from "./guidelines.tsx";
+import { News } from "../rewriting/news.tsx";
 import { ImproveButton, LearnedLines } from "./learned.tsx";
-import { useSnowDraft } from "./use-draft.ts";
-import { useRewrite } from "./use-rewrite.ts";
+import { useSnowDraft } from "../../app/use-snow-draft.ts";
+import { useRewrite } from "../rewriting/use-rewrite.ts";
 import "./snow-md.css";
 
 const number = new Intl.NumberFormat("en-GB");

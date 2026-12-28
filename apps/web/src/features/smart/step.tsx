@@ -14,7 +14,7 @@ import type { TabProps } from "../tabs.ts";
 import { QuestionList } from "./list.tsx";
 import { answeredIn, placeIn, roundName, wayOn, whyAsked } from "./plan.ts";
 import { SessionMap } from "./session-map.tsx";
-import { draftOf, type Play, type usePlay } from "./use-play.ts";
+import { draftOf, type Play, type usePlay } from "../use-play.ts";
 
 interface StepProps extends TabProps { questions: readonly OpenQuestion[]; cards: readonly Card[]; play: Play; smart: ReturnType<typeof usePlay> }
 

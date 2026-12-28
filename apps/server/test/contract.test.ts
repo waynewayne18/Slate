@@ -236,6 +236,38 @@ describe("every part of Api, through the real server", () => {
     await expect(api.rewrite(id, { what: "cards", request: " " })).rejects.toMatchObject({ kind: "invalid", message: "Say what should be different." });
   });
 
+  it("keeps the student's own flashcards, and which ones they know", async () => {
+    const id = await prepared(), [first] = await api.cards(id);
+    const own = await api.saveCard(id, { conceptId: first!.conceptId, front: "Mine?", back: "Yes" });
+    expect(await api.cards(id)).toContainEqual(own);
+    expect(await api.saveCard(id, { ...own, back: "No" })).toEqual({ ...own, back: "No" });
+    // What the AI writes instead of its own cards leaves the student's alone.
+    await api.rewrite(id, { what: "cards", request: "shorter" });
+    expect((await api.cards(id)).filter((c) => !c.retired)).toContainEqual({ ...own, back: "No" });
+    await api.markCard(id, own.id, true);
+    await api.markCard(id, first!.id, false);
+    expect(await api.cardMarks(id)).toEqual({ [own.id]: "known", [first!.id]: "missed" });
+    await api.removeCard(id, own.id);
+    expect((await api.cards(id)).filter((c) => !c.retired).map((c) => c.id)).not.toContain(own.id);
+    await expect(api.saveCard(id, { conceptId: "another", front: "a", back: "b" })).rejects.toMatchObject({ kind: "missing" });
+    await expect(api.saveCard(id, { conceptId: first!.conceptId, front: " ", back: "b" })).rejects.toMatchObject({ kind: "invalid" });
+    await expect(api.markCard(id, "another", true)).rejects.toMatchObject({ kind: "missing" });
+  });
+
+  it("finds the gaps in what the student remembers", async () => {
+    const id = await prepared();
+    ai.recall = { concepts: [{ number: 1, state: "partly", note: "Say why.", missed: [1, 9] }] };
+    const recall = await api.checkRecall(id, { text: "TCP has a handshake." });
+    expect(recall.concepts.map((c) => [c.state, c.note, c.missed.length])).toEqual([["partly", "Say why.", 1], ["missing", "", 1]]);
+    expect(await api.recalls(id)).toEqual([recall]);
+    const corrected = await api.correctRecall(id, recall.id, recall.concepts[0]!.conceptId, "solid");
+    expect(corrected.concepts[0]).toMatchObject({ state: "solid", note: "", missed: [] });
+    expect(await api.recalls(id)).toEqual([corrected]);
+    await expect(api.checkRecall(id, { text: " " })).rejects.toMatchObject({ kind: "invalid" });
+    await expect(api.checkRecall(id, { categoryId: "another", text: "a" })).rejects.toBeInstanceOf(SnowError);
+    await expect(api.correctRecall(id, "another", "a", "solid")).rejects.toMatchObject({ kind: "missing" });
+  });
+
   it("remembers what the student thought of a question, and what the AI learned from that", async () => {
     const id = await prepared(), questions = await api.questions(id);
     await api.rate(id, { what: "questions", id: questions[0]!.id, good: false, why: "vague" });

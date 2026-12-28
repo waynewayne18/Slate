@@ -45,9 +45,15 @@ export const Card = z.object({
   id: z.string(), conceptId: z.string(), front: z.string(), back: z.string(),
   /** Only a card that teaches all that the questions on this idea ask. Any other holds one fact. */
   ideaId: z.string().optional(),
+  /** The student wrote or changed it, so the AI never replaces it. */
+  own: z.literal(true).optional(),
   retired,
 });
 export type Card = z.infer<typeof Card>;
+
+/** Whether the student knew a card the last time they said so, by card id. */
+export const CardMarks = z.record(z.string(), z.enum(["known", "missed"]));
+export type CardMarks = z.infer<typeof CardMarks>;
 
 export const Figure = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("svg"), svg: z.string(), alt: z.string() }),
@@ -112,10 +118,35 @@ export const Session = z.object({
 });
 export type Session = z.infer<typeof Session>;
 
+/** How well the student knows a concept, going by what they wrote about it from memory. */
+export const RecallState = z.enum(["wrong", "missing", "partly", "solid"]);
+export type RecallState = z.infer<typeof RecallState>;
+
+/** What a student wrote down from memory, compared with the topic. */
+export const Recall = z.object({
+  id: z.string(), at: z.string(),
+  /** Without one, it is about the whole topic. */
+  categoryId: z.string().optional(),
+  text: z.string(),
+  concepts: z.array(z.object({ conceptId: z.string(), state: RecallState, /** What to put right, spoken to the student. */ note: z.string(), /** The ideas from the question bank that the text doesn't have. */ missed: z.array(z.string()) })),
+});
+export type Recall = z.infer<typeof Recall>;
+
 export const NoteBlock = z.discriminatedUnion("kind", [
+  /** Begins a concept. Without the id it is only a title. */
+  z.object({ kind: z.literal("heading"), text: z.string(), conceptId: z.string().optional() }),
+  /** The main idea, which comes before anything else about a concept. */
+  z.object({ kind: z.literal("key"), text: z.string() }),
   z.object({ kind: z.literal("paragraph"), text: z.string() }),
   z.object({ kind: z.literal("bullets"), items: z.array(z.string()) }),
+  /** What happens or what to do, in order. */
+  z.object({ kind: z.literal("steps"), items: z.array(z.string()) }),
+  /** The first row has the names of the columns. All rows are equally long. */
+  z.object({ kind: z.literal("table"), rows: z.array(z.array(z.string())) }),
+  z.object({ kind: z.literal("figure"), svg: z.string(), alt: z.string() }),
   z.object({ kind: z.literal("example"), text: z.string() }),
+  /** What students often get wrong here, and what is right. */
+  z.object({ kind: z.literal("mistake"), text: z.string() }),
   z.object({ kind: z.literal("code"), text: z.string() }),
   /** Strengthens the explanation but is not in the student's material. */
   z.object({ kind: z.literal("added"), text: z.string(), sourceTitle: z.string().optional(), sourceUrl: z.string().optional() }),

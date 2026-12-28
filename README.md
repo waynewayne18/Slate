@@ -2,6 +2,8 @@
 
 Snow Study is a personal tutor that fits the way you study. Give it a PDF, a Word file, a PowerPoint or even a photo of a whiteboard. It turns them into flashcards, exam questions, revision notes and practice tests for any subject. Then it marks your answers and brings back what you find hard until you know it.
 
+Snow Study is in beta. Honest feedback helps to improve it, so press Contact on the first page or open an issue here.
+
 The website is [snowstudy.app](https://snowstudy.app), with help and downloads for Windows, Mac and Linux.
 
 It runs on your own computer with an AI you already have. That can be ChatGPT, GitHub Copilot or an account with a company such as Anthropic, Google or Moonshot AI.
@@ -18,10 +20,11 @@ The pictures show sample topics.
 
 - **Topics.** Paste your notes or drop in PDFs, Word files, slides, pictures and code. They stay in the topic and open inside Snow Study to read and search. Each topic keeps its own material, questions, marks and chat. Say what a topic is for, such as final year coursework. Your AI goes by that. If you don't and it can't tell, it asks you once and you can skip that. Put topics in folders to keep a year or a module together.
 - **Smart questions.** Flashcards that teach what the next questions ask, the questions, then some from earlier cycles. The revision notes open over any question. You choose how many questions a session has. Snow Study picks them from the topic's saved questions, starting with those you haven't had. A new topic has about three on each concept. Once you've had most of them it offers to add more. Close Snow Study at any point and it carries on from the same step.
+- **What you know.** Pick a topic or one part of it and write down everything you remember. Your AI compares it with your material and shows what is missing or mixed up. Your next smart questions begin with those gaps, with easier questions where something is missing and harder ones where you're solid. If you disagree with it you can change what it says.
 - **Quickfire.** Endless questions on what you've covered or on the whole topic. Each is marked at once. What you struggle with comes up more often.
-- **Flashcards.** Turn them, search them or download them for Anki, Quizlet or Excel. Press Add flashcards or Add questions whenever you want more, on the whole topic or one part of it. Snow Study tells you first that this uses more tokens.
+- **Flashcards.** Turn a card and say whether you knew it. At the end you go over the ones you missed. Search them, change them, write your own or download them for Anki, Quizlet or Excel. Press Add flashcards or Add questions whenever you want more, on the whole topic or one part of it. Snow Study tells you first that this uses more tokens.
 - **A bar on the right.** Move the mouse to the right edge in any of these tabs or in a test to go straight to any question or card. Press Refresh there to start again in a new order, with new ones included. Lock the bar to keep it open.
-- **Revise.** The whole topic explained in plain words, to read in Snow Study or download as a PDF. Anything that isn't from your own material is labelled, with a link to its source where there is one. Perry the tutor is beside the notes and explains things and writes more questions and flashcards if you ask.
+- **Revise.** The whole topic explained in plain words, to read in Snow Study or download as a PDF. Each concept starts with its main idea and hard ones get examples, steps, tables or a drawing. Press Write again to have all of it or one section written afresh. Anything that isn't from your own material is labelled, with a link to its source where there is one. Perry the tutor is beside the notes and explains things and writes more questions and flashcards if you ask.
 - **Test.** A university-style paper on the whole topic. The timer is optional.
 - **Timer.** Set 30 minutes or an hour or any length you like. Or use the stopwatch. A small clock stays at the top right of every page and the time you study is kept with the topic. The stopwatch pauses when you've been away for five minutes, unless you turn that off.
 - **Progress.** What you've covered, your marks and what to work on first.

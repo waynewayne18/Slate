@@ -46,6 +46,19 @@ describe("building a topic", () => {
     expect(toNotes(category, reply(link), findings).related).toEqual([{ text: "x", sourceTitle: "T", sourceUrl: link }]);
     expect(toNotes(category, reply(link.slice(0, -1)), findings).related).toEqual([{ text: "x" }]);
   });
+  it("makes the best of notes that came back untidy", () => {
+    const category = { id: "c", name: "C", concepts: [{ id: "paging", name: "Paging", summary: "" }] }, block = { text: "", items: [], rows: [], alt: "", sourceTitle: "", sourceUrl: "" };
+    const { blocks } = toNotes(category, { related: [], blocks: [
+      { ...block, kind: "heading", text: "Paging" }, { ...block, kind: "key", text: " " }, { ...block, kind: "steps", items: ["Look it up", " "] },
+      { ...block, kind: "table", rows: [["Page", "Frame"], ["1"]] }, { ...block, kind: "table", rows: [["Only", "one row"]] },
+      { ...block, kind: "figure", text: "no drawing", alt: "x" }, { ...block, kind: "figure", text: "Here: <svg></svg>", alt: "A page table" },
+    ] }, "");
+    expect(blocks).toEqual([
+      { kind: "heading", text: "Paging", conceptId: "paging" }, { kind: "steps", items: ["Look it up"] },
+      { kind: "table", rows: [["Page", "Frame"], ["1", ""]] }, { kind: "bullets", items: ["Only", "one row"] },
+      { kind: "figure", svg: '<svg xmlns="http://www.w3.org/2000/svg"></svg>', alt: "A page table" },
+    ]);
+  });
   it("carries on from where it stopped", async () => {
     ai.failOn = CardsReply;
     await expect(builder.start(T)).rejects.toThrow("stopped");

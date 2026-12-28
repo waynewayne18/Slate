@@ -1,6 +1,6 @@
 import type { NoteBlock } from "@snow/shared";
 import { PLAIN, sameWord } from "./marking.ts";
-import type { Sample, SampleCategory, SampleConcept } from "./sample.ts";
+import { inWords, type Sample, type SampleCategory, type SampleConcept } from "./sample.ts";
 
 const FROM_NOTES = "_This is the preview, so the reply comes straight from the sample notes. In the app, your AI answers the question you asked._";
 const NO_NOTES = "This is the preview, and no AI is connected to it, so I can't read what you added. In the app, your AI answers here from your own material.\n\nThe sample topics have replies you can try. Open **Computer networks** and ask about slow start.";
@@ -41,8 +41,7 @@ function answerFrom({ name, cards, notes }: SampleConcept, said: string): string
 }
 
 function asMarkdown(block: NoteBlock): string {
-  if (block.kind === "bullets") return block.items.map((item) => `- ${item}`).join("\n");
   if (block.kind === "code") return `\`\`\`\n${block.text}\n\`\`\``;
   if (block.kind === "example") return `**Example.** ${block.text}`;
-  return block.kind === "added" && block.sourceUrl ? `${block.text} ([${block.sourceTitle}](${block.sourceUrl}))` : block.text;
+  return block.kind === "added" && block.sourceUrl ? `${block.text} ([${block.sourceTitle}](${block.sourceUrl}))` : inWords(block);
 }

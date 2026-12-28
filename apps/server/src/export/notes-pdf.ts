@@ -25,14 +25,22 @@ export const makePdf: MakePdf = async (title, notes) => {
   return paper.finish();
 };
 
+const LABELS = { example: "Example", mistake: "Common mistake", added: "Added, not in your material" };
+
 function addBlock(paper: Paper, block: NoteBlock): void {
-  if (block.kind === "bullets") paper.bullets(block.items);
-  else if (block.kind === "code") paper.code(block.text);
-  else if (block.kind === "paragraph") prose(paper, block.text);
-  else {
-    paper.text(block.kind === "example" ? "Example" : "Added, not in your material", { face: "bold", after: 2, keep: WITH_NEXT });
-    prose(paper, block.text, block.kind === "added" ? { after: 2 } : {});
-    if (block.kind === "added") reference(paper, block);
+  switch (block.kind) {
+    case "heading": paper.space(8); return paper.text(block.text, { face: "bold", size: 13, after: 6, keep: WITH_NEXT });
+    case "key": return paper.text(block.text, { face: "bold" });
+    case "paragraph": return prose(paper, block.text);
+    case "bullets": return paper.bullets(block.items);
+    case "steps": return paper.steps(block.items);
+    case "table": return paper.table(block.rows);
+    case "code": return paper.code(block.text);
+    case "figure": return void (paper.drawing(block.svg) || paper.text(`Figure: ${block.alt}`, { soft: true }));
+    default:
+      paper.text(LABELS[block.kind], { face: "bold", after: 2, keep: WITH_NEXT });
+      prose(paper, block.text, block.kind === "added" ? { after: 2 } : {});
+      if (block.kind === "added") reference(paper, block);
   }
 }
 

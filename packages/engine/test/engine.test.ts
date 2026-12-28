@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { Attempt, Card, Outline, Question, Step } from "@snow/shared";
-import { dealCards, ideasIn, isDone, nextQuickfire, nextStep, planSmartSession, planTest, reviewedConcepts, seeded, summarise } from "@snow/engine";
+import type { Attempt, Card, Outline, Question, Recall, RecallState, Step } from "@snow/shared";
+import { dealCards, ideasIn, isDone, isGap, knownFrom, nextQuickfire, nextStep, planSmartSession, planTest, reviewedConcepts, seeded, summarise } from "@snow/engine";
 
 const names = ["a", "b", "c", "d", "e", "f"];
 const outline: Outline = { sourceIds: [], categories: [{ id: "one", name: "One", concepts: names.slice(0, 3).map(concept) }, { id: "two", name: "Two", concepts: names.slice(3).map(concept) }] };
@@ -73,6 +73,29 @@ describe("smart session", () => {
     const usual = asked(plan([], questions, { count: 36 })), mixed = asked(plan([], questions, { count: 36, mixed: true }));
     expect(mixed).not.toEqual(usual);
     expect(mixed.toSorted()).toEqual(usual.toSorted());
+  });
+  describe("after the student wrote down what they know", () => {
+    const wrote = (states: Record<string, RecallState>, missed: string[] = []): Recall => ({ id: "r", at: new Date(5000).toISOString(), text: "", concepts: Object.entries(states).map(([conceptId, state]) => ({ conceptId, state, note: "", missed })) });
+    const levels = questions.map((q): Question => ({ ...q, difficulty: q.id.endsWith("0") ? "easy" : "hard" }));
+    const after = (recall: Recall, attempts: Attempt[] = [], count = 4) => asked(planSmartSession({ outline, questions: levels, attempts, recalls: [recall], random: seeded(1), count }));
+    it("begins with what they mixed up or left out", () => {
+      expect(conceptOf(after(wrote({ a: "solid", b: "solid", c: "solid", d: "solid", e: "missing", f: "solid" }))[0]!)).toBe("e");
+      expect(conceptOf(after(wrote({ a: "missing", f: "wrong" }))[0]!)).toBe("f");
+    });
+    it("asks about the ideas that were missing first, and easy questions before hard ones", () => {
+      expect(after(wrote({ e: "missing" }, ["e-2"]), [], 1)).toEqual(["e20"]);
+      expect(after(wrote({ a: "solid", b: "solid", c: "solid", d: "solid", e: "solid", f: "solid" }), [], 1)[0]).toMatch(/1$/);
+    });
+    it("goes by the answers again once there are three newer ones", () => {
+      const recall = wrote({ e: "wrong" }), newer = [6, 7, 8].map((n) => attempt("e00", 1, n));
+      expect(isGap(knownFrom([recall], newer.slice(1)), "e")).toBe(true);
+      expect(knownFrom([recall], newer).size).toBe(0);
+    });
+    it("goes by the newest text about a concept", () => {
+      const first = wrote({ a: "missing", b: "missing" }), second = { ...wrote({ a: "solid" }), at: new Date(9000).toISOString() };
+      const known = knownFrom([second, first], []);
+      expect([isGap(known, "a"), isGap(known, "b"), isGap(known, "c")]).toEqual([false, true, false]);
+    });
   });
   it("uses more cycles for more material", () => {
     expect(plan().cycles).toBeGreaterThan(plan([], questions.filter((q) => "ab".includes(q.conceptId))).cycles);

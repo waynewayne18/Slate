@@ -2,6 +2,8 @@
 export const SOURCE_PAGE = "https://github.com/waynewayne18/SnowStudy";
 /** Where anyone can read about Snow Study and download it. */
 export const WEBSITE = "https://snowstudy.app";
+/** Where feedback goes. */
+export const CONTACT = "contact@snowstudy.app";
 export const PRIVACY_PAGE = `${SOURCE_PAGE}/blob/main/PRIVACY.md`;
 
 /** GitHub refuses an address of more than about 8,000 characters, and one letter can take up nine of them. */

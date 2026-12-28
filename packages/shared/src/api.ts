@@ -1,4 +1,4 @@
-import type { Amount, Attempt, BuildStatus, Card, ChatMessage, ConnectionInfo, Folder, Learned, Mode, NoteSection, Outline, Perry, Question, QuickfireFrom, Rating, Session, Settings, Source, StudyTime, Topic } from "./domain.ts";
+import type { Amount, Attempt, BuildStatus, Card, CardMarks, ChatMessage, ConnectionInfo, Folder, Learned, Mode, NoteSection, Outline, Perry, Question, QuickfireFrom, Rating, Recall, RecallState, Session, Settings, Source, StudyTime, Topic } from "./domain.ts";
 
 /**
  * Everything the screens can ask for. It is described once and offered twice:
@@ -33,6 +33,13 @@ export interface Api {
   build(topic: string): Promise<void>;
 
   cards(topic: string): Promise<Card[]>;
+  /** Changes a card's words, or adds a card of the student's own if there is no `id`. */
+  saveCard(topic: string, card: CardDraft): Promise<Card>;
+  /** Takes it out of use. A session that has it already keeps it. */
+  removeCard(topic: string, cardId: string): Promise<void>;
+  cardMarks(topic: string): Promise<CardMarks>;
+  /** Remembers whether the student knew a card. */
+  markCard(topic: string, cardId: string, known: boolean): Promise<void>;
   notes(topic: string): Promise<NoteSection[]>;
   questions(topic: string): Promise<OpenQuestion[]>;
   /** Adds to the cards or questions that are there, and returns how many were added. */
@@ -60,6 +67,13 @@ export interface Api {
   /** Null if there is nothing to ask yet, as when only what has been `covered` in smart sessions should come up. */
   quickfire(topic: string, from: QuickfireFrom): Promise<OpenQuestion | null>;
   answerQuickfire(topic: string, questionId: string, answer: string): Promise<Attempt>;
+
+  /** What the student has written from memory, the oldest first. */
+  recalls(topic: string): Promise<Recall[]>;
+  /** Has the AI compare what the student remembers with the topic. The next smart sessions begin with what was missing. */
+  checkRecall(topic: string, written: RecallRequest): Promise<Recall>;
+  /** For when the student sees it differently from the AI. */
+  correctRecall(topic: string, recallId: string, conceptId: string, state: RecallState): Promise<Recall>;
 
   ratings(topic: string): Promise<Rating[]>;
   /** Saves a rating, changes it, or takes it back with `good: null`. A question or card with a thumbs down doesn't come up again. */
@@ -115,6 +129,8 @@ export interface SessionOptions {
   /** Leaves the unfinished session, whose marks are kept, and plans one in another order. Answers that weren't marked yet are dropped. */
   restart?: boolean;
 }
+export type CardDraft = Pick<Card, "conceptId" | "front" | "back"> & { id?: string };
+export type RecallRequest = Pick<Recall, "categoryId" | "text">;
 export type TopicChange = Partial<Pick<Topic, "name" | "purpose" | "folder">>;
 /** A question for the student, with answers that seem likely. */
 export interface Doubt { question: string; guesses: string[] }

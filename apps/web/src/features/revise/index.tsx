@@ -11,6 +11,7 @@ import { Perry } from "../../ui/perry/index.tsx";
 import { sectionsOf } from "../notes/sections.ts";
 import { Sheet } from "../notes/sheet.tsx";
 import { NotReady } from "../not-ready.tsx";
+import { useRewrite } from "../rewriting/use-rewrite.ts";
 import type { TabProps } from "../tabs.ts";
 import { AskAbout } from "./ask-about.tsx";
 import { SectionList, SectionPicker } from "./contents.tsx";
@@ -18,6 +19,7 @@ import { Tutor } from "./tutor/tutor.tsx";
 import { useConversation } from "./tutor/use-conversation.ts";
 import { useColumns } from "./use-columns.ts";
 import { useSheets } from "./use-sheets.ts";
+import { NotesNews, WriteAgain } from "./write-again.tsx";
 import "./revise.css";
 
 /** The notes, set like a printed document, with the tutor in a bar beside them that can be put away. */
@@ -25,6 +27,7 @@ export function Revise({ topic, reload }: TabProps) {
   const api = useApi();
   const load = useLoad(() => api.notes(topic.id), topic.id, `${topic.build.done}/${useRewrites(topic.id)[0]}`);
   const download = useAction(async () => saveFile(await api.exportNotes(topic.id)));
+  const rewriting = useRewrite(topic, reload);
   const page = useRef<HTMLDivElement>(null), area = useRef<HTMLDivElement>(null), box = useRef<HTMLTextAreaElement>(null), opener = useRef<HTMLButtonElement>(null);
   const fitting = useColumns(page);
   const hasTutor = topic.sources.length > 0, columns = hasTutor ? fitting : 1;
@@ -46,7 +49,8 @@ export function Revise({ topic, reload }: TabProps) {
   return <div ref={page} className={wide && !open ? "revise alone" : "revise"} data-columns={columns}>
     {columns === 3 && (written ? <SectionList {...contents} /> : <div />)}
     <div className="revise-notes">
-      <header className="page-head"><h1>Revise</h1>{written && <Button icon="download" disabled={download.busy} onClick={download.run}>{download.busy ? "Making the PDF" : "Download as PDF"}</Button>}</header>
+      <header className="page-head"><h1>Revise</h1>{written && <div className="row"><WriteAgain topic={topic} rewriting={rewriting} /><Button icon="download" disabled={download.busy} onClick={download.run}>{download.busy ? "Making the PDF" : "Download as PDF"}</Button></div>}</header>
+      <NotesNews topic={topic} notes={load.data ?? []} rewriting={rewriting} />
       {download.error && <Notice role="alert">{download.error}</Notice>}
       {columns < 3 && (written || ask) && <div className="revise-bar">
         {written && <SectionPicker {...contents} />}

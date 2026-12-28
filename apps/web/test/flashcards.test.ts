@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Card, Outline } from "@snow/shared";
-import { groupCards, inOrder, searchCards } from "../src/features/flashcards/cards.ts";
+import { groupCards, inOrder, notKnown, searchCards } from "../src/features/flashcards/cards.ts";
 
 const concept = (id: string, name = id) => ({ id, name, summary: "" });
 const outline: Outline = { sourceIds: [], categories: [{ id: "graphs", name: "Graphs", concepts: [concept("paths", "Shortest paths"), concept("trees")] }, { id: "empty", name: "Empty", concepts: [concept("none")] }, { id: "sorting", name: "Sorting", concepts: [concept("heap")] }] };
@@ -25,4 +25,8 @@ describe("searching", () => {
   it("needs every word, in any order", () => { expect(found("cafe dijkstra")).toEqual(["p1"]); expect(found("cafe heapsort")).toEqual([]); });
   it("takes symbols as they are", () => { expect(found("O(n")).toEqual(["h1"]); expect(found("d[v]")).toEqual(["p2"]); expect(found(".*")).toEqual([]); });
   it("shows everything for an empty search", () => expect(found("  ")).toHaveLength(4));
+});
+
+it("still has to learn the cards that were missed and the ones not looked at yet", () => {
+  expect(notKnown(cards, { h1: "known", t1: "missed" }).map((c) => c.id)).toEqual(["t1", "p1", "p2"]);
 });

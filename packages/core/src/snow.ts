@@ -1,4 +1,4 @@
-import { inUse, SnowError, type Api, type OpenQuestion, type Question, type Source, type Topic } from "@snow/shared";
+import { inUse, SnowError, type Api, type Card, type OpenQuestion, type Question, type Source, type Topic } from "@snow/shared";
 import { reviewedConcepts, type Random } from "@snow/engine";
 import { ContentBuilder } from "./content/builder.ts";
 import { findDoubt } from "./content/material.ts";
@@ -15,6 +15,7 @@ import type { Connections, Files, FindImage, FindRelease, GetProvider, MakePdf, 
 import { FolderStore } from "./storage/folder-store.ts";
 import { SettingsStore } from "./storage/settings-store.ts";
 import { TopicStore } from "./storage/topic-store.ts";
+import { checkRecall, correctRecall } from "./study/recall.ts";
 import { StudyService } from "./study/study-service.ts";
 import { Tutor } from "./study/tutor.ts";
 
@@ -57,6 +58,11 @@ export function createSnow({ files, connections, readUpload, makePdf, findImage,
     const source = (await store.sources(topic)).find((s) => s.id === id);
     if (!source) throw new SnowError("That material isn't in this topic.", "missing");
     return source;
+  };
+  const cardOf = async (topic: string, id: string): Promise<Card> => {
+    const card = (await store.cards(topic)).find((c) => c.id === id);
+    if (!card) throw new SnowError("That flashcard isn't in this topic.", "missing");
+    return card;
   };
   const knownFolder = async (id: string): Promise<string> => {
     if (!(await folders.all()).some((f) => f.id === id)) throw new SnowError("That folder doesn't exist.", "missing");
@@ -124,6 +130,21 @@ export function createSnow({ files, connections, readUpload, makePdf, findImage,
     }),
 
     cards: on((topic) => store.cards(topic)),
+    saveCard: on(async (topic, { id, conceptId, front, back }) => {
+      if (id) {
+        const card = { ...await cardOf(topic, id), front, back, own: true as const };
+        await store.changeCard(topic, card);
+        return card;
+      }
+      const category = (await store.outline(topic)).categories.find((c) => c.concepts.some((x) => x.id === conceptId));
+      if (!category) throw new SnowError("That concept isn't in this topic.", "missing");
+      const card: Card = { id: crypto.randomUUID(), conceptId, front, back, own: true };
+      await store.addCards(topic, category.id, [card]);
+      return card;
+    }),
+    removeCard: on(async (topic, cardId) => store.retire(topic, "cards", (await cardOf(topic, cardId)).id, true)),
+    cardMarks: on((topic) => store.cardMarks(topic)),
+    markCard: on(async (topic, cardId, known) => store.markCard(topic, (await cardOf(topic, cardId)).id, known)),
     notes: on((topic) => store.notes(topic)),
     questions: on(async (topic) => (await store.questions(topic)).map(withoutAnswer)),
     writeMore: on((topic, more) => builder.writeMore(topic, more)),
@@ -140,6 +161,10 @@ export function createSnow({ files, connections, readUpload, makePdf, findImage,
     finishSession: on((topic, sessionId) => study.finish(topic, sessionId)),
     quickfire: on(async (topic, from) => { const question = await study.quickfire(topic, from); return question ? withoutAnswer(question) : null; }),
     answerQuickfire: on((topic, questionId, answer) => study.answer(topic, questionId, answer, "quickfire")),
+
+    recalls: on((topic) => store.recalls(topic)),
+    checkRecall: on((topic, written) => checkRecall(store, getProvider, topic, written, now)),
+    correctRecall: on((topic, recallId, conceptId, state) => correctRecall(store, topic, recallId, conceptId, state)),
 
     ratings: on((topic) => ratings.of(topic)),
     rate: on((topic, rating) => ratings.rate(topic, rating)),

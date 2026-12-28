@@ -1,7 +1,8 @@
 import { useState } from "react";
-import { FINAL_ONE_IN, MAX_CONCEPTS_PER_CYCLE, QUESTIONS_PER_CONCEPT } from "@snow/engine";
-import { inUse, type Attempt, type OpenQuestion, type Session } from "@snow/shared";
+import { FINAL_ONE_IN, isGap, knownFrom, MAX_CONCEPTS_PER_CYCLE, QUESTIONS_PER_CONCEPT } from "@snow/engine";
+import { inUse, type Attempt, type OpenQuestion, type Recall, type Session } from "@snow/shared";
 import { useApi } from "../../app/api-context.tsx";
+import { formatCount } from "../../app/format.ts";
 import { Link } from "../../app/router.tsx";
 import { useSettings } from "../../app/settings.tsx";
 import { useAction, useLoad } from "../../app/use-load.ts";
@@ -14,17 +15,19 @@ import { answeredIn, roundName } from "./plan.ts";
 import { RunningOut } from "./running-out.tsx";
 import { Restart } from "./restart.tsx";
 import { SessionMap } from "./session-map.tsx";
-import type { usePlay } from "./use-play.ts";
+import type { usePlay } from "../use-play.ts";
+
+const gapsIn = (recalls: readonly Recall[], attempts: readonly Attempt[]) => { const known = knownFrom(recalls, attempts); return [...known.keys()].filter((id) => isGap(known, id)).length; };
 
 interface WelcomeProps extends TabProps { questions: readonly OpenQuestion[]; smart: ReturnType<typeof usePlay> }
 
 /** What the tab shows until the student starts or carries on. */
 export function Welcome({ topic, reload, questions, smart }: WelcomeProps) {
   const api = useApi();
-  const load = useLoad(() => Promise.all([api.currentSession(topic.id, "smart"), api.sessions(topic.id), api.attempts(topic.id)]), topic.id);
-  return <Page title="Smart questions" actions={<MoreButton topic={topic} reload={reload} what="questions" label="Add smart questions" />}><MoreNews topic={topic} reload={reload} /><Await load={load}>{([current, sessions, attempts]) => current
+  const load = useLoad(() => Promise.all([api.currentSession(topic.id, "smart"), api.sessions(topic.id), api.attempts(topic.id), api.recalls(topic.id)]), topic.id);
+  return <Page title="Smart questions" actions={<MoreButton topic={topic} reload={reload} what="questions" label="Add smart questions" />}><MoreNews topic={topic} reload={reload} /><Await load={load}>{([current, sessions, attempts, recalls]) => current
     ? <CarryOn session={current} questions={questions} attempts={attempts} onOpen={() => smart.show({ session: current })} onRestart={() => smart.restart(current)} />
-    : <><Start topic={topic} reload={reload} questions={inUse(questions)} attempts={attempts} onStart={smart.begin} />
+    : <><Start topic={topic} reload={reload} questions={inUse(questions)} attempts={attempts} gaps={gapsIn(recalls, attempts)} onStart={smart.begin} />
         <LastSession sessions={sessions} attempts={attempts} onOpen={(session) => smart.show({ session, marked: attemptsOf(session, attempts) })} /></>}</Await></Page>;
 }
 
@@ -42,7 +45,7 @@ function CarryOn({ session, questions, attempts, onOpen, onRestart }: { session:
 }
 
 /** What a session will hold, drawn with the same blocks as its map. */
-function Start({ topic, reload, questions, attempts, onStart }: TabProps & { questions: readonly OpenQuestion[]; attempts: readonly Attempt[]; onStart: () => Promise<void> }) {
+function Start({ topic, reload, questions, attempts, gaps, onStart }: TabProps & { questions: readonly OpenQuestion[]; attempts: readonly Attempt[]; /** How many concepts the student left out or mixed up when they wrote down what they know. */ gaps: number; onStart: () => Promise<void> }) {
   const { settings } = useSettings();
   const start = useAction(onStart);
   const perConcept = Map.groupBy(questions, (q) => q.conceptId);
@@ -58,6 +61,7 @@ function Start({ topic, reload, questions, attempts, onStart }: TabProps & { que
       {severalCycles && <Part kind="question" blocks={2} title="Questions from earlier cycles">Mostly on what you've found hard</Part>}
       {finalRound > 0 && <Part kind="question" blocks={Math.min(5, finalRound)} title="A final round">{finalRound === 1 ? "One last question" : `Up to ${finalRound} questions on what the session covered`}</Part>}
     </ol>
+    <p>{gaps ? <>This session begins with {formatCount(gaps, "gap")} from what you wrote in <Link to={{ screen: "topic", topic: topic.id, tab: "know" }}>What you know</Link>.</> : <>Know some of it already? <Link to={{ screen: "topic", topic: topic.id, tab: "know" }}>Write down what you know</Link> and the questions begin with your gaps.</>}</p>
     <HowMany total={questions.length} />
     <RunningOut topic={topic} reload={reload} questions={questions} attempts={attempts} count={count} />
     {topic.build.state === "running" && <Notice>More questions are still being written. A session you start now uses the {questions.length} that are ready.</Notice>}

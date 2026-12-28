@@ -25,7 +25,11 @@ function NotesPopUp({ topic, concept, onClose }: NotesProps & { onClose: () => v
   const sections = useMemo(() => sectionsOf(topic.outline, load.data ?? []), [topic.outline, load.data]);
   const at = topic.outline.categories.findIndex((c) => c.concepts.some((x) => x.id === concept)), ready = !!load.data;
   useEffect(() => { dialog.current!.showModal(); }, []);
-  useEffect(() => { if (ready && at > 0) pages.current?.children[at]?.scrollIntoView(); }, [ready, at]);
+  useEffect(() => { if (!ready || at < 0) return;
+    // Notes from before 1.11 have no part of its own for each concept, so those open at the section.
+    const own = [...pages.current?.querySelectorAll<HTMLElement>("[data-concept]") ?? []].find((part) => part.dataset.concept === concept);
+    (own ?? (at > 0 ? pages.current?.children[at] : undefined))?.scrollIntoView();
+  }, [ready, at, concept]);
   return <dialog ref={dialog} className="notes-pop-up" aria-labelledby="notes-pop-up-name" onClose={onClose} onClick={(e) => { if (e.target === e.currentTarget) dialog.current!.close(); }}>
     <header className="notes-pop-up-head"><h2 id="notes-pop-up-name">Revision notes</h2><Button look="quiet" icon="close" onClick={() => dialog.current!.close()}>Close</Button></header>
     <div className="notes-pop-up-pages" tabIndex={0} role="region" aria-label="Notes">

@@ -21,6 +21,7 @@ main:focus { outline: 0; }
 @media (hover: none) { .edge:not(.open) { width: 0; } .edge::before { display: none; } }
 
 .sidebar-top { display: flex; align-items: center; gap: 4px; margin-bottom: 8px; }
+button.tab { border: 0; background: none; text-align: left; cursor: pointer; }
 .tab { display: flex; align-items: center; gap: 12px; padding: 9px 10px; color: var(--soft); text-decoration: none; font-weight: 500; }
 .tab:hover { background: var(--raise); color: var(--ink); } .tab[aria-current] { background: var(--learned); color: var(--on-learned); }
 .tab:focus-visible { outline-offset: -3px; } .tab[aria-current]:focus-visible { outline-color: var(--on-learned); }

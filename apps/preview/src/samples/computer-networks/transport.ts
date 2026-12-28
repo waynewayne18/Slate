@@ -1,5 +1,5 @@
 import type { SampleCategory } from "../../sample.ts";
-import { congestionWindow, handshake } from "./figures.ts";
+import { congestionWindow, growth, handshake } from "./figures.ts";
 
 export const transport: SampleCategory = {
   name: "Transport layer",
@@ -134,15 +134,17 @@ export const transport: SampleCategory = {
         ["What does TCP Reno do after a timeout?", "It sets the threshold to half of what was on its way, puts the window back to 1 segment and begins slow start again."],
       ],
       notes: [
-        { kind: "paragraph", text: "The receiver's window protects the receiver. Something must also protect the network, because routers drop packets when their queues are full. TCP can't see inside the network, so each sender keeps a second limit, the congestion window, and adjusts it by watching for loss. The amount on its way is never more than the smaller of the two windows." },
-        { kind: "bullets", items: [
-          "Slow start: the window begins small and doubles every round trip, until it reaches a threshold called ssthresh.",
-          "Congestion avoidance: from there it grows by one segment per round trip.",
-          "Three duplicate ACKs: one packet is lost but others still get through, so TCP Reno halves its window and carries on from there.",
-          "Timeout: nothing is getting through, so the window goes back to one segment and slow start begins again.",
-          "Both times, the threshold becomes half of what was on its way.",
+        { kind: "key", text: "When routers get too busy they drop packets, and nobody tells the sender. So TCP finds a fair speed by itself: it speeds up little by little and slows down when something gets lost." },
+        { kind: "paragraph", text: "Say a sender may have one segment on its way. An acknowledgement comes back, so it tries two, then four, then eight. This limit is the congestion window. The receiver has a limit of its own, and the amount on its way is never more than the smaller of the two." },
+        { kind: "steps", items: [
+          "Slow start: the window begins at one segment and doubles every round trip, because the sender doesn't know yet how much fits.",
+          "Congestion avoidance: from a threshold called ssthresh it grows by one segment per round trip, because it may be close to the limit.",
+          "After a loss the threshold becomes half of what was on its way, and the window gets smaller too. How much smaller depends on how the sender noticed.",
         ] },
-        { kind: "code", text: "threshold = 8, three duplicate ACKs after round 7\n\nround    1   2   3   4   5   6   7  |  8   9\nwindow   1   2   4   8   9  10  11  |  5   6\n         doubling    |  plus one    |  halved" },
+        { kind: "table", rows: [["What the sender notices", "What it says about the network", "What TCP Reno does"], ["Three duplicate ACKs", "One packet is lost but others still get through", "Halves the window and carries on"], ["A timeout", "Nothing is getting through", "Goes back to one segment and slow start"]] },
+        { kind: "figure", svg: growth.svg, alt: growth.alt },
+        { kind: "example", text: "The threshold is 8 and there are three duplicate ACKs after round 7. The window goes 1, 2, 4, 8 while it doubles, then 9, 10, 11. Half of 11 is 5 in whole segments, so round 8 has a window of 5 and round 9 has 6." },
+        { kind: "mistake", text: "\u201cSlow start is slow.\u201d It starts small, but doubling is the fastest that the window ever grows. The slow part is congestion avoidance, which adds one segment per round trip." },
         { kind: "paragraph", text: "Growing by adding and shrinking by halving is called AIMD: additive increase, multiplicative decrease. When several connections share a link, it moves them towards equal shares, because a loss takes more away from the ones that had more." },
         { kind: "added", text: "TCP Reno is the version to learn from, but it isn't what your computer uses. Linux, Windows and Apple systems now default to CUBIC, which grows the window along a cubic curve and suits fast links over long distances better.", sourceTitle: "RFC 9438: CUBIC for fast and long-distance networks", sourceUrl: "https://www.rfc-editor.org/rfc/rfc9438" },
       ],

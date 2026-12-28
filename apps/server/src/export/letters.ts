@@ -12,7 +12,7 @@ const fonts: Record<Face, [string, string]> = {
   bold: [inFolder("Geist-SemiBold.ttf"), inFolder("DejaVuSans-Bold.ttf")],
   code: [inFolder("DejaVuSansMono.ttf"), inFolder("DejaVuSans.ttf")],
 };
-export const plainFont = fonts.text[0];
+export const plainFont = fonts.text[0], boldFont = fonts.bold[0];
 
 /** Greek, small raised and lowered signs, arrows and maths. Geist has only some of them, and λ ∈ Σ in two styles looks like a mistake. */
 const SIGN = /[\p{Script=Greek}\u2070-\u209f\u2190-\u22ff]/u;

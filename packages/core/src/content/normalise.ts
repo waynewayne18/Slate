@@ -68,11 +68,16 @@ async function toFigure(v: Variant, findImage: FindImage): Promise<Figure | unde
   const { kind, value, alt } = v.figure;
   if (kind === "none") return undefined;
   if (kind === "svg") {
-    const svg = /<svg[\s\S]*<\/svg>/i.exec(value)?.[0];
-    return svg ? { kind: "svg", svg: svg.includes("xmlns=") ? svg : svg.replace("<svg", '<svg xmlns="http://www.w3.org/2000/svg"'), alt } : "missing";
+    const svg = drawingIn(value);
+    return svg ? { kind: "svg", svg, alt } : "missing";
   }
   const found = await findImage(value).catch(() => undefined);
   return found ? { kind: "image", alt, ...found } : "missing";
+}
+
+function drawingIn(text: string): string | undefined {
+  const svg = /<svg[\s\S]*<\/svg>/i.exec(text)?.[0];
+  return svg?.includes("xmlns=") ? svg : svg?.replace("<svg", '<svg xmlns="http://www.w3.org/2000/svg"');
 }
 
 /** Leaves out a card that asks the same as one before it. */
@@ -80,7 +85,7 @@ export function toCards(category: Category, reply: z.infer<typeof CardsReply>, e
   const asked = new Set(existing.map((c) => nameKey(c.front)));
   return reply.cards.flatMap((c) => {
     const concept = byName(category.concepts, c.concept), key = nameKey(c.front);
-    if (asked.has(key)) return [];
+    if (asked.has(key) || !c.front.trim() || !c.back.trim()) return [];
     asked.add(key);
     return concept ? [{ id: crypto.randomUUID(), conceptId: concept.id, front: c.front, back: c.back }] : [];
   });
@@ -92,9 +97,27 @@ export function toNotes(category: Category, reply: z.infer<typeof NotesReply>, f
   const reference = (r: { sourceTitle: string; sourceUrl: string }) => (known.has(r.sourceUrl) ? { sourceTitle: r.sourceTitle || r.sourceUrl, sourceUrl: r.sourceUrl } : {});
   return {
     categoryId: category.id, title: category.name, conceptIds: category.concepts.map((c) => c.id),
-    blocks: reply.blocks.map((b): NoteBlock => b.kind === "bullets" ? { kind: "bullets", items: b.items } : b.kind === "added" ? { kind: "added", text: b.text, ...reference(b) } : { kind: b.kind, text: b.text }),
+    blocks: reply.blocks.flatMap((b): NoteBlock[] => {
+      if (b.kind === "bullets" || b.kind === "steps") return some(b.items).length ? [{ kind: b.kind, items: some(b.items) }] : [];
+      if (b.kind === "table") return toTable(b.rows);
+      if (b.kind === "figure") { const svg = drawingIn(b.text); return svg ? [{ kind: "figure", svg, alt: b.alt }] : []; }
+      if (!b.text.trim()) return [];
+      if (b.kind === "added") return [{ kind: "added", text: b.text, ...reference(b) }];
+      if (b.kind !== "heading") return [{ kind: b.kind, text: b.text }];
+      const concept = byName(category.concepts, b.text);
+      return [{ kind: "heading", text: b.text, ...(concept ? { conceptId: concept.id } : {}) }];
+    }),
     related: reply.related.map((r) => ({ text: r.text, ...reference(r) })),
   };
+}
+
+const some = (items: readonly string[]) => items.filter((item) => item.trim());
+
+/** Fills up rows that came out too short. What would have only one row or column is said without a table. */
+function toTable(rows: readonly (readonly string[])[]): NoteBlock[] {
+  const full = rows.filter((row) => some(row).length), columns = Math.max(0, ...full.map((row) => row.length));
+  if (full.length < 2 || columns < 2) return full.length ? [{ kind: "bullets", items: some(full.flat()) }] : [];
+  return [{ kind: "table", rows: full.map((row) => Array.from({ length: columns }, (_, i) => row[i] ?? "")) }];
 }
 
 /** Brackets belong to a link when they come in pairs, as in ".../wiki/Set_(mathematics)". The marks after a link don't. */

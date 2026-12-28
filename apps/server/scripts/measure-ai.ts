@@ -76,7 +76,7 @@ async function likeTheApp(run: string, ai: AiProvider, material: string): Promis
   const words = (value: unknown) => JSON.stringify(value).split(/\s+/).length;
   const made = {
     categories: outline.categories.length, concepts: outline.categories.flatMap((c) => c.concepts).length, questions: questions.length, written: questions.filter((q) => q.type === "written").length, drawings: questions.filter((q) => q.figure).length,
-    conceptsWithout: gaps.length, cards: cards.length, noteSections: notes.length, noteWords: words(notes.map((n) => n.blocks.map((b) => ("items" in b ? b.items : b.text)))), links: notes.flatMap((n) => [...n.blocks, ...n.related]).filter((b) => "sourceUrl" in b && b.sourceUrl).length,
+    conceptsWithout: gaps.length, cards: cards.length, noteSections: notes.length, noteWords: words(notes.map((n) => n.blocks.map((b) => ("items" in b ? b.items : "rows" in b ? b.rows : "text" in b ? b.text : b.alt)))), links: notes.flatMap((n) => [...n.blocks, ...n.related]).filter((b) => "sourceUrl" in b && b.sourceUrl).length,
   };
   writeFileSync(join(out, `${run.replace(":", "-")}.json`), JSON.stringify({ made, outline, questions, cards, notes }, null, 1));
   const session = await snow.startSession(id, "smart", { questions: 10 });

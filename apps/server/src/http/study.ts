@@ -1,7 +1,7 @@
-import { Amount, QuickfireFrom, Rating, StudyTime, type Api } from "@snow/shared";
+import { Amount, QuickfireFrom, Rating, RecallState, StudyTime, type Api } from "@snow/shared";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
-import { check, Id, sessionOf, studyTimeOf, topicOf } from "./inputs.ts";
+import { check, Id, recallOf, sessionOf, studyTimeOf, topicOf } from "./inputs.ts";
 import { slowly } from "./slowly.ts";
 
 const Mode = z.enum(["smart", "test"]);
@@ -13,6 +13,8 @@ const Step = z.object({ position: z.number().int().nonnegative(), answer: Writte
 const Answer = z.object({ questionId: Id, answer: Written });
 const Studied = StudyTime.omit({ id: true }).extend({ startedAt: z.iso.datetime() });
 const Rate = Rating.extend({ id: Id, good: z.boolean().nullable() });
+const Remembered = z.object({ categoryId: Id.optional(), text: z.string().trim().min(1, "Write down what you know first.").max(50_000, "That is too long to check in one go. Pick one part of the topic.") });
+const Correction = z.object({ conceptId: Id, state: RecallState });
 const Message = z.object({ text: z.string().trim().min(1, "Write something to ask first.").max(50_000, "That message is too long. Shorten it, then send it again.") });
 
 /** Sessions, quickfire, results, study time and the chat with Perry. */
@@ -42,6 +44,15 @@ export function studyRoutes(app: FastifyInstance, snow: Api): void {
   app.post("/api/topics/:topic/quickfire", (request, reply) => {
     const topic = topicOf(request), { questionId, answer } = check(Answer, request.body);
     return slowly(reply, () => snow.answerQuickfire(topic, questionId, answer));
+  });
+  app.get("/api/topics/:topic/recalls", (request) => snow.recalls(topicOf(request)));
+  app.post("/api/topics/:topic/recalls", (request, reply) => {
+    const topic = topicOf(request), { categoryId, text } = check(Remembered, request.body);
+    return slowly(reply, () => snow.checkRecall(topic, { text, ...(categoryId ? { categoryId } : {}) }));
+  });
+  app.patch("/api/topics/:topic/recalls/:recall", (request) => {
+    const { topic, recall } = recallOf(request), { conceptId, state } = check(Correction, request.body);
+    return snow.correctRecall(topic, recall, conceptId, state);
   });
   app.get("/api/topics/:topic/ratings", (request) => snow.ratings(topicOf(request)));
   app.put("/api/topics/:topic/ratings", async (request, reply) => { await snow.rate(topicOf(request), check(Rate, request.body)); return reply.send(); });

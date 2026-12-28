@@ -1,7 +1,7 @@
 import { withLine, withoutLine, type Learned } from "@snow/shared";
 import { useApi } from "../../app/api-context.tsx";
 import { useKept } from "../../app/use-kept.ts";
-import { useSnowDraft } from "./use-draft.ts";
+import { useSnowDraft } from "../../app/use-snow-draft.ts";
 
 interface Known { lines: Learned[] | undefined; /** Whether there is one that the student hasn't been shown yet. */ news: boolean }
 const NONE: Known = { lines: undefined, news: false };

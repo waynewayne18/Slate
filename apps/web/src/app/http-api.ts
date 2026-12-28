@@ -47,6 +47,10 @@ export function httpApi(base = ""): Api {
     build: (topic) => post(at(topic, "/build")),
 
     cards: (topic) => get(at(topic, "/cards")),
+    saveCard: (topic, card) => call("PUT", at(topic, "/cards"), card),
+    removeCard: (topic, id) => call("DELETE", at(topic, `/cards/${encodeURIComponent(id)}`), {}),
+    cardMarks: (topic) => get(at(topic, "/card-marks")),
+    markCard: (topic, id, known) => call("PUT", at(topic, `/card-marks/${encodeURIComponent(id)}`), { known }),
     notes: (topic) => get(at(topic, "/notes")),
     questions: (topic) => get(at(topic, "/questions")),
     writeMore: (topic, more) => post(at(topic, "/more"), more),
@@ -64,6 +68,10 @@ export function httpApi(base = ""): Api {
 
     quickfire: (topic, from) => get(at(topic, `/quickfire?from=${from}`)),
     answerQuickfire: (topic, questionId, answer) => post(at(topic, "/quickfire"), { questionId, answer }),
+
+    recalls: (topic) => get(at(topic, "/recalls")),
+    checkRecall: (topic, written) => post(at(topic, "/recalls"), written),
+    correctRecall: (topic, id, conceptId, state) => call("PATCH", at(topic, `/recalls/${encodeURIComponent(id)}`), { conceptId, state }),
 
     ratings: (topic) => get(at(topic, "/ratings")),
     rate: (topic, rating) => call("PUT", at(topic, "/ratings"), rating),

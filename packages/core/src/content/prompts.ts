@@ -22,6 +22,8 @@ export const outline = (existing: Category[]) => ({
   prompt: `List the categories in this material and the concepts in each, in the order a student should learn them. Cover all of the material and nothing outside it. A concept is small enough to learn in one sitting. Give each a one-sentence summary. Concept names must be unique.${existing.length ? `\n\nThis topic already has the categories below. Reuse a category's exact name where a new concept belongs in it, and list only concepts that aren't there yet:\n${existing.map((c) => `- ${c.name}: ${c.concepts.map((x) => x.name).join(", ")}`).join("\n")}` : ""}`,
 });
 
+/** Snow Study's pink and blue, for the drawings. */
+const PICK_OUT = "#ff4fa0 and #3d8bff";
 /** How many searches one look around the web may take. Each one brings pages to read, which is what costs. */
 const MOST_SEARCHES = 5;
 const conceptList = (c: Category) => c.concepts.map((x) => `- ${x.name}: ${x.summary}`).join("\n");
@@ -38,7 +40,7 @@ ${total ? `Write about ${total} questions in all.` : `For each concept pick the 
 - These concepts have questions of their own, so leave what belongs to them out: ${others.join("; ")}.` : ""}
 - Multiple choice: four options, one clearly right, wrong ones that reflect real misunderstandings.
 - Written: 2 to 10 marks. Each mark scheme entry is one specific, checkable point. State what is needed for full marks in the wording of the question.
-- Add a figure only when the question needs one. Prefer an svg you draw yourself, with black lines and text on a white background, using #ff4fa0 and #3d8bff to pick things out. Use photo only for real things a drawing can't show. A figure must not give away the answer.
+- Add a figure only when the question needs one. Prefer an svg you draw yourself, with black lines and text on a white background, using ${PICK_OUT} to pick things out. Use photo only for real things a drawing can't show. A figure must not give away the answer.
 - ${FORMAT_RULE}${existing.length ? `\n\nThe student already has questions on the ideas below, so pick others. Only where a concept has nothing else left to test, write a new variation of one of them that comes at it from another side, and keep that idea's wording:\n${existing.map((i) => `- ${i}`).join("\n")}` : ""}${request ? `\n\n${askedFor(request)}` : ""}`,
 });
 
@@ -52,7 +54,13 @@ export const insteadOf = (request: string, ideas: readonly string[]) => `${reque
 
 export const cards = (category: Category, existing: string[], request?: string) => ({
   customisable: true, system: `You write flashcards that make students recall, not recognise. ${DATA_RULE} ${SAFE_RULE}`,
-  prompt: `Write flashcards for "${category.name}". Two to five for each concept, each testing one fact or idea. The answer comes from the material. It is short but complete: the fact, and why or how in a sentence where there is a reason or a method. ${FORMAT_RULE}
+  prompt: `Write flashcards for "${category.name}". Two to five for each concept, and together they hold what a student has to know about it without looking. The answers come from the material.
+
+- One card asks for one thing, and has one right answer that is the same every time. Ask for the parts of a long list on cards of their own, or ask what its parts have in common.
+- The front is a precise question. It makes sense among cards on other subjects, so it names what it is about. It doesn't give the answer away, and it can't be answered with yes or no.
+- Mix kinds of questions: what something means, why it is so, how it differs from what it gets confused with, what happens if, when to use it, and the next step of a method. Ask for a reason or a difference at least as often as for a definition.
+- The back is one or two short sentences: the answer first, and then why or how where there is a reason or a method. Leave out everything the question doesn't ask for.
+- ${FORMAT_RULE}
 
 Concepts:
 ${conceptList(category)}${existing.length ? `\n\nThe student already has the cards below, so test other facts, or the same ones from the other side. Write fewer where little is left:\n${existing.map((front) => `- ${front}`).join("\n")}` : ""}${request ? `\n\n${askedFor(request)}` : ""}`,
@@ -81,12 +89,27 @@ export const research = (categories: readonly Category[]) => ({
 });
 
 export const notes = (category: Category, findings: string, request?: string) => ({
-  customisable: true, system: `You are a diligent student writing revision notes for a friend: easy to follow, but complete. ${DATA_RULE} ${SAFE_RULE}`,
-  prompt: `Write the notes for "${category.name}". Explain everything the material says about it, in plain words, building each idea on the last. Use examples and comparisons where they help.
+  customisable: true, system: `You write revision notes the way a very good tutor explains: the point first, in plain words, with nothing in the way. ${DATA_RULE} ${SAFE_RULE}`,
+  prompt: `Write the notes for "${category.name}". A student should find the main idea of each concept at a glance. Somebody who missed the lecture should understand all of it from these notes alone, and then be able to answer any exam question on it.
 
-- Use "added" for anything that isn't in the material, however small, including your own background facts. Give its source from the research list if there is one. That list covers other sections too, so use only what belongs in this one.
+Take the concepts in the order below. Begin each one with these two blocks:
+1. "heading": the concept's name, exactly as below.
+2. "key": the main idea in one or two sentences that a beginner understands. Say what it is for or which problem it solves.
+
+Then explain it in short blocks. How many depends on the concept: a plain definition needs about 100 words, and a hard idea or a method can need 600 or more. Never leave out a step or a reason to keep it short, and never fill space:
+- Go from the known to the new. Show one concrete case with real values first and then give the general rule. Say why something is so, not only that it is.
+- One thought for each "paragraph", in two to four short sentences. Explain a term where it first comes up.
+- "steps" for a process or a method, in order, each with its reason. "table" to compare things. "bullets" only for a real list.
+- "example" for a method or a calculation, worked through correctly from the problem to the answer, with every step.
+- "mistake" only for a mistake that students really make here: what they think, why it is wrong and what is right instead.
+- "figure" only where a shape, a sequence or a structure is hard to follow in words. Most concepts need none. It is an svg with a viewBox, no wider than 640, with black lines and text on a white background, using ${PICK_OUT} to pick things out.
+- "code" for code, without fences.
+
+Every fact, definition, formula, condition and reason in the material that an exam could ask about must be in the notes once. Before you finish, go through the material again and add what is missing. Leave out what the material says twice, small talk, and notices about the course.
+
+- Use "added" for anything that isn't in the material, however small, including your own background facts. Give its source from the research list if there is one. That list covers other sections too, so use only what belongs in this one. Where the material skips something that is needed to understand a concept, as slides often do, fill it in this way. Leave out facts that are only interesting.
 - Put things that are related but not needed for this material in "related", never in "blocks".
-- Use "code" for code, without fences. Elsewhere put short code in backticks, write maths with Unicode symbols, and use no other Markdown.
+- Outside "code" put short code in backticks, write maths with Unicode symbols, and use no other Markdown.
 
 Concepts:
 ${conceptList(category)}

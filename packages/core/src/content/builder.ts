@@ -185,12 +185,12 @@ export class ContentBuilder {
 
   private async cards(ai: AiProvider, topic: string, material: string, category: Category, request?: string, again = false): Promise<number> {
     const { store } = this.deps, concepts = new Set(category.concepts.map((c) => c.id));
-    const old = inUse(await store.cards(topic)).filter((c) => concepts.has(c.conceptId)), existing = again ? [] : old;
+    const old = inUse(await store.cards(topic)).filter((c) => concepts.has(c.conceptId)), existing = again ? old.filter((c) => c.own) : old;
     const wish = again && request ? prompts.insteadOf(request, []) : request;
     const added = toCards(category, await ai.generate({ ...await this.asLiked(topic, "cards", prompts.cards(category, existing.map((c) => c.front), wish)), material, schema: CardsReply }), existing);
     const covered = new Set(added.map((c) => c.conceptId));
-    // The cards that teach go too. The next smart session writes the ones it needs.
-    await store.addCards(topic, category.id, added, new Set(again ? old.filter((c) => covered.has(c.conceptId)).map((c) => c.id) : []));
+    // The student's own stay. The cards that teach go too. The next smart session writes the ones it needs.
+    await store.addCards(topic, category.id, added, new Set(again ? old.filter((c) => !c.own && covered.has(c.conceptId)).map((c) => c.id) : []));
     return added.length;
   }
 

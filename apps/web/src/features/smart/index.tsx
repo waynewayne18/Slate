@@ -7,7 +7,7 @@ import { NotReady } from "../not-ready.tsx";
 import type { TabProps } from "../tabs.ts";
 import { End } from "./end.tsx";
 import { StepOnScreen } from "./step.tsx";
-import { usePlay } from "./use-play.ts";
+import { usePlay } from "../use-play.ts";
 import { Welcome } from "./welcome.tsx";
 import "./smart.css";
 

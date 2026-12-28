@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { Attempt, BuildStatus, Card, ChatMessage, NoteSection, Outline, Question, Session, SnowError, Source, StudyTime, Topic, type FileData, type TopicChange } from "@snow/shared";
+import { Attempt, BuildStatus, Card, CardMarks, ChatMessage, NoteSection, Outline, Question, Recall, Session, SnowError, Source, StudyTime, Topic, type FileData, type TopicChange } from "@snow/shared";
 import { InOrder } from "../in-order.ts";
 import { nameKey, uniqueId } from "../names.ts";
 import type { Files } from "../ports.ts";
@@ -108,8 +108,21 @@ export class TopicStore {
       if (question) await this.json.change(z.array(Question), `questions/${topic}/${question.categoryId}/${question.conceptId}.json`, (old = []) => old.map(mark));
       return;
     }
-    const card = (await this.cards(topic)).find((c) => c.id === id), category = (await this.outline(topic)).categories.find((c) => c.concepts.some((x) => x.id === card?.conceptId));
-    if (category) await this.json.change(z.array(Card), `topics/${topic}/cards/${category.id}.json`, (old = []) => old.map(mark));
+    const card = (await this.cards(topic)).find((c) => c.id === id);
+    if (card) await this.changeCard(topic, mark(card));
+  }
+  /** Puts it where the one with the same id was. */
+  async changeCard(topic: string, card: Card): Promise<void> {
+    const category = (await this.outline(topic)).categories.find((c) => c.concepts.some((x) => x.id === card.conceptId));
+    if (category) await this.json.change(z.array(Card), `topics/${topic}/cards/${category.id}.json`, (old = []) => old.map((other) => (other.id === card.id ? card : other)));
+  }
+  async cardMarks(topic: string): Promise<CardMarks> { return (await this.json.get(CardMarks, `topics/${topic}/card-marks.json`)) ?? {}; }
+  async markCard(topic: string, card: string, known: boolean): Promise<void> { await this.json.change(CardMarks, `topics/${topic}/card-marks.json`, (old = {}): CardMarks => ({ ...old, [card]: known ? "known" : "missed" })); }
+
+  async recalls(topic: string): Promise<Recall[]> { return (await this.json.get(z.array(Recall), `topics/${topic}/recalls.json`)) ?? []; }
+  /** One with the same id takes the place of the first. */
+  async saveRecall(topic: string, recall: Recall): Promise<void> {
+    await this.json.change(z.array(Recall), `topics/${topic}/recalls.json`, (old = []) => (old.some(({ id }) => id === recall.id) ? old.map((other) => (other.id === recall.id ? recall : other)) : [...old, recall]));
   }
 
   attempts(topic: string) { return this.json.lines(Attempt, `topics/${topic}/attempts.jsonl`); }

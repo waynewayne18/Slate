@@ -1,4 +1,4 @@
-import type { Card, Outline } from "@snow/shared";
+import type { Card, CardMarks, Outline } from "@snow/shared";
 
 export interface NamedCard extends Card { concept: string }
 export interface CardGroup { id: string; name: string; cards: NamedCard[] }
@@ -27,3 +27,6 @@ export function searchCards(groups: readonly CardGroup[], search: string): CardG
   const matches = (card: NamedCard) => { const text = plain(`${card.front}\n${card.back}\n${card.concept}`); return words.every((word) => text.includes(word)); };
   return groups.map((group) => ({ ...group, cards: group.cards.filter(matches) })).filter((group) => group.cards.length);
 }
+
+/** What a student doesn't know yet: what they missed, and what they haven't said anything about. */
+export const notKnown = <T extends Card>(cards: readonly T[], marks: CardMarks): T[] => cards.filter((card) => marks[card.id] !== "known");

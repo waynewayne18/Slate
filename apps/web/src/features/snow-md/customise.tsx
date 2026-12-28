@@ -7,8 +7,9 @@ import { useAi } from "../../app/use-ai.ts";
 import { useAction } from "../../app/use-load.ts";
 import { Button, Dialog, Notice } from "../../ui/index.tsx";
 import { ConnectAi, ProblemNotice } from "../../ui/question/index.tsx";
-import { Guidelines, NotAllowed } from "./guidelines.tsx";
-import type { Agreed } from "./use-rewrite.ts";
+import { NotAllowed } from "../rewriting/not-allowed.tsx";
+import { Guidelines } from "./guidelines.tsx";
+import type { Agreed } from "../rewriting/use-rewrite.ts";
 
 const EXAMPLES = ["Make every question more detailed, then write them again", "Make the questions shorter and simpler, then write them again", "Rewrite the flashcards so each one holds a single short fact", "Perry should explain with an everyday example first"];
 const NAMES = { questions: "question", cards: "flashcard", notes: "section" } satisfies Record<Rewrite["what"], string>;

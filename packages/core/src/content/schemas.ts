@@ -37,8 +37,9 @@ export const CardsReply = z.object({ cards: z.array(z.object({ concept: z.string
 const Reference = { sourceTitle: z.string().describe("Empty if there is no source"), sourceUrl: z.string().describe("Only a URL from the research list, else empty") };
 export const NotesReply = z.object({
   blocks: z.array(z.object({
-    kind: z.enum(["paragraph", "bullets", "example", "code", "added"]),
-    text: z.string().describe("Empty for bullets"), items: z.array(z.string()).describe("Bullets only"), ...Reference,
+    kind: z.enum(["heading", "key", "paragraph", "bullets", "steps", "table", "figure", "example", "mistake", "code", "added"]),
+    text: z.string().describe("The svg for a figure. Empty for bullets, steps and tables"), items: z.array(z.string()).describe("Bullets and steps only"),
+    rows: z.array(z.array(z.string())).describe("Tables only. The first row names the columns"), alt: z.string().describe("Figures only: what it shows, for someone who can't see it"), ...Reference,
   })),
   related: z.array(z.object({ text: z.string(), ...Reference })),
 });

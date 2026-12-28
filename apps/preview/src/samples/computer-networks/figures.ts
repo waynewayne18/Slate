@@ -21,6 +21,13 @@ export const congestionWindow = drawing(570, 340,
   ${windows.map((w, i) => `<rect x="${x(i + 1) - 4}" y="${y(w) - 4}" width="8" height="8"/>`).join("")}
   <text x="300" y="328">Round</text><text x="50" y="18" text-anchor="start">Congestion window (segments)</text>`);
 
+const grown = [1, 2, 4, 8, 9, 10, 11, 5, 6];
+export const growth = drawing(480, 260,
+  `Bars for the congestion window in rounds 1 to 9: ${grown.join(", ")}. It doubles up to 8, then grows by one, and is halved after round 7.`,
+  `${grown.map((w, i) => `<rect x="${38 + i * 46}" y="${200 - w * 14}" width="36" height="${w * 14}" fill="${i < 4 ? "#3d8bff" : i < 7 ? "#ff4fa0" : "#000"}"/><text x="${56 + i * 46}" y="${192 - w * 14}">${w}</text>`).join("")}
+  <path d="M28 201H452" stroke="#000" stroke-width="2"/>
+  <g font-size="14"><text x="125" y="226">doubles</text><text x="286" y="226">plus one</text><text x="401" y="226">halved</text><text x="240" y="252">Round 1 to 9</text></g>`);
+
 const box = (cx: number, cy: number, width: number, name: string, stroke = "#000") => `<rect x="${cx - width / 2}" y="${cy - 20}" width="${width}" height="40" fill="#fff" stroke="${stroke}" stroke-width="${stroke === "#000" ? 2 : 4}"/><text x="${cx}" y="${cy + 6}">${name}</text>`;
 export const twoSubnets = drawing(660, 330,
   "Network diagram. A router joins two networks through its addresses 172.16.5.1 and 172.16.5.129. The left-hand network is 172.16.5.0/25. Its switch connects host A, 172.16.5.20, and host B, 172.16.5.140. The right-hand network is 172.16.5.128/25. Its switch connects host C, 172.16.5.150.",

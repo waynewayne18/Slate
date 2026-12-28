@@ -5,11 +5,12 @@ import { PlanReply } from "../src/customise/plan.ts";
 import { ReviewReply } from "../src/content/review.ts";
 import { PatternReply } from "../src/feedback/learn.ts";
 import { CardsReply, DoubtReply, LessonsReply, NotesReply, OutlineReply, QuestionsReply } from "../src/content/schemas.ts";
+import { RecallReply } from "../src/study/recall.ts";
 
 const none = { kind: "none" as const, value: "", alt: "" };
 const written = (prompt: string) => ({ type: "written" as const, difficulty: "easy" as const, prompt, options: [], answerIndex: -1, markScheme: [{ point: "says why", marks: 2 }], modelAnswer: "Because", figure: none });
 const mcq = (prompt: string) => ({ type: "mcq" as const, difficulty: "easy" as const, prompt, options: ["right", "x", "y", "z"], answerIndex: 0, markScheme: [], modelAnswer: "right", figure: none });
-const note = { text: "", items: [], sourceTitle: "", sourceUrl: "" };
+const note = { text: "", items: [], rows: [], alt: "", sourceTitle: "", sourceUrl: "" };
 
 /** Stands in for a real AI. A test can change what it replies, or make it fail on one kind of request. */
 export class FakeAi implements AiProvider {
@@ -24,6 +25,7 @@ export class FakeAi implements AiProvider {
   pattern = { line: "", why: "" };
   problems: unknown[] = [];
   plan: Record<string, unknown> = { rewrite: [], summary: "", line: "" };
+  recall: unknown = { concepts: [] };
   failOn?: unknown;
 
   asked(schema: unknown) { return this.calls.filter((c) => c.schema === schema); }
@@ -37,6 +39,7 @@ export class FakeAi implements AiProvider {
       : schema === CheckReply ? { problems: this.problems }
       : schema === ReviewReply ? { weak: this.weak }
       : schema === PatternReply ? this.pattern
+      : schema === RecallReply ? this.recall
       : schema === PlanReply ? { problems: this.problems, ...this.plan }
       : schema === OutlineReply ? this.outlines.shift()
       : schema === QuestionsReply ? { ideas: concepts.map((c) => ({ concept: c, idea: `why ${c}`, variants: [mcq(`${c} one`), written(`${c} two`), { ...mcq(`${c} broken`), answerIndex: 9 }] })) }

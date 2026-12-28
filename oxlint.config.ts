@@ -22,7 +22,7 @@ const others = (part: Part): Refused => {
   return { regex: `^@snow/(${parts.filter((other) => !uses.includes(other)).join("|")})(/|$)`, message: `${part} may use ${uses.join(", ") || "no other part"}. See docs/adr/003.` };
 };
 
-const tabs = "flashcards|smart|quickfire|revise|test|timer|progress|snow-md|games";
+const tabs = "flashcards|smart|quickfire|revise|test|timer|progress|snow-md|games|know";
 const otherTab: Refused = { regex: `^(\\.\\./)+(${tabs})/`, message: "Tabs don't know each other. Move what they share to ui/ or app/." };
 const anyScreen: Refused = { regex: "(^|/)features/", message: "What screens share doesn't know the screens." };
 const otherConnection: Refused = { regex: "^\\.\\./(chat-completions|chatgpt|claude-api|claude-code|copilot)/", message: "Connections don't know each other. Move what they share up to connections/." };

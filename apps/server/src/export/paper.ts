@@ -1,12 +1,19 @@
+// Parts that build on this one need its types too.
+// oxlint-disable-next-line typescript/triple-slash-reference
+/// <reference path="./svg-to-pdfkit.d.ts" />
 import PDFDocument from "pdfkit";
+import SVGtoPDF from "svg-to-pdfkit";
 import { readsFromRight, toPaperOrder } from "./direction.ts";
-import { addRun, MISSING, plainFont, toRuns, type Face, type Run } from "./letters.ts";
+import { addRun, boldFont, MISSING, plainFont, toRuns, type Face, type Run } from "./letters.ts";
 
 const INK = "#000000", SOFT = "#5c5c5c", LINE = "#b8b8b8", LINK = "#1558d6";
 const MARGIN = 64, TOP = 64, FOOT = 72;
 const TEXT = 10.5, LEADING = 1.5;
 const CODE = 9, CODE_SMALLEST = 7, CODE_PADDING = 10;
 const DOT = 3.2;
+const CELL_GAP = 12;
+/** Room for the row below the names of the columns. */
+const WITH_FIRST_ROW = 30;
 /** Every letter of the code font is this wide, as a share of its size. */
 const CODE_WIDTH = 0.602;
 
@@ -51,6 +58,54 @@ export class Paper {
       this.text(item, { indent: 16, after: 4 });
     }
     this.y += 6;
+  }
+
+  /** Each step has its number in front. */
+  steps(items: readonly string[]): void {
+    items.forEach((item, i) => {
+      this.need(TEXT * LEADING * 2);
+      const number = toRuns(`${i + 1}.`, "bold"), { y } = this;
+      this.draw(number, readsFromRight(item) ? this.right - this.width(number, TEXT) : MARGIN, TEXT * LEADING, TEXT, INK);
+      this.y = y;
+      this.text(item, { indent: 20, after: 4 });
+    });
+    this.y += 6;
+  }
+
+  /** The first row is set in bold. A column gets more room the more there is in it, and a row stays on one page. */
+  table(rows: readonly (readonly string[])[]): void {
+    const count = rows[0]?.length ?? 0, room = this.right - MARGIN - CELL_GAP * (count - 1), size = TEXT - 1, height = size * 1.4;
+    const longest = Array.from({ length: count }, (_, i) => Math.min(60, Math.max(8, ...rows.map((row) => row[i]!.length)))), all = longest.reduce((sum, n) => sum + n, 0);
+    rows.forEach((row, at) => {
+      const cells = row.map((cell, i) => this.toLines(cell.trim(), at ? "text" : "bold", size, room * longest[i]! / all));
+      const tall = height * Math.max(...cells.map((lines) => lines.length)) + 10;
+      this.need(at ? tall : tall + WITH_FIRST_ROW);
+      const top = this.y;
+      let left = MARGIN;
+      cells.forEach((lines, i) => {
+        this.y = top + 5;
+        const width = room * longest[i]! / all, fromRight = readsFromRight(row[i]!);
+        for (const runs of lines) this.draw(toPaperOrder(runs, fromRight), fromRight ? left + width - this.width(runs, size) : left, height, size, INK);
+        left += width + CELL_GAP;
+      });
+      this.y = top + tall;
+      this.doc.moveTo(MARGIN, this.y).lineTo(this.right, this.y).lineWidth(at ? 0.4 : 1).stroke(LINE);
+    });
+    this.y += 12;
+  }
+
+  /** Returns whether it could be drawn. The drawing comes from an AI, so nothing in it may open a file or another page. */
+  drawing(svg: string): boolean {
+    const [, wide, high] = (/viewBox\s*=\s*["']\s*[-\d.]+[\s,]+[-\d.]+[\s,]+([\d.]+)[\s,]+([\d.]+)/i.exec(svg) ?? []).map(Number);
+    if (!wide || !high) return false;
+    const scale = Math.min(0.75, (this.right - MARGIN) / wide, (this.bottom - TOP) / 2 / high), width = wide * scale, height = high * scale;
+    this.need(height);
+    this.doc.save();
+    try {
+      SVGtoPDF(this.doc, svg, MARGIN, this.y, { width, height, fontCallback: (_family, bold) => (bold ? boldFont : plainFont), imageCallback: () => "", documentCallback: () => [], warningCallback: () => undefined });
+    } catch { return false; } finally { this.doc.restore(); }
+    this.y += height + 10;
+    return true;
   }
 
   /** Keeps every space. Lines that don't fit are first set smaller, and then carried over with an arrow. Only code longer than half a page is split between two. */

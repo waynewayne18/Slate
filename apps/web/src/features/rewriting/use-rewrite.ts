@@ -3,7 +3,7 @@ import { useApi } from "../../app/api-context.tsx";
 import { problemOf, type Problem } from "../../app/problem.ts";
 import { useKept } from "../../app/use-kept.ts";
 import { useRewrites } from "../../app/use-rewrites.ts";
-import { useSnowDraft } from "./use-draft.ts";
+import { useSnowDraft } from "../../app/use-snow-draft.ts";
 
 type What = Rewrite["what"];
 /** What the student agreed to. */

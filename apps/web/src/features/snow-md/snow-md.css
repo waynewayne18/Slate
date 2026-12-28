@@ -9,12 +9,9 @@
 .guidelines summary { cursor: pointer; font-weight: 550; } .guidelines-lists { display: grid; gap: 20px; padding-top: 16px; }
 .guidelines :is(ul, ol) { display: grid; gap: 6px; max-width: 80ch; margin: 8px 0 0; padding-left: 1.6em; }
 
-.not-allowed { display: grid; gap: 10px; } .not-allowed ul { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
-.not-allowed li { display: grid; gap: 2px; padding-left: 12px; border-left: var(--px) solid var(--ahead); } .not-allowed q { font: 0.9em/1.5 var(--code); }
 
 .learned { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; } .learned li { display: flex; align-items: center; gap: 12px 20px; } .learned li > div { flex: 1; min-width: 0; display: grid; gap: 4px; overflow-wrap: anywhere; } .learned q { font: 0.95em/1.5 var(--code); } .learned .btn { flex: none; }
 
-.snow-md-now { display: flex; align-items: center; gap: 16px; } .snow-md-now .loading { flex: none; padding: 0; }
 
 .customise-examples { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .customise-examples button { padding: 6px 12px; border: 0; background: var(--raise); color: var(--ink); font: inherit; font-size: 0.875rem; text-align: left; cursor: pointer; } .customise-examples button:hover { background: var(--line); }

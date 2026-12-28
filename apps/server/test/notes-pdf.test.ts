@@ -24,6 +24,15 @@ describe("notes on paper", () => {
     expect(pages[0]!.split("Written by your AI, without a source.")).toHaveLength(3);
     expect(links).toEqual(["https://www.rfc-editor.org/rfc/rfc9000"]);
   });
+  it("has the headings, steps, tables and drawings", async () => {
+    const svg = '<svg viewBox="0 0 200 100"><image href="/etc/passwd" width="9" height="9"/><text x="10" y="50">Drawn label</text></svg>';
+    const { pages } = await read([section([
+      { kind: "heading", text: "Trees" }, { kind: "key", text: "A tree has no loops." }, { kind: "steps", items: ["Begin at the root", "Go left"] }, { kind: "mistake", text: "Not every graph is one." },
+      { kind: "table", rows: [["Kind", "Children"], ["Binary", "Two at most"]] }, { kind: "figure", svg, alt: "unused" }, { kind: "figure", svg: "<svg></svg>", alt: "Only described" },
+    ])]);
+    for (const part of ["Trees", "A tree has no loops.", "1.", "Begin at the root", "2.", "Common mistake", "Kind", "Two at most", "Drawn label", "Figure: Only described"]) expect(pages[0]).toContain(part);
+    expect(pages[0]).not.toContain("unused");
+  });
   it("keeps the shape of code, and carries over lines that are wider than the page", async () => {
     const long = "x".repeat(150);
     const { pages, places } = await read([section([{ kind: "code", text: `if a:\n\tb  =  1\n${long}` }, paragraph("Before\n```\nfenced\n```")])]);

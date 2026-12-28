@@ -9,8 +9,10 @@
 /* In reach however tall the card is. */
 .flashcards-moves { position: sticky; bottom: 0; z-index: 1; display: grid; grid-template-columns: auto 1fr auto; gap: 12px; margin-block: -8px; padding-block: 8px; background: var(--ground); }
 .flashcards-moves .btn { min-height: 48px; }
-/* The button has the colour of the side it turns to. */
-.flashcards-moves .btn.to-question { --fill: var(--ahead); --edge-below: var(--ahead-deep); color: var(--on-ahead); } .flashcards-moves .btn.to-question:hover { --fill: color-mix(in oklab, var(--ahead), white var(--lift)); }
+.flashcards-knew { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 480px) { .flashcards-moves { gap: 8px; } .flashcards-knew { gap: 8px; } .flashcards-knew .btn { padding-inline: 8px; } }
+.flashcards-about { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; } .flashcards-own { display: flex; flex-wrap: wrap; margin-left: auto; }
+.flashcards-over { display: grid; gap: 20px; justify-items: start; padding-block: 32px; } .flashcards-over .blocks { width: 100%; }
 /* Only the card, in the middle of the window. The bars at the sides still come out for the mouse, and a running clock stays. */
 .flashcards-bare .page-head { position: absolute; opacity: 0; pointer-events: none; }
 .flashcards-bare .flashcards-place { justify-content: flex-end; } .flashcards-bare .flashcards-place .btn:not(:hover, :focus-visible) { opacity: 0.6; }
@@ -20,6 +22,6 @@
 
 .flashcards-all, .flashcards-group { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; overflow-wrap: anywhere; } .flashcards-all { gap: 40px; }
 .flashcards-search { display: flex; flex-wrap: wrap; align-items: end; gap: 12px 20px; } .flashcards-search .labelled { flex: 1 1 260px; max-width: 420px; } .flashcards-search p { padding-bottom: 10px; }
-.flashcards-group dl > div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 32px; padding: 14px 0; border-top: var(--px) solid var(--raise); }
-.flashcards-group dt { font-weight: 550; }
+.flashcards-group dl > div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) 104px; gap: 4px 32px; padding: 14px 0; border-top: var(--px) solid var(--raise); }
+.flashcards-group dt { font-weight: 550; } .flashcards-row-end { display: flex; align-items: start; justify-content: flex-end; gap: 4px; } .flashcards-row-end .btn { margin-block: -8px; }
 @media (max-width: 640px) { .flashcards-group dl > div { grid-template-columns: minmax(0, 1fr); } }

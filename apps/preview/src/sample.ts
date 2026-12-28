@@ -52,4 +52,12 @@ export const drawing = (width: number, height: number, alt: string, body: string
 
 /** The material as a student would have pasted it: the notes without what was added to them. */
 export const sourceText = (category: SampleCategory): string =>
-  [category.name, ...[...(category.intro ?? []), ...category.concepts.flatMap((c) => c.notes)].flatMap((block) => block.kind === "added" ? [] : [block.kind === "bullets" ? block.items.map((item) => `- ${item}`).join("\n") : block.text])].join("\n\n");
+  [category.name, ...[...(category.intro ?? []), ...category.concepts.flatMap((c) => c.notes)].flatMap((block) => block.kind === "added" ? [] : [inWords(block)])].join("\n\n");
+
+/** A block without its looks. A figure is what it shows. */
+export function inWords(block: NoteBlock): string {
+  if (block.kind === "bullets") return block.items.map((item) => `- ${item}`).join("\n");
+  if (block.kind === "steps") return block.items.map((item, i) => `${i + 1}. ${item}`).join("\n");
+  if (block.kind === "table") return block.rows.slice(1).map(([name, ...rest]) => `- ${name}: ${rest.join(". ")}`).join("\n");
+  return block.kind === "figure" ? block.alt : block.text;
+}

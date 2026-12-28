@@ -13,6 +13,7 @@ test("the window stays on Snow Study's own page", () => {
 test("only other sites open in the browser, and always over https", () => {
   expect(webPage("https://example.com/a?b=c#d")).toBe("https://example.com/a?b=c#d");
   expect(webPage("http://example.com/")).toBe("https://example.com/");
+  expect(webPage("mailto:contact@snowstudy.app?subject=Hello")).toBe("mailto:contact@snowstudy.app?subject=Hello");
   for (const refused of ["http://127.0.0.1:4313/api/topics", "http://localhost/", "http://[::1]/", "file:///etc/passwd", "javascript:alert(1)", "smb://server/share", "ms-settings:", "mailto:a@example.com", ""])
     expect(webPage(refused), refused).toBeUndefined();
 });

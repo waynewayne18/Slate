@@ -10,7 +10,7 @@ import { MoreButton } from "../more/index.tsx";
 import type { TabProps } from "../tabs.ts";
 import { stopsIn, type Stop } from "./plan.ts";
 import { Restart } from "./restart.tsx";
-import type { Play, usePlay } from "./use-play.ts";
+import type { Play, usePlay } from "../use-play.ts";
 
 interface QuestionListProps extends TabProps { list: SideListState; questions: readonly OpenQuestion[]; play: Play; /** The step on screen. */ at: number; smart: ReturnType<typeof usePlay> }
 

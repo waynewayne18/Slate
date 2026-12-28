@@ -25,8 +25,8 @@ export class StudyService {
     return this.changes.run(`${topic}/${mode}`, async () => {
       const current = await this.current(topic, mode);
       if (current && !restart) return current;
-      const [outline, questions, attempts] = await Promise.all([this.store.outline(topic), this.store.questions(topic).then(inUse), this.store.attempts(topic)]);
-      const plan = mode === "smart" ? planSmartSession({ outline, questions, attempts, random: this.random, mixed: restart, ...(amount ? { count: amount === "all" ? questions.length : amount } : {}) }) : { cycles: 1, steps: planTest(outline, questions, TEST_MARKS, this.random) };
+      const [outline, questions, attempts, recalls] = await Promise.all([this.store.outline(topic), this.store.questions(topic).then(inUse), this.store.attempts(topic), this.store.recalls(topic)]);
+      const plan = mode === "smart" ? planSmartSession({ outline, questions, attempts, recalls, random: this.random, mixed: restart, ...(amount ? { count: amount === "all" ? questions.length : amount } : {}) }) : { cycles: 1, steps: planTest(outline, questions, TEST_MARKS, this.random) };
       if (!plan.steps.length) throw new SnowError("This topic has no questions yet.", "conflict");
       if (mode === "smart") {
         // Without its own cards a session is harder but still works, so it never waits for an AI that can't be reached.
